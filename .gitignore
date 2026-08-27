@@ -108,3 +108,11 @@ Thumbs.db
 ehthumbs.db
 Desktop.ini
 .DS_Store
+
+# ═══════════════════════════════════════════════════════════════════
+#  LOCAL SETUP NOTES — contains a live auth token. Never commit.
+# ═══════════════════════════════════════════════════════════════════
+setup claude.txt
+
+# stray empty duplicate; the real table lives in KanseiAgents/
+/kansei_final_ontology.csv
