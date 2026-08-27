@@ -1,0 +1,1 @@
+﻿Marker file. Every script walks up from its own location until it finds this file, and treats that directory as the shared data root. Do not delete or move.

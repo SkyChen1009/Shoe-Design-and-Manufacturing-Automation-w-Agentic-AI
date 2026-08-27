@@ -1,0 +1,110 @@
+# ═══════════════════════════════════════════════════════════════════
+#  SECRETS — never commit
+# ═══════════════════════════════════════════════════════════════════
+.env
+.env.*
+!.env.example
+*.key
+*credentials*
+
+
+# ═══════════════════════════════════════════════════════════════════
+#  LARGE DATA — ~1.9 GB. Rebuildable or re-fetchable; not source code.
+#  See README "What is not in this repository".
+# ═══════════════════════════════════════════════════════════════════
+
+# The crawled web corpus (916 MB, 1,081 pages)
+KanseiAgents/TrendMarketIntelligenceAgent/crawler/cache/
+
+# Processed image assets (755 MB, 1,595 PNGs)
+KanseiAgents/KanseiTranslatorAgent/skills/kansei-image-vetting/assets/
+
+# Generated 3D output (123 MB meshes + 67 MB design images)
+KanseiAgents/VisualDesignAgent/skills/mesh-parameter-extraction/meshes/
+KanseiAgents/VisualDesignAgent/skills/mesh-parameter-extraction/overlays/
+KanseiAgents/3DMeshGenerationAgent/skills/mesh-design-spec/generated/
+
+# API response caches — each entry is money already spent, but they are
+# machine-local and huge. Keep them on the machine, not in the history.
+**/cache_serper/
+**/cache_vlm/
+**/cache_vlm_v*/
+**/cache_sd/
+**/cache_2d/
+**/cache_anchor/
+*semantic_compat_cache.json
+
+# Test fixtures (8.7 MB of images; selftest.py does not need them)
+KanseiAgents/reference/vet_fixtures/
+
+
+# ═══════════════════════════════════════════════════════════════════
+#  GENERATED FILES — rebuilt by a command, so committing them only
+#  creates noise. Each line names the command that regenerates it.
+# ═══════════════════════════════════════════════════════════════════
+
+# python ui/build_ui.py   (2.4 MB each, rewritten after every branch)
+KanseiAgents/ui/kansei_studio.html
+KanseiAgents/ui/kansei_studio.fragment.html
+KanseiAgents/ui/template.html.tmp.*
+
+# built on first server start from the page cache
+KanseiAgents/ui/*corpus_index.pkl
+
+# orchestrator checkpoints — machine state, not results
+KanseiAgents/orchestrator/runs.sqlite
+
+# third-party bundle; see README for the download line
+KanseiAgents/ui/vendor/
+
+# runtime lock
+.kansei_images.lock
+
+
+# ═══════════════════════════════════════════════════════════════════
+#  WORKING FILES — backups, logs, scratch output
+# ═══════════════════════════════════════════════════════════════════
+*.bak
+*.tmp
+*.log
+*.out
+*.err
+_backups/
+KanseiAgents/kansei_target_search_failed.jsonl
+KanseiAgents/kansei_target_search_rejects.jsonl
+KanseiAgents/kansei_target_images_unfiltered_v1.tsv
+
+
+# ═══════════════════════════════════════════════════════════════════
+#  REFERENCE MATERIAL — third-party papers (copyright) and internal
+#  slide decks. Kept locally; not redistributed here.
+# ═══════════════════════════════════════════════════════════════════
+*.pdf
+*.pptx
+*.docx
+*.xlsx
+
+# Source figures: the PNGs are committed, the SVGs are up to 18 MB each
+# because they carry embedded rasters.
+Six-Agent Figures/*.svg
+
+
+# ═══════════════════════════════════════════════════════════════════
+#  PYTHON / EDITOR / OS
+# ═══════════════════════════════════════════════════════════════════
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+.vscode/
+.idea/
+.claude/settings.local.json
+
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store

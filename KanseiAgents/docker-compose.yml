@@ -1,0 +1,88 @@
+# Kansei Engine services.
+#
+#   docker compose up ui                       start the Studio UI
+#   docker compose run --rm sweep --branches soft --limit 5
+#   docker compose run --rm sweep --all --thread sweep-all
+#
+# THE UI IS THE DEFAULT AND THE SWEEP IS NOT. `up` starts only what is safe to
+# start by accident: the UI spends nothing until someone clicks. The sweep
+# spends an OpenAI call on every candidate image and a Serper search on every
+# path, so it lives behind an explicit `run` and a compose profile. An
+# orchestrator that could be started by a stray `docker compose up` is a
+# billing incident waiting for a tired evening.
+
+name: kansei-engine
+
+x-common: &common
+  build:
+    context: .
+    dockerfile: Dockerfile
+    args:
+      # 1 adds rembg + onnxruntime (~400 MB) for the PRUNE_ALPHA cutout layer.
+      WITH_REMBG: "0"
+  image: kansei-engine:latest
+  volumes:
+    # The whole project, read-write. This is deliberate and it is the point:
+    # the ontology, the image table, the 755 MB of assets and every API cache
+    # are the deliverable, they are rewritten constantly, and they must survive
+    # the container. Mounting the tree keeps ONE copy of the truth on the host
+    # and makes the image purely the environment.
+    #
+    # To run somewhere the source tree is not present, drop this line: the code
+    # is baked into the image, and you then mount only the data directories you
+    # care about keeping.
+    - .:/app
+  environment:
+    # Passed through from the shell that runs compose, NOT written here.
+    # OPENAI_API_KEY already lives in the Windows user environment; SERPER and
+    # MESHY are read from ./.env by acquire.load_key. Never put a key in this
+    # file -- it is the one file in the project most likely to be shared.
+    - OPENAI_API_KEY
+    - PYTHONUNBUFFERED=1
+  # The sweep runs for tens of hours; nothing here should be restarted into a
+  # half-finished state by the daemon. Resumption is `--resume --thread <id>`,
+  # which is checkpoint-aware. A blind restart is not.
+  restart: "no"
+
+services:
+
+  ui:
+    <<: *common
+    container_name: kansei-ui
+    command: ["python", "ui/server.py"]
+    ports:
+      # Bound to the HOST's loopback, not 0.0.0.0. The server has no
+      # authentication and its placement endpoints write to the ontology, so it
+      # must not be reachable from the LAN. Change this only if you know why.
+      - "127.0.0.1:5000:5000"
+    healthcheck:
+      # The first start builds corpus_index.pkl from the 1,081 cached pages and
+      # takes about two minutes; with the pickle present it is ~3 s. start_period
+      # covers the cold case so the container is not declared unhealthy while it
+      # is doing exactly what it should.
+      test: ["CMD", "python", "-c",
+             "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:5000/', timeout=5).status==200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 180s
+
+  sweep:
+    <<: *common
+    container_name: kansei-sweep
+    profiles: ["manual"]          # never started by a bare `docker compose up`
+    entrypoint: ["python", "orchestrator/graph.py"]
+    command: ["--dry-run", "--all"]   # the harmless default if you forget args
+    # No ports: the orchestrator serves nothing. It rebuilds the UI page on disk
+    # after every branch, and the `ui` service picks that up on the next reload.
+
+  # A plain shell in the same environment, for the one-off scripts:
+  #   docker compose run --rm tools python KanseiTranslatorAgent/skills/kansei-image-vetting/scripts/selftest.py
+  #   docker compose run --rm tools python ui/build_ui.py
+  tools:
+    <<: *common
+    profiles: ["manual"]
+    entrypoint: ["/bin/bash"]
+    command: []
+    tty: true
+    stdin_open: true

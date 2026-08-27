@@ -1,0 +1,34 @@
+# URLs permanently banned from attachment, one per line.
+#
+# Rule 1 (global URL uniqueness) seeds `used_images` from the committed TSV, so
+# deleting a row to force a refetch also frees its URL -- and the rejected image
+# is usually still the top search hit, so it comes straight back. This file is
+# what makes a refetch actually refetch.
+#
+# Format: one URL per line. `#` starts a comment.
+
+# --- 2026-08-05, user review of the `light` branch in the UI -----------------
+
+# hydrophobic/clean -- a LINEUP of five shoes receding into the distance, each
+# at a different scale and angle. Recorded correctly as Shoe_Count=5, Fused=1,
+# but admitted because the lineup cap was gated behind SINGLE_SHOE_REQUIRED.
+# The cap is now independent of it. No dominant subject; the proportions such an
+# asset yields describe a row of shoes, not a shoe.
+https://www.greats.com/cdn/shop/articles/how_to_keep_white_sneakers_clean_1_9caaa441-0ad3-427d-874d-3340d444d328.jpg?v=1755008984
+
+# airy/vibrant -- a pair with one shoe flipped SOLE-UP, on a two-tone ground
+# (white above, black torn paper below). V answered background_clean=true from
+# the white upper region. The sole-up shoe also shows no side profile.
+http://fuegodance.com/cdn/shop/files/pastel-low-top-1215840055.jpg?v=1767905469
+
+# abundant/accommodating -- an r/productphotography LIGHTING TUTORIAL post, two
+# shoes staged at odd angles. Sneaker photos posted to discuss photography
+# technique are not product imagery. reddit.com is now blocklisted at the
+# acquirer, so this cannot recur, but the URL is pinned here for the record.
+https://preview.redd.it/sneaker-photography-on-a-white-background-lit-by-halumin-v0-cgz8nzg7efoa1.jpg?width=1080&crop=smart&auto=webp&s=82acbff1653766ca0c6eb69a1b9dc457f097790e
+
+# rejected in the UI 2026-08-06 on light/airy/effortless
+https://www.ryka.com/blob/product-images/20022/81/47/4/81474_float_feed351.jpg
+
+# rejected in the UI 2026-08-07 on light/airy/comfy
+https://easyspirit.com/cdn/shop/files/006549789549951cc286be61d4d669a1d489a8f6.jpg?v=1772639367&width=800

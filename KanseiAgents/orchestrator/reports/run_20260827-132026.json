@@ -1,0 +1,125 @@
+{
+ "finished": "20260827-132026",
+ "elapsed_seconds": 183.2,
+ "branches_done": [
+  "soft",
+  "hard",
+  "firm",
+  "cushioned"
+ ],
+ "published": 4,
+ "errors": [
+  "soft measure: RuntimeError: ranking failed: {'blocks': 0, 'anchors': [], 'degenerate': [], 'error': 'first block failed'}",
+  "hard measure: RuntimeError: ranking failed: {'blocks': 0, 'anchors': [], 'degenerate': [], 'error': 'first block failed'}",
+  "firm measure: RuntimeError: ranking failed: {'blocks': 0, 'anchors': [], 'degenerate': [], 'error': 'first block failed'}",
+  "cushioned measure: RuntimeError: ranking failed: {'blocks': 0, 'anchors': [], 'degenerate': [], 'error': 'first block failed'}"
+ ],
+ "events": [
+  {
+   "node": "plan",
+   "queued": [
+    "soft",
+    "hard",
+    "firm",
+    "cushioned"
+   ],
+   "unknown": []
+  },
+  {
+   "node": "acquire_vet",
+   "processed": 25,
+   "filled": 0,
+   "partial": 0,
+   "empty": 1,
+   "skipped": 24,
+   "fill_rate": 0.0,
+   "branch": "soft",
+   "seconds": 19.8
+  },
+  {
+   "node": "measure",
+   "branch": "soft",
+   "n": 0,
+   "distinct": 0,
+   "seconds": 14.8,
+   "error": "RuntimeError: ranking failed: {'blocks': 0, 'anchors': [], 'degenerate': [], 'error': 'first block failed'}"
+  },
+  {
+   "node": "publish",
+   "ok": true,
+   "seconds": 3.2
+  },
+  {
+   "node": "acquire_vet",
+   "processed": 25,
+   "filled": 1,
+   "partial": 0,
+   "empty": 4,
+   "skipped": 20,
+   "fill_rate": 0.2,
+   "branch": "hard",
+   "seconds": 82.1
+  },
+  {
+   "node": "measure",
+   "branch": "hard",
+   "n": 0,
+   "distinct": 0,
+   "seconds": 12.2,
+   "error": "RuntimeError: ranking failed: {'blocks': 0, 'anchors': [], 'degenerate': [], 'error': 'first block failed'}"
+  },
+  {
+   "node": "publish",
+   "ok": true,
+   "seconds": 3.0
+  },
+  {
+   "node": "acquire_vet",
+   "processed": 25,
+   "filled": 1,
+   "partial": 0,
+   "empty": 0,
+   "skipped": 24,
+   "fill_rate": 1.0,
+   "branch": "firm",
+   "seconds": 19.2
+  },
+  {
+   "node": "measure",
+   "branch": "firm",
+   "n": 0,
+   "distinct": 0,
+   "seconds": 9.8,
+   "error": "RuntimeError: ranking failed: {'blocks': 0, 'anchors': [], 'degenerate': [], 'error': 'first block failed'}"
+  },
+  {
+   "node": "publish",
+   "ok": true,
+   "seconds": 2.8
+  },
+  {
+   "node": "acquire_vet",
+   "processed": 25,
+   "filled": 0,
+   "partial": 0,
+   "empty": 0,
+   "skipped": 25,
+   "fill_rate": null,
+   "branch": "cushioned",
+   "seconds": 0.3
+  },
+  {
+   "node": "measure",
+   "branch": "cushioned",
+   "n": 0,
+   "distinct": 0,
+   "seconds": 12.4,
+   "error": "RuntimeError: ranking failed: {'blocks': 0, 'anchors': [], 'degenerate': [], 'error': 'first block failed'}"
+  },
+  {
+   "node": "publish",
+   "ok": true,
+   "seconds": 3.0
+  }
+ ]
+}

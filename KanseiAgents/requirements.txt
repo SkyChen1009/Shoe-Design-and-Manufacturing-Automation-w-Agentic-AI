@@ -1,0 +1,36 @@
+# Kansei Engine runtime dependencies.
+#
+# Pinned to the versions this pipeline was actually developed and measured on
+# (read off the working Windows install on 2026-08-27), because an unpinned
+# rebuild six months from now is a different program with the same filenames.
+#
+# Everything here ships a manylinux wheel for CPython 3.13, so the image needs
+# no compiler. If you change the base image's Python version, check that first
+# -- building scipy from source inside a slim image is a bad afternoon.
+
+# --- model + orchestration -------------------------------------------------
+openai==2.46.0
+langgraph==1.2.11
+langgraph-checkpoint-sqlite==3.1.1
+
+# --- images ----------------------------------------------------------------
+Pillow==12.0.0
+ImageHash==4.3.2          # perceptual hashing, rule 1 visual de-duplication
+
+# --- numerics --------------------------------------------------------------
+numpy==2.3.4
+scipy==1.16.3             # connected-component labelling in prune.py
+
+# --- acquisition + UI ------------------------------------------------------
+requests==2.32.5
+beautifulsoup4==4.15.0
+flask==3.1.2
+
+# --- lexical resources -----------------------------------------------------
+nltk==3.9.4               # WordNet, behind R7 groundability and R9
+
+# OPTIONAL, deliberately not installed by default:
+#   rembg + onnxruntime  ~400 MB, and prune.py only reaches for it when
+#   PRUNE_ALPHA=1 is set. It degrades to the colour+component cutout when
+#   absent, which is what every committed asset was produced with. Build with
+#   --build-arg WITH_REMBG=1 if you want the segmentation layer.

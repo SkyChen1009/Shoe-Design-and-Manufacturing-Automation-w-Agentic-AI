@@ -1,0 +1,61 @@
+{
+ "finished": "20260826-160350",
+ "elapsed_seconds": 4373.9,
+ "branches_done": [
+  "comfortable",
+  "stiff"
+ ],
+ "published": 1,
+ "errors": [],
+ "events": [
+  {
+   "node": "plan",
+   "queued": [
+    "comfortable",
+    "stiff"
+   ],
+   "unknown": []
+  },
+  {
+   "node": "acquire_vet",
+   "processed": 25,
+   "filled": 25,
+   "partial": 0,
+   "empty": 0,
+   "skipped": 0,
+   "fill_rate": 1.0,
+   "branch": "comfortable",
+   "seconds": 1060.0
+  },
+  {
+   "node": "measure",
+   "branch": "comfortable",
+   "n": 25,
+   "distinct": 25,
+   "seconds": 86.6
+  },
+  {
+   "node": "acquire_vet",
+   "processed": 25,
+   "filled": 17,
+   "partial": 0,
+   "empty": 8,
+   "skipped": 0,
+   "fill_rate": 0.68,
+   "branch": "stiff",
+   "seconds": 3166.8
+  },
+  {
+   "node": "measure",
+   "branch": "stiff",
+   "n": 17,
+   "distinct": 16,
+   "seconds": 58.8
+  },
+  {
+   "node": "publish",
+   "ok": true,
+   "seconds": 1.3
+  }
+ ]
+}

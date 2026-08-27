@@ -1,0 +1,1394 @@
+<title>Kansei Studio — Footwear Design Translator</title>
+<style>
+/* ─────────────────────────────────────────────────────────────
+   Kansei Studio — shoe-design studio palette.
+   Vellum ground, technical ink, racing magenta for selection only.
+   ───────────────────────────────────────────────────────────── */
+:root{
+  --ground:#EAE8E3;--surface:#F4F2ED;--sunken:#DEDBD3;
+  --ink:#17181D;--ink-2:#4C4C55;--muted:#8B877E;
+  --line:#CFCBC2;--line-soft:#DEDAD1;
+  --accent:#C81E5A;--accent-soft:rgba(200,30,90,.10);--accent-ink:#FFFFFF;
+  --system:#2F6F6A;--system-soft:rgba(47,111,106,.12);
+  --warn:#A8721B;--warn-soft:rgba(168,114,27,.12);
+  --fail:#A8342A;--fail-soft:rgba(168,52,42,.12);
+  --shadow:0 1px 2px rgba(23,24,29,.07),0 8px 24px -12px rgba(23,24,29,.18);
+  --font-display:"Bahnschrift","DIN Alternate","Roboto Condensed",ui-sans-serif,system-ui,sans-serif;
+  --font-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-mono:"Cascadia Mono","Cascadia Code",ui-monospace,Consolas,"SF Mono",monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --ground:#141519;--surface:#1C1D23;--sunken:#101116;
+  --ink:#ECEAE4;--ink-2:#B0ADA5;--muted:#7E7A73;
+  --line:#2E2F37;--line-soft:#26272E;
+  --accent:#F2437B;--accent-soft:rgba(242,67,123,.14);--accent-ink:#16070D;
+  --system:#5EB4AC;--system-soft:rgba(94,180,172,.14);
+  --warn:#D6A047;--warn-soft:rgba(214,160,71,.14);
+  --fail:#E2685C;--fail-soft:rgba(226,104,92,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 28px -14px rgba(0,0,0,.8);
+}}
+:root[data-theme="dark"]{
+  --ground:#141519;--surface:#1C1D23;--sunken:#101116;--ink:#ECEAE4;--ink-2:#B0ADA5;
+  --muted:#7E7A73;--line:#2E2F37;--line-soft:#26272E;--accent:#F2437B;
+  --accent-soft:rgba(242,67,123,.14);--accent-ink:#16070D;--system:#5EB4AC;
+  --system-soft:rgba(94,180,172,.14);--warn:#D6A047;--warn-soft:rgba(214,160,71,.14);
+  --fail:#E2685C;--fail-soft:rgba(226,104,92,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.5),0 10px 28px -14px rgba(0,0,0,.8);
+}
+:root[data-theme="light"]{
+  --ground:#EAE8E3;--surface:#F4F2ED;--sunken:#DEDBD3;--ink:#17181D;--ink-2:#4C4C55;
+  --muted:#8B877E;--line:#CFCBC2;--line-soft:#DEDAD1;--accent:#C81E5A;
+  --accent-soft:rgba(200,30,90,.10);--accent-ink:#FFFFFF;--system:#2F6F6A;
+  --system-soft:rgba(47,111,106,.12);--warn:#A8721B;--warn-soft:rgba(168,114,27,.12);
+  --fail:#A8342A;--fail-soft:rgba(168,52,42,.12);
+  --shadow:0 1px 2px rgba(23,24,29,.07),0 8px 24px -12px rgba(23,24,29,.18);
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);
+  font-family:var(--font-body);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--font-display);font-variation-settings:'wght' 700,'wdth' 85;
+  text-wrap:balance;margin:0;letter-spacing:.01em}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+
+/* ── shell ─────────────────────────────────────────────── */
+.shell{max-width:1320px;margin:0 auto;padding:0 clamp(16px,3vw,34px)}
+.masthead{display:flex;align-items:center;gap:16px;padding:17px 0 15px;border-bottom:1px solid var(--line)}
+.mark{display:flex;align-items:baseline;gap:10px}
+.mark .glyph{font-family:var(--font-display);font-variation-settings:'wght' 700,'wdth' 75;
+  font-size:20px;letter-spacing:.02em}
+.mark .jp{font-size:12.5px;color:var(--muted);letter-spacing:.28em}
+.masthead .spacer{flex:1}
+.theme-btn{border:1px solid var(--line);padding:6px 12px;border-radius:2px;
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-2);transition:border-color .15s,color .15s}
+.theme-btn:hover{border-color:var(--ink-2);color:var(--ink)}
+
+.layout{display:grid;grid-template-columns:1fr;gap:26px;padding:24px 0 60px;align-items:start}
+@media(min-width:1040px){.layout{grid-template-columns:minmax(0,1fr) 300px;gap:34px}}
+
+/* ── spine ─────────────────────────────────────────────── */
+.spine{display:flex;align-items:center;margin-bottom:24px;flex-wrap:wrap}
+.spine-step{display:flex;align-items:center;gap:8px;padding-right:8px}
+.spine-step .no{width:19px;height:19px;border:1px solid var(--line);border-radius:50%;
+  display:grid;place-items:center;font-family:var(--font-mono);font-size:10px;
+  color:var(--muted);flex:none;transition:all .2s}
+.spine-step .lb{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted);transition:color .2s}
+.spine-step.done .no{border-color:var(--system);color:var(--system)}
+.spine-step.done .lb{color:var(--ink-2)}
+.spine-step.now .no{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.spine-step.now .lb{color:var(--ink)}
+.spine-rule{flex:1;min-width:14px;height:1px;background:var(--line);margin-right:8px}
+
+.view{display:none;animation:fade .26s ease both}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.view{animation:none}
+  *{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* ── entry ─────────────────────────────────────────────── */
+.lede{max-width:58ch;margin:0 0 26px}
+.lede h1{font-size:clamp(29px,4vw,42px);line-height:1.05;margin-bottom:10px}
+.lede h1 em{font-style:normal;color:var(--accent)}
+.lede p{color:var(--ink-2);margin:0}
+.search{position:relative;margin-bottom:10px;max-width:600px}
+.search input{width:100%;padding:16px 118px 16px 18px;font-size:17px;font-family:var(--font-body);
+  background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:3px;
+  transition:border-color .18s,box-shadow .18s}
+.search input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search input::placeholder{color:var(--muted)}
+.search button{position:absolute;right:6px;top:6px;bottom:6px;padding:0 18px;
+  background:var(--ink);color:var(--ground);border-radius:2px;font-family:var(--font-mono);
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase;transition:opacity .15s}
+.search button:hover{opacity:.85}
+.qnote{min-height:19px;font-family:var(--font-mono);font-size:11.5px;color:var(--muted);margin-bottom:30px}
+.qnote.hit{color:var(--system)}
+.qnote.miss{color:var(--warn)}
+
+/* compact root picker — 20 pairs, no scale chrome */
+.roots-lb{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--muted);padding-bottom:8px;
+  border-bottom:1px solid var(--line);margin-bottom:4px}
+.roots{display:grid;grid-template-columns:1fr;gap:0}
+@media(min-width:700px){.roots{grid-template-columns:1fr 1fr;column-gap:30px}}
+.pair{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line-soft)}
+.rootbtn{font-family:var(--font-display);font-variation-settings:'wght' 600,'wdth' 88;
+  font-size:15.5px;padding:3px 8px;border-radius:2px;color:var(--ink-2);
+  transition:color .15s,background .15s;flex:1;text-align:left}
+.rootbtn.r{text-align:right}
+.rootbtn:hover{color:var(--ink);background:var(--sunken)}
+.rootbtn.sel{color:var(--accent);font-variation-settings:'wght' 700,'wdth' 88;background:var(--accent-soft)}
+.pair .sep{color:var(--muted);font-size:11px;flex:none}
+
+/* ── resolved banner ───────────────────────────────────── */
+.resolved{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 15px;
+  background:var(--system-soft);border:1px solid rgba(47,111,106,.28);border-radius:3px;margin-bottom:20px}
+.resolved .ic{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--system);flex:none}
+.resolved .chain{font-family:var(--font-mono);font-size:13px;display:flex;
+  align-items:center;gap:7px;flex-wrap:wrap}
+.resolved .chain b{font-family:var(--font-display);font-variation-settings:'wght' 700,'wdth' 88;
+  font-size:15px;font-weight:400}
+.resolved .chain .you{color:var(--accent)}
+.resolved .chain .ar{color:var(--muted)}
+.resolved .alt{margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.resolved .alt span{font-family:var(--font-mono);font-size:10.5px;color:var(--ink-2)}
+.altbtn{font-family:var(--font-mono);font-size:11px;padding:3px 9px;border:1px solid var(--line);
+  border-radius:2px;color:var(--ink-2);transition:all .15s}
+.altbtn:hover{border-color:var(--system);color:var(--system)}
+
+/* ── sections ──────────────────────────────────────────── */
+.sect-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding-bottom:9px;border-bottom:1px solid var(--line);margin:0 0 16px}
+.sect-head h2{font-size:14.5px;font-variation-settings:'wght' 700,'wdth' 90}
+.sect-head .hint{font-size:12.5px;color:var(--muted);margin-left:auto}
+
+/* ── L2 group + L3 grid (everything visible, all multi-select) ── */
+.l2group{border:1px solid var(--line);border-radius:3px;background:var(--surface);
+  margin-bottom:12px;overflow:hidden;transition:border-color .16s}
+.l2group.sel{border-color:var(--accent)}
+.l2head{display:flex;align-items:center;gap:12px;padding:10px 13px;width:100%;
+  text-align:left;background:var(--sunken);transition:background .15s}
+.l2head:hover{background:var(--line-soft)}
+.l2thumb{width:46px;height:35px;object-fit:cover;border-radius:2px;flex:none;background:var(--line-soft)}
+.l2thumb-ph{width:46px;height:35px;border-radius:2px;flex:none;
+  background:repeating-linear-gradient(-45deg,var(--line-soft) 0 4px,transparent 4px 8px)}
+.l2box{width:16px;height:16px;border:1.5px solid var(--line);border-radius:2px;flex:none;
+  display:grid;place-items:center;font-size:11px;color:transparent;transition:all .16s}
+.l2group.sel .l2box{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.l2name{font-family:var(--font-display);font-variation-settings:'wght' 650,'wdth' 90;font-size:16px}
+.l2group.sel .l2name{color:var(--accent)}
+.l2n{margin-left:auto;font-family:var(--font-mono);font-size:10.5px;color:var(--muted);flex:none}
+.l2body{padding:12px 13px 13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px}
+.node{position:relative;text-align:left;background:var(--ground);border:1px solid var(--line);
+  border-radius:3px;overflow:hidden;transition:border-color .16s,transform .16s,box-shadow .16s}
+.node:hover{border-color:var(--ink-2);transform:translateY(-2px);box-shadow:var(--shadow)}
+.node.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.node-img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--sunken)}
+.node-ph{aspect-ratio:4/3;background:repeating-linear-gradient(-45deg,var(--sunken) 0 5px,transparent 5px 10px);
+  display:grid;place-items:center;padding:6px}
+.node-ph span{font-family:var(--font-mono);font-size:8px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--muted);text-align:center;line-height:1.6}
+.imgwrap{position:relative;display:block}
+.inh{position:absolute;left:0;right:0;bottom:0;padding:2px 6px;
+  background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;
+  font-family:var(--font-mono);font-size:8px;letter-spacing:.05em;
+  text-transform:uppercase;opacity:0;transition:opacity .16s}
+.node:hover .inh{opacity:1}
+/* ── mesh panel ───────────────────────────────────────────────
+   The viewer is a MEASUREMENT INSTRUMENT, not a preview. Three rules:
+   the source photo sits beside the mesh (a reconstruction can be
+   confidently wrong, and comparison is the only cheap check); the
+   physical millimetres are always on screen (a 3D view has no inherent
+   scale cue); and what does NOT fit is shown as loudly as what does. */
+.meshwrap{position:fixed;inset:0;z-index:60;background:rgba(12,14,17,.72);
+  display:none;place-items:center;padding:24px}
+.meshwrap.on{display:grid}
+.meshbox{background:var(--paper,#fff);border-radius:4px;max-width:1080px;
+  width:100%;max-height:92vh;overflow:auto;box-shadow:0 18px 60px rgba(0,0,0,.4)}
+.meshhead{display:flex;justify-content:space-between;align-items:baseline;
+  gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.meshhead h3{margin:0;font-size:18px;letter-spacing:-.01em}
+.meshhead .x{cursor:pointer;font-size:20px;line-height:1;color:var(--muted);
+  background:none;border:0;padding:4px 8px}
+.meshgrid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+@media (max-width:820px){.meshgrid{grid-template-columns:1fr}}
+.meshview{position:relative;background:#eceef0;min-height:380px;
+  border-right:1px solid var(--line)}
+model-viewer{width:100%;height:100%;min-height:380px;background:#eceef0}
+.meshsrc{padding:14px;border-right:1px solid var(--line)}
+.meshsrc img{width:100%;border-radius:3px;border:1px solid var(--line);
+  background:#fff;display:block}
+.meshsrc .cap{font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.meshviews{position:absolute;left:8px;bottom:8px;display:flex;gap:4px;z-index:2}
+.meshviews button{font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;
+  text-transform:uppercase;padding:4px 8px;border:1px solid var(--line);
+  background:rgba(255,255,255,.9);border-radius:2px;cursor:pointer}
+.meshviews button:hover{background:#fff}
+.meshdata{padding:16px 20px}
+.mrow{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;
+  font-family:var(--font-mono);font-size:12px;margin-bottom:14px}
+.mrow dt{color:var(--muted);text-transform:uppercase;font-size:10px;
+  letter-spacing:.07em;align-self:center}
+.mrow dd{margin:0;font-variant-numeric:tabular-nums}
+.mtitle{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--accent);margin:16px 0 8px;
+  padding-bottom:5px;border-bottom:1px solid var(--line)}
+.mtitle:first-child{margin-top:0}
+.ok{color:#2c6e49}.bad{color:#a33b28}.warn{color:#8a6410}
+.meshfoot{padding:12px 20px;border-top:1px solid var(--line);
+  font-family:var(--font-mono);font-size:11px;color:var(--muted)}
+.meshbtn{font-family:var(--font-mono);font-size:10px;letter-spacing:.07em;
+  text-transform:uppercase;padding:5px 10px;border:1px solid var(--line);
+  background:var(--surface,#fff);border-radius:2px;cursor:pointer;margin-top:8px}
+.meshbtn:hover{border-color:var(--ink-2)}
+.meshbtn[disabled]{opacity:.5;cursor:progress}
+/* ── generate-design block on the spec sheet ─────────────── */
+.specline{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.chipw{font-size:13px;padding:4px 10px;border:1px solid var(--line);
+  border-radius:2px;background:var(--surface,#fff)}
+.specfit{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);
+  letter-spacing:.04em}
+.genhint{font-size:13px;color:var(--muted);margin:0 0 10px;max-width:64ch;line-height:1.6}
+.genbad{font-size:13px;color:#a33b28;margin:8px 0}
+.genbtn{font-family:var(--font-mono);font-size:11px;letter-spacing:.08em;
+  text-transform:uppercase;padding:9px 16px;border:1px solid var(--ink);
+  background:var(--ink);color:#fff;border-radius:2px;cursor:pointer}
+.genbtn:hover{opacity:.88}
+.genbtn[disabled]{opacity:.5;cursor:progress}
+.genchk{display:block;margin-top:9px;font-size:12px;color:var(--muted);cursor:pointer}
+.genchk input{margin-right:6px}
+.gengrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0 10px}
+@media (max-width:760px){.gengrid{grid-template-columns:1fr}}
+.genfig{margin:0}
+.genfig figcaption{font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.genimg{width:100%;border:1px solid var(--line);border-radius:3px;background:#fff;display:block}
+.genview{width:100%;aspect-ratio:1;border:1px solid var(--line);border-radius:3px;
+  background:#eceef0;overflow:hidden}
+.genview model-viewer{width:100%;height:100%}
+.genbrief{margin-top:10px;font-size:12px}
+.genbrief summary{cursor:pointer;color:var(--accent);font-family:var(--font-mono);
+  font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+.studygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  gap:8px;margin-top:8px}
+.studyfig{margin:0}
+.studyfig img{width:100%;border:1px solid var(--line);border-radius:3px;
+  background:#fff;display:block}
+.studyfig figcaption{font-family:var(--font-mono);font-size:9.5px;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+  margin-top:4px;text-align:center}
+.genbrief pre{white-space:pre-wrap;background:var(--sunken,#f4f5f6);padding:10px;
+  border-radius:3px;font-size:11.5px;line-height:1.55;margin-top:8px;
+  border:1px solid var(--line)}
+/* refetch — a human looked at this image and said no. Deliberately quiet:
+   it appears on hover, because it costs a search plus vision calls and is
+   never something to click by accident. */
+.refetch{position:absolute;top:4px;right:4px;width:19px;height:19px;
+  display:grid;place-items:center;border-radius:50%;cursor:pointer;
+  background:rgba(255,255,255,.92);color:#1a1d21;border:1px solid rgba(0,0,0,.18);
+  font-size:11px;line-height:1;opacity:0;transition:opacity .16s,transform .16s;
+  box-shadow:0 1px 3px rgba(0,0,0,.2);z-index:2}
+.node:hover .refetch{opacity:1}
+.refetch:hover{transform:rotate(90deg);background:#fff}
+.refetch:focus-visible{opacity:1;outline:2px solid var(--accent);outline-offset:1px}
+.refetch.busy{opacity:1;cursor:progress;animation:spin .9s linear infinite}
+.refetch.err{opacity:1;background:#c0392b;color:#fff;border-color:#c0392b}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){
+  .refetch,.refetch:hover{transition:none;animation:none;transform:none}
+}
+.node-word{display:block;padding:8px 10px 10px;font-family:var(--font-display);
+  font-variation-settings:'wght' 650,'wdth' 90;font-size:14.5px;line-height:1.2}
+.node.sel .node-word{color:var(--accent)}
+.node-tick{position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);display:none;place-items:center;font-size:10px;font-weight:700}
+.node.sel .node-tick{display:grid}
+.newbadge{position:absolute;top:6px;left:6px;padding:1px 6px;border-radius:2px;
+  background:var(--system);color:#fff;font-family:var(--font-mono);font-size:8px;
+  letter-spacing:.08em;text-transform:uppercase}
+
+/* ── buttons ───────────────────────────────────────────── */
+.bar{display:flex;gap:10px;align-items:center;margin-top:24px;flex-wrap:wrap}
+.btn{padding:11px 20px;border-radius:2px;font-family:var(--font-mono);font-size:11.5px;
+  letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);
+  color:var(--ink-2);transition:all .16s}
+.btn:hover{border-color:var(--ink-2);color:var(--ink)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{opacity:.88;border-color:var(--accent);color:var(--accent-ink)}
+.btn:disabled{opacity:.36;cursor:not-allowed}
+.btn:disabled:hover{border-color:var(--line);color:var(--ink-2)}
+
+/* ── fit ───────────────────────────────────────────────── */
+.fit{display:grid;grid-template-columns:1fr;gap:16px;max-width:600px}
+@media(min-width:700px){.fit{grid-template-columns:1fr 1fr}}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--muted)}
+.selwrap{position:relative}
+.field select{appearance:none;width:100%;padding:13px 38px 13px 14px;font-size:15px;
+  font-family:var(--font-body);background:var(--surface);color:var(--ink);
+  border:1px solid var(--line);border-radius:3px;cursor:pointer;transition:border-color .16s,box-shadow .16s}
+.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.selwrap::after{content:"";position:absolute;right:15px;top:50%;width:7px;height:7px;
+  border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);
+  transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.fit-full{grid-column:1/-1}
+
+/* ── rail ──────────────────────────────────────────────── */
+.rail{border:1px solid var(--line);border-radius:3px;background:var(--surface);
+  position:sticky;top:18px;overflow:hidden}
+.rail-head{padding:11px 14px;border-bottom:1px solid var(--line);background:var(--sunken);
+  display:flex;align-items:center}
+.rail-head .t{font-family:var(--font-display);font-variation-settings:'wght' 700,'wdth' 88;
+  font-size:13px;letter-spacing:.05em;text-transform:uppercase}
+.rail-head .n{margin-left:auto;font-family:var(--font-mono);font-size:10.5px;color:var(--muted)}
+.rail-body{padding:14px}
+.rail-empty{color:var(--muted);font-size:13px;line-height:1.6}
+.rl-k{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:5px}
+.rl-root{font-family:var(--font-display);font-variation-settings:'wght' 700,'wdth' 90;
+  font-size:17px;color:var(--accent);margin-bottom:14px}
+.rl-path{font-family:var(--font-mono);font-size:11px;line-height:1.65;color:var(--ink-2);
+  padding:3px 0;display:flex;gap:5px}
+.rl-path .ar{color:var(--muted)}
+.rl-path .lf{color:var(--accent)}
+.rl-bio{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-2);
+  line-height:1.7;margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft)}
+
+/* ── agent console ─────────────────────────────────────── */
+.console{border:1px solid var(--line);border-radius:3px;overflow:hidden;background:var(--surface)}
+.console-head{display:flex;align-items:center;gap:10px;padding:11px 15px;
+  background:var(--sunken);border-bottom:1px solid var(--line)}
+.console-head .t{font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.tag{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;
+  padding:2px 7px;border-radius:2px}
+.tag.sys{background:var(--system-soft);color:var(--system)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.tag.fail{background:var(--fail-soft);color:var(--fail)}
+.tag.acc{background:var(--accent-soft);color:var(--accent)}
+.step{display:flex;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line-soft)}
+.step:last-child{border-bottom:none}
+.step-rail{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;padding-top:3px}
+.step-dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface)}
+.step.ok .step-dot{border-color:var(--system);background:var(--system)}
+.step.warn .step-dot{border-color:var(--warn);background:var(--warn)}
+.step.fail .step-dot{border-color:var(--fail);background:var(--fail)}
+.step-line{flex:1;width:1px;background:var(--line);min-height:10px}
+.step:last-child .step-line{display:none}
+.step-main{flex:1;min-width:0}
+.step-name{font-family:var(--font-mono);font-size:11px;letter-spacing:.04em;margin-bottom:3px;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--ink-2)}
+.step-desc{font-size:13.2px;color:var(--ink);line-height:1.5}
+.srctable{margin-top:9px;width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:10.5px}
+.srctable td{padding:3px 8px 3px 0;color:var(--ink-2);border-bottom:1px solid var(--line-soft)}
+.srctable td:last-child{text-align:right;color:var(--muted)}
+.ranktable{margin-top:9px;display:flex;flex-direction:column;gap:3px}
+.rankrow{display:flex;align-items:center;gap:9px;font-family:var(--font-mono);font-size:10.5px}
+.rankrow .w{width:96px;color:var(--ink-2);flex:none}
+.rankbar{flex:1;height:5px;background:var(--sunken);border-radius:2px;overflow:hidden}
+.rankbar i{display:block;height:100%;background:var(--accent)}
+.rankrow .v{width:44px;text-align:right;color:var(--muted);flex:none}
+.rejects{margin-top:8px;font-family:var(--font-mono);font-size:10.5px;color:var(--muted);line-height:1.7}
+
+.result{margin-top:18px;border:1px solid var(--system);border-radius:3px;overflow:hidden}
+.result-head{padding:13px 16px;background:var(--system-soft);border-bottom:1px solid rgba(47,111,106,.28)}
+.result-head .lb{font-family:var(--font-mono);font-size:10px;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--system);margin-bottom:6px}
+.result-chain{font-family:var(--font-mono);font-size:15px;display:flex;align-items:center;
+  gap:8px;flex-wrap:wrap}
+.result-chain b{font-family:var(--font-display);font-variation-settings:'wght' 700,'wdth' 88;
+  font-weight:400;font-size:18px}
+.result-chain .new{color:var(--accent)}
+.result-chain .ar{color:var(--muted)}
+.result-body{padding:14px 16px;background:var(--surface)}
+.kids{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+.kid{font-family:var(--font-mono);font-size:11.5px;padding:4px 10px;background:var(--sunken);
+  border-radius:2px;color:var(--ink-2)}
+
+.notice{display:flex;gap:11px;padding:13px 15px;border-radius:3px;background:var(--warn-soft);
+  border:1px solid rgba(168,114,27,.28);font-size:13.2px;line-height:1.55;color:var(--ink-2);margin:16px 0 0}
+.notice.fail{background:var(--fail-soft);border-color:rgba(168,52,42,.3)}
+.notice b{color:var(--ink);font-weight:600}
+.notice .ic{font-family:var(--font-mono);font-size:11px;color:var(--warn);flex:none;padding-top:1px}
+.notice.fail .ic{color:var(--fail)}
+.spin{display:inline-block;width:11px;height:11px;border:1.5px solid var(--line);
+  border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ── building state (novel word) ───────────────────────── */
+.building{display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:340px;text-align:center;gap:16px;padding:40px 20px}
+.building .word{font-family:var(--font-display);font-variation-settings:'wght' 700,'wdth' 88;
+  font-size:clamp(26px,4vw,38px);color:var(--accent);line-height:1.1}
+.building .msg{color:var(--ink-2);max-width:44ch;font-size:15px}
+.building .sub{font-family:var(--font-mono);font-size:11px;color:var(--muted);letter-spacing:.04em}
+.bigspin{width:26px;height:26px;border:2px solid var(--line);border-top-color:var(--accent);
+  border-radius:50%;animation:sp .8s linear infinite}
+.building .fail-ic{font-family:var(--font-mono);font-size:22px;color:var(--warn)}
+
+/* new-branch banner in the features view */
+.newbranch{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:11px 15px;
+  background:var(--accent-soft);border:1px solid var(--accent);border-radius:3px;margin-bottom:18px}
+.newbranch .ic{font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--accent);flex:none}
+.newbranch .tx{font-size:13.5px;color:var(--ink-2)}
+.newbranch .tx b{color:var(--ink)}
+
+/* ── spec sheet ────────────────────────────────────────── */
+.sheet{border:1px solid var(--line);border-radius:3px;background:var(--surface);overflow:hidden}
+.sheet-head{padding:18px 20px;border-bottom:1px solid var(--line);background:var(--sunken)}
+.sheet-head .lb{font-family:var(--font-mono);font-size:10px;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.sheet-head .code-big{font-family:var(--font-mono);font-size:clamp(13px,1.9vw,16px);
+  color:var(--accent);word-break:break-all;line-height:1.5}
+.sheet-body{padding:18px 20px;display:grid;gap:18px}
+.sheet-grp h3{font-size:11.5px;font-variation-settings:'wght' 700,'wdth' 90;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);margin-bottom:9px;padding-bottom:5px;
+  border-bottom:1px solid var(--line-soft)}
+.pathitem{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--sunken);
+  border-radius:2px;font-family:var(--font-mono);font-size:11.5px;flex-wrap:wrap;margin-bottom:4px}
+.pathitem .leaf{color:var(--accent)}
+.pathitem .ar{color:var(--muted)}
+.kv{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:600px){.kv{grid-template-columns:repeat(3,1fr)}}
+.kv-i .k{font-family:var(--font-mono);font-size:9.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted)}
+.kv-i .v{font-size:14.5px;font-family:var(--font-display);font-variation-settings:'wght' 650,'wdth' 90}
+</style>
+
+<div class="shell">
+  <header class="masthead">
+    <div class="mark"><span class="glyph">KANSEI STUDIO</span><span class="jp">感性工学</span></div>
+    <div class="spacer"></div>
+    <button class="theme-btn" id="themeBtn" type="button">Theme</button>
+  </header>
+
+  <div class="layout">
+    <main>
+      <nav class="spine" id="spine" aria-label="Progress"></nav>
+
+      <!-- ── 1 · FEELING ────────────────────────────────── -->
+      <section class="view on" id="v-entry">
+        <div class="lede">
+          <h1>Describe the shoe you <em>feel</em>.</h1>
+          <p>Type any word you'd actually use, or pick a root below.</p>
+        </div>
+        <div class="search">
+          <input id="q" type="text" autocomplete="off" spellcheck="false"
+                 placeholder="e.g. chunky, breathable, husky…" aria-label="Kansei word">
+          <button id="qBtn" type="button">Look up</button>
+        </div>
+        <div class="qnote" id="qNote"></div>
+        <div class="roots-lb">20 bipolar roots</div>
+        <div class="roots" id="roots"></div>
+      </section>
+
+      <!-- ── 2 · FEATURES ───────────────────────────────── -->
+      <section class="view" id="v-refine">
+        <div id="resolvedBox"></div>
+        <div class="sect-head">
+          <h2 id="refineTitle"></h2>
+          <span class="hint">Select any number of features and leaves</span>
+        </div>
+        <div id="groups"></div>
+        <div class="bar">
+          <button class="btn" id="backEntry" type="button">← Back</button>
+          <button class="btn btn-primary" id="toFit" type="button" disabled>Continue →</button>
+        </div>
+      </section>
+
+      <!-- ── 3 · FIT ────────────────────────────────────── -->
+      <section class="view" id="v-fit">
+        <div class="sect-head"><h2>Fit</h2></div>
+        <div class="fit">
+          <div class="field">
+            <label for="fLen">Length</label>
+            <div class="selwrap"><select id="fLen"></select></div>
+          </div>
+          <div class="field">
+            <label for="fWid">Width — forefoot max</label>
+            <div class="selwrap"><select id="fWid"></select></div>
+          </div>
+          <div class="field fit-full">
+            <label for="fHgt">Height — collar</label>
+            <div class="selwrap"><select id="fHgt"></select></div>
+          </div>
+        </div>
+        <div class="bar">
+          <button class="btn" id="backRefine" type="button">← Back</button>
+          <button class="btn btn-primary" id="toSpec" type="button">Generate spec →</button>
+        </div>
+      </section>
+
+      <!-- ── 4 · SPEC ───────────────────────────────────── -->
+      <section class="view" id="v-spec">
+        <div class="sect-head"><h2>Specification</h2></div>
+        <div class="sheet" id="sheet"></div>
+        <div class="bar">
+          <button class="btn" id="backFit" type="button">← Back</button>
+          <button class="btn" id="restart" type="button">Start over</button>
+          <button class="btn btn-primary" id="copySpec" type="button">Copy spec</button>
+        </div>
+      </section>
+
+      <!-- ── BUILDING (novel word) ──────────────────────── -->
+      <section class="view" id="v-agent">
+        <div class="building" id="buildBox"></div>
+        <div class="bar" id="buildBar" style="display:none">
+          <button class="btn" id="backEntry2" type="button">← Back</button>
+        </div>
+      </section>
+    </main>
+
+    <aside class="rail">
+      <div class="rail-head"><span class="t">Selection</span><span class="n" id="railCount"></span></div>
+      <div class="rail-body" id="railBody"></div>
+    </aside>
+  </div>
+</div>
+
+<div class="meshwrap" id="meshwrap">
+  <div class="meshbox">
+    <div class="meshhead">
+      <h3 id="meshtitle">Mesh</h3>
+      <button class="x" id="meshclose" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="meshgrid">
+      <div class="meshview" id="meshview">
+        <div class="meshviews">
+          <button data-orbit="-90deg 90deg auto" type="button">lateral</button>
+          <button data-orbit="90deg 90deg auto" type="button">medial</button>
+          <button data-orbit="0deg 90deg auto" type="button">heel</button>
+          <button data-orbit="0deg 0deg auto" type="button">top</button>
+          <button data-orbit="-45deg 65deg auto" type="button">3/4</button>
+        </div>
+      </div>
+      <div class="meshsrc">
+        <p class="cap">source photograph — compare against the mesh</p>
+        <img id="meshsrcimg" alt="the vetted image this mesh was reconstructed from">
+        <div class="meshdata" style="padding:12px 0 0"><dl class="mrow" id="meshprov"></dl></div>
+      </div>
+    </div>
+    <div class="meshdata" id="meshdata"></div>
+    <div class="meshfoot" id="meshfoot"></div>
+  </div>
+</div>
+<script src="/vendor/model-viewer.js" type="module"></script>
+<script>
+/*__KANSEI_DATA__*/
+
+const S = { l1:null, l2:new Set(), l3:new Set(), len:null, wid:null, hgt:null, banner:null,
+            view:'entry', resolved:null, placed:null };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const key = (a,b,c) => a+'|'+b+'|'+c;
+
+$('themeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-theme')
+    || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+});
+
+/* ── images: path-based, with DISPLAY-TIME inheritance up the branch ──
+   An image is still ATTACHED to exactly one (L1,L2,L3) path in the data —
+   global uniqueness is untouched. What changes here is only what gets
+   RENDERED: a leaf with no image of its own borrows one from its own L2
+   subtree rather than showing the user an empty box.
+
+   This is inheritance UP the branch the node already belongs to, never a
+   loan from a different branch, so the picture is always still correct for
+   what the user is looking at — just less specific than the leaf. Inherited
+   images are marked, so "less specific" never reads as "verified". */
+function imgL2(l1,l2){
+  for (const l3 of (TREE[l1]?.[l2] || [])) { const r = IMAGES[key(l1,l2,l3)]; if (r) return r[0]; }
+  return null;
+}
+function imgForNode(l1,l2,l3){
+  const exact = IMAGES[key(l1,l2,l3)];
+  if (exact) return Object.assign({}, exact[0], {inherited:null});
+  const up = imgL2(l1,l2);                    // any image under the same L2
+  if (up) return Object.assign({}, up, {inherited:l2});
+  return null;
+}
+function thumb(im, alt, path){
+  if (!im) return `<div class="node-ph"><span>no image<br>yet</span></div>`;
+  const tag = im.inherited
+    ? `<span class="inh">shows ${esc(im.inherited)}</span>` : '';
+  // Offered only on an image this node actually OWNS. An inherited image
+  // belongs to a sibling leaf, and replacing it from here would silently
+  // change a path the user is not looking at.
+  const btn = (path && !im.inherited)
+    ? `<span class="refetch" role="button" tabindex="0" title="Replace this image"`
+      + ` data-l1="${esc(path[0])}" data-l2="${esc(path[1])}"`
+      + ` data-l3="${esc(path[2])}" data-url="${esc(im.url||'')}">&#8635;</span>`
+      + `<span class="refetch mesh3d" role="button" tabindex="0"`
+      + ` style="right:27px" title="Generate a 3D mesh from this image"`
+      + ` data-l1="${esc(path[0])}" data-l2="${esc(path[1])}"`
+      + ` data-l3="${esc(path[2])}">&#9635;</span>`
+    : '';
+  return `<span class="imgwrap"><img class="node-img" loading="lazy" `
+       + `src="${esc(im.u)}" alt="${esc(alt)}">${tag}${btn}</span>`;
+}
+
+/* ── mesh viewer ────────────────────────────────────────────
+   Deliberately NOT a preview. A reconstruction from one photograph can be
+   confidently wrong, so the source image sits beside it and the physical
+   millimetres are always on screen — a 3D view carries no scale cue of its
+   own, and "physical and true" is the whole claim being made. */
+const MESHCACHE = {};
+
+/* The size selects are labelled in CENTIMETRES ("28.0 cm  ·  US 10  ·  EU 44").
+   Everything downstream — the last, the scaler, the printer constraints — is in
+   millimetres. Converting here, at the one boundary where the unit changes,
+   rather than in each caller. */
+function cmToMm(v){
+  const n = parseFloat((v || '').toString());
+  return isFinite(n) && n > 0 ? Math.round(n * 10 * 10) / 10 : 0;
+}
+
+function meshClose(){ $('meshwrap').classList.remove('on'); }
+document.addEventListener('DOMContentLoaded', () => {
+  const c = $('meshclose'); if (c) c.onclick = meshClose;
+  const w = $('meshwrap');
+  if (w) w.addEventListener('click', ev => { if (ev.target === w) meshClose(); });
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape') meshClose();
+  });
+});
+
+async function openMesh(l1, l2, l3, el){
+  // The selects read "28.0 cm  ·  US 10  ·  EU 44" — CENTIMETRES. The API works
+  // in millimetres, and passing the raw parseFloat sent 28 mm as a foot length:
+  // every mesh was then scaled to a 41 mm shoe. Convert at the boundary.
+  const len = cmToMm(S.len || ($('fLen') && $('fLen').value));
+  const wid = cmToMm(S.wid || ($('fWid') && $('fWid').value));
+  if (!len || !wid){
+    alert('Enter foot length and width first.\n\nThe mesh has no scale without '
+        + 'them — a photograph carries no size, so your foot is the only '
+        + 'absolute measurement in the system.');
+    return;
+  }
+  const k = [l1,l2,l3].join('|');
+  $('meshtitle').textContent = l1 + ' / ' + l2 + ' / ' + l3;
+  $('meshdata').innerHTML = '<p class="cap">generating — this costs 30 Meshy '
+    + 'credits and takes a minute or two…</p>';
+  $('meshfoot').textContent = '';
+  $('meshprov').innerHTML = '';
+  const im = IMAGES[key(l1,l2,l3)];
+  $('meshsrcimg').src = im ? im[0].u : '';
+  $('meshwrap').classList.add('on');
+
+  let j = MESHCACHE[k];
+  if (!j){
+    try {
+      const r = await fetch('/api/mesh', {method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({l1,l2,l3, foot_length_mm:len, foot_width_mm:wid,
+                              collar: S.hgt || $('fHgt').value || 'low',
+                              use: 'athletic'})});
+      j = await r.json();
+    } catch(e){ j = {ok:false, reason:e.message}; }
+    if (j.ok) MESHCACHE[k] = j;
+  }
+  if (!j.ok){
+    $('meshdata').innerHTML = '<p class="cap bad">could not generate: '
+      + esc(j.reason||'unknown') + '</p>';
+    return;
+  }
+  renderMesh(j);
+}
+
+function renderMesh(j){
+  const p = j.physical_mm, c = j.conformance, L = j.last, pv = j.provenance;
+  $('meshview').querySelectorAll('model-viewer').forEach(n => n.remove());
+  const mv = document.createElement('model-viewer');
+  mv.setAttribute('src', j.glb_url);
+  mv.setAttribute('camera-controls', '');       // mouse: orbit / zoom / pan
+  mv.setAttribute('touch-action', 'pan-y');
+  mv.setAttribute('shadow-intensity', '0.9');
+  mv.setAttribute('exposure', '1.0');
+  mv.setAttribute('camera-orbit', '-45deg 65deg auto');
+  mv.setAttribute('alt', 'generated shoe mesh');
+  $('meshview').prepend(mv);
+  $('meshview').querySelectorAll('.meshviews button').forEach(b =>
+    b.onclick = () => mv.setAttribute('camera-orbit', b.dataset.orbit));
+
+  const dg = c.girth_delta_mm;
+  const fitCls = Math.abs(dg) <= 6 ? 'ok' : (Math.abs(dg) <= 15 ? 'warn' : 'bad');
+  $('meshdata').innerHTML =
+    `<div class="mtitle">physical size — scaled to your foot</div>
+     <dl class="mrow">
+       <dt>length</dt><dd>${p.length} mm <span class="ok">= last exactly</span></dd>
+       <dt>height</dt><dd>${p.height} mm</dd>
+       <dt>width</dt><dd>${p.width} mm</dd>
+       <dt>shoe size</dt><dd>US M ${L.us_men} · US W ${L.us_women} · EU ${L.eu} · width ${L.width_letter}</dd>
+     </dl>
+     <div class="mtitle">how the last was derived</div>
+     <dl class="mrow">
+       <dt>your foot</dt><dd>${L.foot_length_mm} × ${L.foot_width_mm} mm</dd>
+       <dt>+ toe allowance</dt><dd>${L.toe_allowance_mm} mm (${L.use}) — functional, not slack</dd>
+       <dt>= last length</dt><dd>${L.last_length_mm} mm</dd>
+       <dt>ball girth</dt><dd>${L.ball_girth_mm} mm (estimated from width)</dd>
+       <dt>flex point</dt><dd>${L.heel_to_ball_mm} mm from heel — ${L.heel_to_ball_pct_of_last}% of last, tabulated not scaled</dd>
+       <dt>collar</dt><dd>${L.collar} — ${L.collar_height_mm} mm</dd>
+     </dl>
+     <div class="mtitle">fit conformance — what uniform scaling cannot fix</div>
+     <dl class="mrow">
+       <dt>length</dt><dd class="ok">${c.length_actual_mm} mm vs ${c.length_target_mm} target — exact</dd>
+       <dt>girth</dt><dd class="${fitCls}">${c.girth_implied_mm} mm vs ${c.girth_target_mm} target — ${dg>0?'+':''}${dg} mm</dd>
+     </dl>
+     <p class="cap" style="text-transform:none;letter-spacing:0;font-size:11px;line-height:1.6">
+       Scaling sets ONE dimension. Length is exact; girth is whatever the
+       photograph implied. ${Math.abs(dg)>6 ? 'This shoe would fit '
+       + (dg>0?'loose':'tight') + ' across the ball by ' + Math.abs(dg)
+       + ' mm.' : ''} Closing that gap needs last-based deformation, not scaling.
+     </p>`;
+
+  $('meshprov').innerHTML =
+    `<dt>SD score</dt><dd>${pv.sd_score} on ${esc(pv.path.split(' / ')[0])}</dd>
+     <dt>evidence</dt><dd style="white-space:normal">${esc(pv.sd_evidence||'—')}</dd>
+     <dt>view</dt><dd>${esc(pv.view_quality||'—')}</dd>
+     <dt>shoes in frame</dt><dd>${pv.shoe_count}${pv.fused==='1'?' (fused)':''}</dd>
+     <dt>gate margin</dt><dd>${pv.gate_margin}${pv.words_unconfirmed?' · unconfirmed: '+esc(pv.words_unconfirmed):''}</dd>
+     <dt>source</dt><dd>${esc(pv.source||'—')}</dd>`;
+
+  $('meshfoot').innerHTML = `${j.facets.toLocaleString()} facets · scale ×${j.scale_factor}`
+    + ` · ${j.cached ? 'reused an existing mesh (0 credits)' : '30 credits spent'}`
+    + ` · <a href="${j.glb_url}" download>download .glb</a>`;
+}
+
+/* ── refetch ────────────────────────────────────────────────
+   Bans the rejected URL, drops the row, searches again, commits the
+   replacement. Costs a search plus vision calls, so it is click-only. */
+async function refetchImage(el){
+  if (el.classList.contains('busy')) return;
+  const l1 = el.dataset.l1, l2 = el.dataset.l2, l3 = el.dataset.l3;
+  el.classList.remove('err');
+  el.classList.add('busy');
+  el.title = 'Searching…';
+  try {
+    const r = await fetch('/api/refetch', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({l1: l1, l2: l2, l3: l3, url: el.dataset.url})
+    });
+    const j = await r.json();
+    // `kept` means the search found nothing and NOTHING was changed — the
+    // current image is still there. That is a normal outcome, not a failure
+    // state, so say so plainly and leave the tile alone.
+    if (j.kept) {
+      el.classList.remove('busy');
+      el.title = (j.reason || 'no replacement found') + ' — click to try again';
+      return;
+    }
+    if (!j.ok || !j.u) throw new Error(j.reason || 'no replacement found');
+    IMAGES[key(l1,l2,l3)] = [{u: j.u, t: '', s: j.source || '', url: j.url,
+                              view: j.view, round: j.round}];
+    el.classList.remove('busy');
+    renderRefine();
+  } catch (e) {
+    el.classList.remove('busy');
+    el.classList.add('err');
+    el.innerHTML = '!';
+    el.title = 'Could not replace: ' + e.message + ' — hover to retry';
+    setTimeout(function(){ el.classList.remove('err');
+      el.innerHTML = '&#8635;'; el.title = 'Replace this image'; }, 4000);
+  }
+}
+
+/* ── views ─────────────────────────────────────────────── */
+const VIEWS = ['entry','refine','fit','spec','agent'];
+const SPINE = [['entry','Feeling'],['refine','Features'],['fit','Fit'],['spec','Spec']];
+function show(v){
+  S.view = v;
+  VIEWS.forEach(x => $('v-'+x).classList.toggle('on', x===v));
+  renderSpine(); renderRail();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderSpine(){
+  const idx = SPINE.findIndex(s => s[0]===S.view);
+  $('spine').innerHTML = SPINE.map((s,i) => {
+    const cls = idx<0 ? '' : (i<idx?'done':i===idx?'now':'');
+    return `<div class="spine-step ${cls}"><span class="no">${i+1}</span><span class="lb">${s[1]}</span></div>`
+         + (i<SPINE.length-1 ? '<span class="spine-rule"></span>' : '');
+  }).join('');
+}
+
+/* ── 1 · roots (compact, no scale chrome) ──────────────── */
+function renderRoots(){
+  $('roots').innerHTML = L1_PAIRS.map(p => `<div class="pair">
+      <button class="rootbtn ${S.l1===p.pos?'sel':''}" data-w="${esc(p.pos)}" type="button">${esc(p.pos)}</button>
+      <span class="sep">↔</span>
+      <button class="rootbtn r ${S.l1===p.neg?'sel':''}" data-w="${esc(p.neg)}" type="button">${esc(p.neg)}</button>
+    </div>`).join('');
+  $('roots').querySelectorAll('.rootbtn').forEach(b =>
+    b.addEventListener('click', () => pickRoot(b.dataset.w)));
+}
+function pickRoot(w){
+  if (S.l1 !== w){ S.l2.clear(); S.l3.clear(); }
+  S.l1 = w; S.resolved = null; S.banner = null;
+  renderRoots(); renderRefine(); show('refine');
+}
+
+/* ── 2 · features — every group open, everything multi-select ── */
+function renderRefine(){
+  const l1 = S.l1, branch = TREE[l1] || {};
+  $('refineTitle').innerHTML = `Refine <span style="color:var(--accent)">${esc(l1)}</span>`;
+
+  const banner = S.banner
+    ? `<div class="newbranch"><span class="ic">New</span><span class="tx">${S.banner}</span></div>`
+    : '';
+
+  // parent context for a word the user typed at L2/L3 level
+  $('resolvedBox').innerHTML = banner + (!S.resolved ? '' : (() => {
+    const r = S.resolved;
+    const chain = r.level === 'L2'
+      ? `<b>${esc(r.l1)}</b><span class="ar">→</span><b class="you">${esc(r.word)}</b>`
+      : `<b>${esc(r.l1)}</b><span class="ar">→</span><b>${esc(r.l2)}</b><span class="ar">→</span><b class="you">${esc(r.word)}</b>`;
+    const alts = r.parents.filter(p => p[0] !== r.l1);
+    return `<div class="resolved">
+      <span class="ic">Parent resolved</span>
+      <span class="chain">${chain}</span>
+      ${alts.length ? `<span class="alt"><span>also under</span>${
+        alts.map(p => `<button class="altbtn" data-alt="${esc(p.join('|'))}" type="button">${esc(p[0])}</button>`).join('')
+      }</span>` : ''}
+    </div>`;
+  })());
+  $('resolvedBox').querySelectorAll('.altbtn').forEach(b =>
+    b.addEventListener('click', () => switchParent(b.dataset.alt.split('|'))));
+
+  $('groups').innerHTML = Object.keys(branch).map(l2 => {
+    const kids = branch[l2] || [], im = imgL2(l1,l2);
+    const nsel = kids.filter(k => S.l3.has(l2+'|'+k)).length;
+    const isNew = NEW_NODES.has(l1+'|'+l2);
+    return `<div class="l2group ${S.l2.has(l2)?'sel':''}">
+      <button class="l2head" data-l2="${esc(l2)}" type="button">
+        <span class="l2box">✓</span>
+        ${im ? `<img class="l2thumb" src="${esc(im.u)}" alt="">` : `<span class="l2thumb-ph"></span>`}
+        <span class="l2name">${esc(l2)}</span>
+        ${isNew ? '<span class="tag sys">new</span>' : ''}
+        <span class="l2n">${nsel?nsel+' / ':''}${kids.length} leaves</span>
+      </button>
+      <div class="l2body"><div class="grid">${kids.map(l3 => `
+        <button class="node ${S.l3.has(l2+'|'+l3)?'sel':''}" data-l2="${esc(l2)}" data-l3="${esc(l3)}" type="button">
+          <span class="node-tick">✓</span>
+          ${thumb(imgForNode(l1,l2,l3), l3+' '+l2+' '+l1+' sneaker', [l1,l2,l3])}
+          <span class="node-word">${esc(l3)}</span>
+        </button>`).join('')}</div></div>
+    </div>`;
+  }).join('');
+
+  // Bound BEFORE the node handler and stops propagation: the control sits
+  // inside a .node button, and a click must replace the image, never toggle
+  // the leaf selection underneath it.
+  $('groups').querySelectorAll('.refetch').forEach(el => {
+    const is3d = el.classList.contains('mesh3d');
+    const run = () => is3d
+      ? openMesh(el.dataset.l1, el.dataset.l2, el.dataset.l3, el)
+      : refetchImage(el);
+    el.addEventListener('click', ev => {
+      ev.preventDefault(); ev.stopPropagation(); run();
+    });
+    el.addEventListener('keydown', ev => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault(); ev.stopPropagation(); run();
+      }
+    });
+  });
+
+  $('groups').querySelectorAll('.l2head').forEach(b =>
+    b.addEventListener('click', () => { toggle(S.l2, b.dataset.l2, true); renderRefine(); }));
+  $('groups').querySelectorAll('.node').forEach(b =>
+    b.addEventListener('click', () => {
+      const l2 = b.dataset.l2;
+      toggle(S.l3, l2+'|'+b.dataset.l3);
+      S.l2.add(l2);              // selecting a leaf implies its group
+      renderRefine();
+    }));
+
+  $('toFit').disabled = S.l2.size === 0 && S.l3.size === 0;
+  renderRail();
+}
+function toggle(set, k, cascade){
+  if (set.has(k)){
+    set.delete(k);
+    if (cascade) [...S.l3].filter(x => x.startsWith(k+'|')).forEach(x => S.l3.delete(x));
+  } else set.add(k);
+}
+function switchParent(p){
+  S.l1 = p[0];
+  S.l2 = new Set([p[1]]);
+  S.l3 = p[2] ? new Set([p[1]+'|'+p[2]]) : new Set();
+  S.resolved = { ...S.resolved, l1:p[0], l2:p[1] };
+  renderRoots(); renderRefine();
+}
+
+/* ── rail — only what's needed ──────────────────────────── */
+function leafPaths(){
+  const out = [];
+  for (const l2 of S.l2){
+    const kids = [...S.l3].filter(k => k.startsWith(l2+'|')).map(k => k.slice(l2.length+1));
+    if (kids.length) kids.forEach(l3 => out.push([S.l1,l2,l3]));
+    else out.push([S.l1,l2,null]);
+  }
+  return out;
+}
+function specCode(){
+  if (!S.l1) return 'KE-…';
+  const g = [...S.l2].map(l2 => {
+    const kids = [...S.l3].filter(k => k.startsWith(l2+'|')).map(k => k.slice(l2.length+1));
+    return l2.toUpperCase() + (kids.length ? '['+kids.map(k=>k.toUpperCase()).join(',')+']' : '');
+  });
+  const bio = [S.len&&S.len.split(' ')[0], S.wid&&S.wid.split(' ')[0], S.hgt&&S.hgt.split(' ')[0].toUpperCase()]
+    .filter(Boolean).join('/');
+  return 'KE-'+S.l1.toUpperCase()+(g.length?'·'+g.join('+'):'')+(bio?' · '+bio:'');
+}
+function renderRail(){
+  const paths = leafPaths();
+  $('railCount').textContent = paths.length ? paths.length+' path'+(paths.length>1?'s':'') : '';
+  if (!S.l1){
+    $('railBody').innerHTML = `<p class="rail-empty">Nothing selected yet.</p>`;
+    return;
+  }
+  $('railBody').innerHTML =
+    `<div class="rl-k">Root</div><div class="rl-root">${esc(S.l1)}</div>` +
+    (paths.length
+      ? `<div class="rl-k">Paths</div>` + paths.map(p =>
+          `<div class="rl-path"><span class="ar">└</span><span>${esc(p[1])}${
+            p[2]?` <span class="ar">→</span> <span class="lf">${esc(p[2])}</span>`:''}</span></div>`).join('')
+      : `<p class="rail-empty" style="font-size:12.5px">No features selected.</p>`) +
+    ((S.len||S.wid||S.hgt) ? `<div class="rl-bio">${
+      [S.len&&'LEN '+S.len.split('  ·  ')[0], S.wid&&'WID '+S.wid.split('  ·  ')[0],
+       S.hgt&&'HGT '+S.hgt.split('  ·  ')[0]].filter(Boolean).join('<br>')}</div>` : '');
+}
+
+/* ── lookup (Skill 1) ──────────────────────────────────── */
+function findParents(w){
+  const asL2 = [], asL3 = [];
+  for (const l1 in TREE) for (const l2 in TREE[l1]){
+    if (l2 === w) asL2.push([l1,l2,null]);
+    for (const l3 of TREE[l1][l2]) if (l3 === w) asL3.push([l1,l2,l3]);
+  }
+  return { asL2, asL3 };
+}
+function lookup(raw){
+  const w = raw.trim().toLowerCase();
+  if (!w) return;
+  const note = $('qNote');
+
+  if (TREE[w]){
+    note.className='qnote hit';
+    note.textContent = `${Object.keys(TREE[w]).length} feature groups under "${w}".`;
+    return pickRoot(w);
+  }
+  const { asL2, asL3 } = findParents(w);
+
+  if (asL2.length || asL3.length){
+    const level = asL2.length ? 'L2' : 'L3';
+    const hit = (asL2.length ? asL2 : asL3)[0];
+    const parents = asL2.length ? asL2 : asL3;
+    note.className='qnote hit';
+    note.textContent = `Found under ${parents.map(p=>p[0]).join(', ')}.`;
+    S.l1 = hit[0];
+    S.l2 = new Set([hit[1]]);
+    S.l3 = hit[2] ? new Set([hit[1]+'|'+hit[2]]) : new Set();
+    S.resolved = { word:w, level, l1:hit[0], l2:hit[1], parents }; S.banner = null;
+    renderRoots(); renderRefine(); return show('refine');
+  }
+
+  note.className='qnote miss';
+  note.textContent = `Working out "${w}"…`;
+  runAgent(w);
+}
+
+/* ── 3 · agent — actually executes against the backend ─── */
+
+/* ── novel word: build silently, then just use it ──────── */
+const NEW_NODES = new Set();
+
+async function runAgent(w){
+  S.placed = null;
+  $('buildBar').style.display = 'none';
+  $('buildBox').innerHTML = `
+    <div class="bigspin"></div>
+    <div class="word">${esc(w)}</div>
+    <div class="msg">Working out what this means for a shoe, then building
+      the features that express it.</div>
+    <div class="sub">this can take up to a minute</div>`;
+  show('agent');
+
+  let r;
+  try {
+    const res = await fetch('/api/place', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({word:w})
+    });
+    r = await res.json();
+  } catch (e) {
+    return buildFailed(w, 'offline');
+  }
+  if (!r.ok) return buildFailed(w, r.reason);
+
+  // already in the tree under an interpreted form -> go straight there
+  if (r.resolved){
+    const p = r.existing_paths[0];
+    S.l1 = p[0];
+    S.l2 = p.length > 1 ? new Set([p[1]]) : new Set();
+    S.l3 = p.length > 2 ? new Set([p[1]+'|'+p[2]]) : new Set();
+    S.resolved = p.length > 1
+      ? { word:p[p.length-1], level:p.length>2?'L3':'L2', l1:p[0], l2:p[1], parents:[p] }
+      : null;
+    S.banner = r.repaired_to && r.repaired_to !== w
+      ? `Read “${w}” as <b>${r.repaired_to}</b>, already in your palette.` : null;
+    renderRoots(); renderRefine(); return show('refine');
+  }
+
+  // brand-new root -> graft the whole branch in and open it
+  if (r.new_root){
+    TREE[r.word] = {};
+    (r.groups||[]).forEach(g => {
+      TREE[r.word][g.l2] = (g.children||[]).map(c => c.word);
+      NEW_NODES.add(r.word+'|'+g.l2);
+    });
+    if (!L1_PAIRS.some(p => p.pos===r.word || p.neg===r.word))
+      L1_PAIRS.push({rank:L1_PAIRS.length+1, pos:r.word,
+                     neg:r.antonym||'—', axis:'aesthetic', total:0});
+    S.l1 = r.word; S.l2 = new Set(); S.l3 = new Set(); S.resolved = null;
+    S.banner = `Built a new <b>${esc(r.word)}</b> branch — ${r.nodes-1} features`
+             + (r.original ? ` from “${esc(r.original)}”` : '') + '.';
+    commitInBackground(r);
+    fetchImagesFor(r);
+    renderRoots(); renderRefine(); return show('refine');
+  }
+
+  // placed under an existing root -> graft the node and open it
+  const l2 = r.level === 'L2' ? r.word : r.parent_l2.word;
+  if (r.level === 'L2'){
+    TREE[r.l1][r.word] = (r.children||[]).map(c => c.word);
+  } else if (!TREE[r.l1][l2].includes(r.word)){
+    TREE[r.l1][l2].push(r.word);
+  }
+  NEW_NODES.add(r.l1+'|'+l2);
+  S.l1 = r.l1;
+  S.l2 = new Set([l2]);
+  S.l3 = r.level === 'L3' ? new Set([l2+'|'+r.word]) : new Set();
+  S.resolved = { word:r.word, level:r.level, l1:r.l1, l2, parents:[[r.l1,l2,r.word]] };
+  S.banner = `Added <b>${esc(r.word)}</b> to your <b>${esc(r.l1)}</b> palette`
+           + (r.repaired_from ? ` (read from “${esc(r.repaired_from)}”)` : '') + '.';
+  commitInBackground(r);
+  fetchImagesFor(r);
+  renderRoots(); renderRefine(); show('refine');
+}
+
+function buildFailed(w, reason){
+  const msg = reason === 'offline'
+    ? 'The design engine isn\u2019t running, so new words can\u2019t be worked out right now. Pick a root below instead.'
+    : `We couldn\u2019t turn \u201c${w}\u201d into a design direction. Try a word that describes how the shoe should look or feel.`;
+  $('buildBox').innerHTML = `
+    <div class="fail-ic">\u2014</div>
+    <div class="word" style="color:var(--ink)">${esc(w)}</div>
+    <div class="msg">${msg}</div>`;
+  $('buildBar').style.display = '';
+}
+
+/* commit + images happen after the user is already working — never block them */
+async function commitInBackground(r){
+  const body = r.new_root
+    ? { word:r.word, level:'L1', l1:r.word, groups:r.groups,
+        antonym:r.antonym||'', axis:'aesthetic' }
+    : { word:r.word, level:r.level, l1:r.l1, parent_l2:r.parent_l2,
+        score:r.score, cooccur:r.cooccur, children:r.children };
+  try {
+    const res = await fetch('/api/commit', {method:'POST',
+      headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    const d = await res.json();
+    if (!d.ok) console.warn('commit rejected:', d.reason, d.violations||'');
+  } catch (e) { console.warn('commit unavailable', e); }
+}
+
+async function fetchImagesFor(r){
+  const paths = r.new_root
+    ? (r.groups||[]).flatMap(g => (g.children||[]).map(c => [r.word, g.l2, c.word]))
+    : r.level === 'L2'
+      ? (r.children||[]).map(c => [r.l1, r.word, c.word])
+      : [[r.l1, r.parent_l2.word, r.word]];
+  try {
+    const res = await fetch('/api/images', {method:'POST',
+      headers:{'Content-Type':'application/json'}, body: JSON.stringify({paths})});
+    const d = await res.json();
+    let got = 0;
+    for (const im of (d.images||[])){
+      IMAGES[im.l1+'|'+im.l2+'|'+im.l3] = [{u:im.url, t:im.title, s:im.source}];
+      got++;
+    }
+    if (got && S.view === 'refine') renderRefine();
+  } catch (e) { /* images are a bonus, never a blocker */ }
+}
+
+
+/* ── fit + spec ────────────────────────────────────────── */
+function fillSelects(){
+  const opt = a => '<option value="">Select…</option>' +
+    a.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+  $('fLen').innerHTML = opt(LENGTHS);
+  $('fWid').innerHTML = opt(WIDTHS);
+  $('fHgt').innerHTML = opt(HEIGHTS);
+  $('fLen').addEventListener('change', e => { S.len = e.target.value||null; renderRail(); });
+  $('fWid').addEventListener('change', e => { S.wid = e.target.value||null; renderRail(); });
+  $('fHgt').addEventListener('change', e => { S.hgt = e.target.value||null; renderRail(); });
+}
+function renderSpec(){
+  const paths = leafPaths();
+  // exact matches only: an inherited image is fine to LOOK at but is not
+  // evidence this path has been imaged, and readiness must not claim it has
+  const withImg = paths.filter(p => p[2] && IMAGES[key(p[0],p[1],p[2])]).length;
+  // The full path list was a verbatim repeat of the Refine step. Condensed to
+  // one line of words plus the fit, which is all this page needs to state
+  // before generating — the selection itself is one click back.
+  const words = [];
+  if (S.l1) words.push(S.l1);
+  S.l2.forEach(w => words.push(w));
+  S.l3.forEach(k => words.push(k.split('|')[1]));
+  const lenMm = cmToMm(S.len || ($('fLen') && $('fLen').value));
+  const widMm = cmToMm(S.wid || ($('fWid') && $('fWid').value));
+  const fit = (lenMm && widMm)
+    ? `${lenMm} × ${widMm} mm · ${esc((S.hgt||'low').split('  ·  ')[0])}`
+    : 'no size chosen — set it on the Fit step';
+
+  $('sheet').innerHTML = `
+    <div class="sheet-body">
+      <div class="sheet-grp">
+        <div class="specline">${words.map(w =>
+          `<span class="chipw">${esc(w)}</span>`).join('')}</div>
+        <div class="specfit">${fit}</div>
+      </div>
+      ${withImg < paths.length ? `<div class="notice"><span class="ic">NB</span><div>
+        <b>${paths.length-withImg} of ${paths.length} paths have no vetted image.</b>
+        Their parameters fall back to defaults, so the design is shaped by fewer
+        measurements. Run <span class="mono">kansei-image-vetting</span>
+        to fill them.</div></div>` : ''}
+      <div class="sheet-grp">
+        <button class="genbtn" id="genBtn" type="button">Generate design &amp; mesh</button>
+        <div id="genOut"></div>
+      </div>
+    </div>`;
+  const gb = $('genBtn');
+  if (gb) gb.addEventListener('click', runDesign);
+}
+
+/* ── generate a design ──────────────────────────────────────
+   The last step of the whole workflow: kansei words + size -> a shoe that did
+   not previously exist. Everything before this chose and measured; this is the
+   only step that SYNTHESISES. */
+async function runDesign(){
+  const btn = $('genBtn'), out = $('genOut');
+  const words = [];
+  if (S.l1) words.push(S.l1);
+  S.l2.forEach(w => words.push(w));
+  S.l3.forEach(k => words.push(k.split('|')[1]));
+  if (!words.length){ out.innerHTML = '<p class="genbad">Choose a word first.</p>'; return; }
+
+  const len = cmToMm($('fLen') && $('fLen').value);
+  const wid = cmToMm($('fWid') && $('fWid').value);
+  if (!len || !wid){
+    out.innerHTML = '<p class="genbad">Enter foot length and width on the Fit '
+      + 'step first — a design has no scale without them.</p>';
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'Generating…';
+  out.innerHTML = '<p class="genhint">Six component studies, then one compounded '
+    + 'shoe, then the mesh — two to four minutes. Nothing else to press.</p>';
+  try {
+    const r = await fetch('/api/design', {method:'POST',
+      headers:{'Content-Type':'application/json'},
+      // structured, not a flat word list: the server needs to know WHICH leaf
+      // was chosen to pick the right exemplars. Sent flat, every row matched on
+      // the shared L1 root and the selection was ignored.
+      body: JSON.stringify({words: words,
+                            l1: S.l1 || null,
+                            l2: Array.from(S.l2),
+                            l3: Array.from(S.l3).map(k => k.split('|')[1]),
+                            foot_length_mm: len, foot_width_mm: wid,
+                            collar: ($('fHgt') && $('fHgt').value) || 'low',
+                            mesh: true})});
+    const j = await r.json();
+    if (!j.ok){
+      out.innerHTML = `<p class="genbad">Stopped at <b>${esc(j.stage||'generation')}</b>: `
+        + `${esc(j.reason||'unknown')}</p>`
+        + (j.image ? `<img class="genimg" src="${esc(j.image)}" alt="rejected design">` : '')
+        + (j.prompt ? `<details class="genbrief"><summary>design brief</summary><pre>${esc(j.prompt)}</pre></details>` : '');
+      return;
+    }
+    renderDesign(j, out);
+  } catch(e){
+    out.innerHTML = `<p class="genbad">${esc(e.message)}</p>`;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Generate design & mesh';
+  }
+}
+
+/* Which leaves contributed, how much, and where they disagree.
+   A weighted mean of leaves that disagree describes NEITHER of them — a midsole
+   halfway between thin and thick is a shoe nobody asked for — so conflicts are
+   named rather than quietly averaged. `differentiation` near zero means the
+   chosen leaves are illustrated by near-identical photographs, which is a
+   corpus problem no amount of prompt weighting will fix. */
+function aggBlock(a){
+  if (!a || !a.sources || !a.sources.length) return '';
+  const d = a.differentiation || {};
+  const spread = (d.mean_relative_spread || 0);
+  const weak = spread < 0.15;
+  const src = a.sources.map((s,i) =>
+    `<span class="chipw">${esc(s)} <span class="mono">×${a.weights[i]}</span></span>`).join('');
+  const cf = (a.conflicts||[]).map(c =>
+    `<dt class="warn">${esc(c.parameter.split('.').pop())}</dt>
+     <dd>${c.detail.map(x => `${esc(x.path)} ${x.value}`).join(' vs ')}
+       → mean ${c.mean}<br><span class="genhint" style="margin:0">${esc(c.note)}</span></dd>`).join('');
+  return `<details class="genbrief">
+    <summary>${a.sources.length} exemplar${a.sources.length===1?'':'s'} combined${
+      (a.conflicts||[]).length ? `, ${a.conflicts.length} disagreement${a.conflicts.length===1?'':'s'}` : ''}</summary>
+    <div class="specline" style="margin-top:8px">${src}</div>
+    <p class="genhint">Differentiation across the chosen leaves:
+      <b>${spread.toFixed(2)}</b> mean relative spread over ${d.parameters_compared||0}
+      parameters${weak ? ' — <b>near zero: these leaves are illustrated by almost identical photographs</b>, so the designs cannot differ much' : ''}.</p>
+    ${cf ? `<dl class="mrow">${cf}</dl>` : ''}
+  </details>`;
+}
+
+/* Does the mesh match the spec? Measured, not assumed.
+   Shown OPEN and with failures first, because a silent conformance failure is
+   the one that reaches a printer. The length check is marked as forced — it
+   passes by construction and is evidence of nothing. */
+function verifyBlock(v){
+  if (!v) return '';
+  const rows = v.checks.map(c =>
+    `<dt class="${c.pass?'ok':'bad'}">${c.pass?'PASS':'FAIL'}</dt>
+     <dd>${esc(c.check)} — measured <b>${c.measured}</b> ${esc(c.unit)},
+       ${c.tolerance == null ? `allowed range <b>${esc(String(c.target))}</b>`
+                             : `target ${c.target} ±${c.tolerance}`}
+       ${c.note?`<br><span class="genhint" style="margin:0">${esc(c.note)}</span>`:''}</dd>`
+  ).join('');
+  const bad = v.of - v.passed;
+  return `<details class="genbrief" open>
+    <summary>mesh vs spec — ${v.passed} of ${v.of} checks pass${bad?`, ${bad} FAIL`:''}</summary>
+    <dl class="mrow">${rows}</dl>
+    <p class="genhint">Scaler: <span class="mono">${esc(v.scaler)}</span></p>
+    ${componentBlock(v.components, v.components_error)}
+  </details>`;
+}
+
+/* Did the SPEC come true in the mesh? These ten parameters used to be listed as
+   "unverifiable" — honest, but also an excuse: they shaped the image and
+   therefore the mesh, and nothing checked whether the mesh came out that way.
+   Seven are now measured geometrically (segment_mesh.py). A reading whose
+   uncertainty swamps it is shown but NOT graded, because passing or failing on
+   a number known to +/- 8 mm would be decided by the threshold, not the shoe. */
+function componentBlock(c, err){
+  if (err) return `<p class="genhint bad">component segmentation failed: ${esc(err)}</p>`;
+  if (!c || !c.rows || !c.rows.length) return '';
+  const rows = c.rows.map(w => {
+    const cls = !w.graded ? 'warn' : (w.pass ? 'ok' : 'bad');
+    const tag = !w.graded ? 'n/g' : (w.pass ? 'PASS' : 'FAIL');
+    return `<dt class="${cls}">${tag}</dt>
+      <dd>${esc(w.parameter.split('.').pop())} —
+        spec <b>${w.spec == null ? '—' : w.spec}</b>,
+        mesh <b>${w.measured}</b> ${esc(w.unit)}
+        <br><span class="genhint" style="margin:0">${esc(w.note)}</span></dd>`;
+  }).join('');
+  const nm = Object.entries(c.not_measurable || {}).map(([k, why]) =>
+    `<li><b>${esc(k.split('.').pop())}</b> — ${esc(why)}</li>`).join('');
+  return `<details class="genbrief">
+    <summary>component parameters — ${c.graded_pass} of ${c.graded} graded pass</summary>
+    <p class="genhint">Biteline (top of the sole unit) measured at
+      heel/ball/midfoot/toe:
+      <span class="mono">${esc(JSON.stringify(c.biteline_mm))}</span> mm.</p>
+    ${(c.rejected_bitelines||[]).map(s =>
+      `<p class="genhint bad">rejected — ${esc(s)}</p>`).join('')}
+    <dl class="mrow">${rows}</dl>
+    ${nm ? `<p class="genhint">Not measurable from an outer shell, and why:</p>
+      <ul class="genhint" style="margin:4px 0 0 18px">${nm}</ul>` : ''}
+  </details>`;
+}
+
+/* The six component studies, kept visible. When the finished shoe disagrees
+   with a component, the disagreement should be VISIBLE rather than inferred —
+   that is the failure the single-prompt route hid. */
+function studyBlock(st){
+  const keys = Object.keys(st || {});
+  if (!keys.length) return '';
+  return `<details class="genbrief"><summary>six component studies — what each
+      feature was designed to be</summary>
+    <div class="studygrid">${keys.map(k =>
+      `<figure class="studyfig"><img src="${esc(st[k])}" alt="${esc(k)} study">
+        <figcaption>${esc(k.replace('_',' '))}</figcaption></figure>`).join('')}</div>
+  </details>`;
+}
+
+/* Repairs are shown, never silent. A repaired number is not a measurement and
+   must not be mistaken for one. */
+function repairBlock(rs){
+  if (!rs || !rs.length) return '';
+  return `<details class="genbrief"><summary>${rs.length} parameter${rs.length===1?'':'s'}
+      repaired before generation</summary>
+    <dl class="mrow">${rs.map(r =>
+      `<dt>${esc(r.parameter.split('.').pop())}</dt>
+       <dd>${r.from} → ${r.to === null ? 'dropped' : r.to}<br>
+       <span class="genhint" style="margin:0">${esc(r.reason)}</span></dd>`).join('')}</dl>
+  </details>`;
+}
+
+/* Deliberately spare. Removed: the .glb download link (the mesh is right there,
+   orbitable — offering a download instead was telling the user to leave the
+   page to see what the page shows), the shoe-size line (already chosen on the
+   Fit step), and the "N measured values shaped this design" sentence (the
+   studies and the brief below show exactly that, in more detail).
+   What stays earns its place: the image beside the mesh so they can be
+   compared, the physical size because it is the claim being made, and the
+   three collapsed panels that make the result auditable. */
+function renderDesign(j, out){
+  const p = j.physical_mm;
+  out.innerHTML =
+    `<div class="gengrid">
+       <figure class="genfig">
+         <figcaption>generated design</figcaption>
+         <img class="genimg" src="${esc(j.image)}" alt="generated shoe design">
+       </figure>
+       <figure class="genfig">
+         <figcaption>mesh — drag to orbit, scroll to zoom</figcaption>
+         <div id="genview" class="genview">${j.glb_url ? ''
+           : '<p class="genhint" style="padding:12px">mesh unavailable</p>'}</div>
+       </figure>
+     </div>
+     ${p ? `<dl class="mrow">
+        <dt>physical</dt><dd>${p.length} × ${p.width} × ${p.height} mm</dd>
+      </dl>` : ''}
+     ${aggBlock(j.aggregation)}
+     ${verifyBlock(j.verification)}
+     ${studyBlock(j.studies)}
+     ${repairBlock(j.repairs)}
+     <details class="genbrief"><summary>design brief — every claim the image was asked to satisfy</summary>
+       <pre>${esc(j.prompt)}</pre></details>`;
+
+  if (j.glb_url){
+    const mv = document.createElement('model-viewer');
+    mv.setAttribute('src', j.glb_url);
+    mv.setAttribute('camera-controls','');
+    mv.setAttribute('shadow-intensity','0.9');
+    mv.setAttribute('exposure','1.0');
+    mv.setAttribute('camera-orbit','-45deg 65deg auto');
+    mv.setAttribute('alt','generated shoe mesh');
+    $('genview').appendChild(mv);
+  }
+}
+
+/* ── wiring ────────────────────────────────────────────── */
+$('qBtn').addEventListener('click', () => lookup($('q').value));
+$('q').addEventListener('keydown', e => { if (e.key==='Enter') lookup($('q').value); });
+$('backEntry').addEventListener('click', () => show('entry'));
+$('backEntry2').addEventListener('click', () => show('entry'));
+$('backRefine').addEventListener('click', () => show('refine'));
+$('backFit').addEventListener('click', () => show('fit'));
+$('toFit').addEventListener('click', () => show('fit'));
+$('toSpec').addEventListener('click', () => { renderSpec(); show('spec'); });
+$('restart').addEventListener('click', () => {
+  S.l1=null; S.l2.clear(); S.l3.clear(); S.len=S.wid=S.hgt=null;
+  S.resolved=null; S.placed=null; S.banner=null;
+  $('q').value=''; $('qNote').textContent=''; $('qNote').className='qnote';
+  $('fLen').value=''; $('fWid').value=''; $('fHgt').value='';
+  renderRoots(); show('entry');
+});
+$('copySpec').addEventListener('click', async () => {
+  const txt = specCode()+'\n'+leafPaths().map(p => p.filter(Boolean).join(' → ')).join('\n');
+  try { await navigator.clipboard.writeText(txt); $('copySpec').textContent='Copied'; }
+  catch { $('copySpec').textContent='Copy failed'; }
+  setTimeout(() => $('copySpec').textContent='Copy spec', 1500);
+});
+
+renderRoots(); fillSelects(); renderSpine(); renderRail();
+</script>
