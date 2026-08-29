@@ -1,5 +1,20 @@
 # Orchestrator — the pipeline runs itself
 
+> **The wiring — which node runs which agent's which skill — is declared once,
+> in [`skill_map.py`](skill_map.py), and checked against the tree.**
+> [`WORKFLOW.md`](WORKFLOW.md) is generated from it; do not edit that file by
+> hand. The description below is the narrative; the map is the authority.
+>
+> ```bash
+> python orchestrator/skill_map.py            # the whole wiring, as a table
+> python orchestrator/skill_map.py --verify   # check it against the tree (free)
+> python orchestrator/graph.py --map          # the same, from the graph's side
+> ```
+>
+> `--verify` fails if a skill exists but is undeclared, if a node is renamed on
+> one side only, or if a skill and a node disagree about each other. It also
+> runs inside `selftest.py`.
+
 `graph.py` sequences the four agents with LangGraph, so the pipeline no longer
 needs a person deciding each step. Everything it calls is the same code the
 manual commands call; what is new is the sequencing, the routing rules, and the

@@ -1,0 +1,1 @@
+shoe-last-template.obj filter=lfs diff=lfs merge=lfs -text

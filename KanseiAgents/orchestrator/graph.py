@@ -112,6 +112,13 @@ REPORT_DIR = os.path.join(SCRIPT_DIR, "reports")
 from langgraph.graph import StateGraph, START, END          # noqa: E402
 from langgraph.checkpoint.sqlite import SqliteSaver         # noqa: E402
 
+# The graph/agent/skill wiring lives in ONE declared, verified place. The nodes
+# read it so that a run states which agent and which skill did the work, rather
+# than that mapping existing only in prose that nothing checks.
+#   python orchestrator/skill_map.py            the whole wiring
+#   python orchestrator/skill_map.py --verify   checked against the tree, free
+import skill_map                                            # noqa: E402
+
 # Thresholds, in one place so the rules are visible rather than buried.
 MIN_IMAGES_TO_RANK = 2      # routing: a comparison needs two things to compare
 LOW_FILL_RATE = 0.60        # reporting: a branch below this is flagged, not
@@ -208,7 +215,8 @@ def acquire_vet(state: RunState) -> dict:
     limit = state.get("limit") or n
 
     import image_vetting as IV
-    print(f"\n=== acquire_vet: {branch}  rows {start}..{start + limit - 1} ===")
+    print(f"\n=== acquire_vet: {branch}  rows {start}..{start + limit - 1} ===\n"
+          f"    {skill_map.owner_label('acquire_vet')}")
     t0 = time.time()
     try:
         res = IV.run(limit=limit, start=start)
@@ -225,7 +233,7 @@ def measure(state: RunState) -> dict:
     """Comparative SD ranking over the branch that was just filled."""
     branch = state["current"]
     import sd_rank
-    print(f"\n=== measure: {branch} ===")
+    print(f"\n=== measure: {branch} ===  {skill_map.owner_label('measure')}")
     t0 = time.time()
     try:
         res = sd_rank.rank(branch, commit=True)
@@ -263,7 +271,8 @@ def publish(state: RunState) -> dict:
     branch, so the cost is noise and the benefit is that the page never lags
     the data by more than one branch -- including when a sweep dies partway.
     """
-    print("\n=== publish: rebuilding the UI ===")
+    print(f"\n=== publish: rebuilding the UI ===  "
+          f"{skill_map.owner_label('publish')}")
     t0 = time.time()
     import build_ui
     cwd, argv = os.getcwd(), sys.argv
@@ -305,7 +314,8 @@ def extend_word(state: RunState) -> dict:
     so images are left to `acquire_vet`, which owns that table.
     """
     word = (state.get("word") or "").strip().lower()
-    print(f"\n=== extend_word: {word!r} ===")
+    print(f"\n=== extend_word: {word!r} ===\n"
+          f"    {skill_map.owner_label('extend_word')}")
     import server                                  # loads the corpus, ~4 s
     if not server.ONTO.tree:
         server.ONTO.load()
@@ -369,7 +379,8 @@ def extract_params(state: RunState) -> dict:
     with open(IMAGES_TSV, encoding="utf-8-sig") as f:
         rows = [r for r in csv.DictReader(f, delimiter="\t")
                 if r["L1"] == branch and r.get("Asset")]
-    print(f"\n=== extract_params: {branch}, {len(rows)} asset(s) ===")
+    print(f"\n=== extract_params: {branch}, {len(rows)} asset(s) ===\n"
+          f"    {skill_map.owner_label('extract_params')}")
     ok, failed = 0, []
     t0 = time.time()
     for r in rows:
@@ -401,11 +412,16 @@ def report(state: RunState) -> dict:
     stamp = time.strftime("%Y%m%d-%H%M%S")
     path = os.path.join(REPORT_DIR, f"run_{stamp}.json")
     elapsed = round(time.time() - (state.get("started") or time.time()), 1)
+    # Every event carries the agent and the skill that produced it, so the
+    # report answers "which agent did this work, with which skill" without
+    # anyone re-deriving it from a node name. The mapping is skill_map's, and
+    # skill_map is verified against the tree.
+    events = [skill_map.stamp(e) for e in (state.get("events") or [])]
     doc = {"finished": stamp, "elapsed_seconds": elapsed,
            "branches_done": state.get("done") or [],
            "published": state.get("published") or 0,
            "errors": state.get("errors") or [],
-           "events": state.get("events") or []}
+           "events": events}
     with open(path, "w", encoding="utf-8") as f:
         json.dump(doc, f, indent=1)
 
@@ -513,7 +529,20 @@ def main():
                     help="continue the run named by --thread")
     ap.add_argument("--dry-run", action="store_true",
                     help="print the plan and the graph, spend nothing")
+    ap.add_argument("--map", action="store_true",
+                    help="print the graph / agent / skill wiring and exit")
     a = ap.parse_args()
+
+    # --map answers "which agent's which skill does this node run, and which
+    # skills does a sweep never touch". It reads only the declaration, so it
+    # works with no keys, no data and no network.
+    if a.map:
+        try:
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+        print(skill_map.render())
+        return
 
     mode = "word" if a.word else "sweep"
     if a.all:

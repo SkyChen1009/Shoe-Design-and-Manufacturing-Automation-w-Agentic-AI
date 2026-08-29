@@ -119,6 +119,10 @@ python ui/build_ui.py
 # free, offline test — run this after any change
 python KanseiTranslatorAgent/skills/kansei-image-vetting/scripts/selftest.py
 
+# which node runs which agent's which skill, and what a sweep never reaches
+python orchestrator/skill_map.py             # the wiring, as a table
+python orchestrator/skill_map.py --verify    # check it against the tree
+
 # fill the word tree with images automatically (this spends money)
 python orchestrator/graph.py --all --dry-run         # show the plan, cost nothing
 python orchestrator/graph.py --branches soft --limit 5
@@ -212,6 +216,7 @@ Manufacturing) are exactly steps 2 and 3, and are not started.
 | `KanseiAgents/reference/OPERATIONS.md` | how to run it, every error and what it means |
 | `KanseiAgents/reference/ontology_rules.md` | the rules deciding which words are allowed |
 | `KanseiAgents/reference/runtime_api.md` | server endpoints |
+| **`KanseiAgents/orchestrator/WORKFLOW.md`** | **the graph in one place** — every node, its agent, its skill, and the routing rules. Generated from `skill_map.py`, which is verified against the tree |
 | `KanseiAgents/orchestrator/README.md` | how the agents are sequenced |
 | `KanseiAgents/README.md` | running it in Docker |
 | `<Agent>/<agent_name>.md` | one charter per agent (4 files) |

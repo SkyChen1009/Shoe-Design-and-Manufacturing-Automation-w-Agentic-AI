@@ -316,6 +316,15 @@ eq("translator keeps no serper cache",
 eq("both sides resolve the same data root",
    _acq.ROOT_DIR, T.ROOT_DIR)
 
+print("\n--- GRAPH WIRING: every skill declared, every node accounted for ---")
+# The orchestrator declares which node runs which agent's which skill, and that
+# declaration is only worth having if something checks it. Adding a skill and
+# forgetting to wire it up, or renaming a node, both surface here rather than in
+# a report six branches into a sweep. Free and offline, like everything above.
+sys.path.insert(0, os.path.join(T.ROOT_DIR, "orchestrator"))
+import skill_map as _sm
+eq("skill_map agrees with the tree and with graph.py", _sm.verify(quiet=True), [])
+
 print("\n" + ("ALL PASS" if not fails else f"{len(fails)} FAILURES: {fails}"))
 sys.exit(1 if fails else 0)
 
