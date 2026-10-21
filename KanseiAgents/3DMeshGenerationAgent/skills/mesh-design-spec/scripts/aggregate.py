@@ -26,7 +26,21 @@ If the chosen leaves disagree strongly on a numeric parameter, the mean
 describes NEITHER of them -- a midsole halfway between thin and thick is a shoe
 nobody asked for. Those are flagged so the interface can say so.
 """
+import glob as _glob
+import json as _json
+import os as _os
 import statistics as _st
+
+# CONTRAST AGAINST THE CORPUS, NOT ONLY A MEAN OF THE SELECTION.
+# A weighted mean of up to six exemplars sits closer to the corpus average than
+# any of them, and the corpus average is one shoe. Measured 2026-10-22: designs
+# for `light`, `comfortable` and `light/hydrophobic` came out as the same
+# silhouette. So the selection's mean is pushed AWAY from the corpus mean, by
+# CONTRAST of the gap between them -- what makes these words different from the
+# average shoe is exaggerated rather than diluted -- and kept inside the range
+# the corpus actually spans, so the push can never invent a shoe no photograph
+# showed. 0 reproduces the old behaviour exactly.
+CONTRAST = 0.6
 
 # Fraction of the combined range beyond which leaves are treated as disagreeing
 # rather than merely varying.
@@ -49,11 +63,40 @@ def _kind(key, value):
     return "descriptor"
 
 
-def aggregate(entries):
+def corpus_stats(cache_dir=None):
+    """{numeric parameter: (mean, min, max)} over every cached extraction.
+
+    The reference the contrast is measured from. Read from Visual Design's
+    `cache_2d/` (read-only), so it widens as more images are extracted.
+    """
+    if cache_dir is None:
+        root = _os.path.dirname(_os.path.abspath(__file__))
+        while not _os.path.exists(_os.path.join(root, ".kansei_root")):
+            parent = _os.path.dirname(root)
+            if parent == root:
+                return {}
+            root = parent
+        cache_dir = _os.path.join(root, "VisualDesignAgent", "skills",
+                                  "mesh-parameter-extraction", "cache_2d")
+    vals = {}
+    for fn in _glob.glob(_os.path.join(cache_dir, "*.json")):
+        try:
+            with open(fn, encoding="utf-8") as f:
+                p = (_json.load(f) or {}).get("parameters") or {}
+        except (OSError, ValueError):
+            continue
+        for k, v in p.items():
+            if isinstance(v, (int, float)) and _kind(k, v) == "numeric":
+                vals.setdefault(k, []).append(float(v))
+    return {k: (_st.mean(v), min(v), max(v)) for k, v in vals.items() if len(v) >= 3}
+
+
+def aggregate(entries, corpus=None, contrast=CONTRAST):
     """`entries` is [(label, weight, parameters_dict), ...] -> (params, report).
 
     `label` names the path the extraction came from, so every value can be
-    traced back to the leaf that produced it.
+    traced back to the leaf that produced it. `corpus` is `corpus_stats()`;
+    without it numeric values are the plain weighted mean.
     """
     entries = [(l, max(float(w), 1e-6), p) for l, w, p in entries if p]
     if not entries:
@@ -81,10 +124,18 @@ def aggregate(entries):
                 continue
             tot = sum(w for _l, w, _v in nums)
             mean = sum(w * v for _l, w, v in nums) / tot
-            out[k] = round(mean, 4)
+            value, kind = mean, "weighted_mean"
+            ref = (corpus or {}).get(k)
+            if ref and contrast:
+                c_mean, c_lo, c_hi = ref
+                value = min(max(mean + contrast * (mean - c_mean), c_lo), c_hi)
+                kind = "contrast_from_corpus"
+            out[k] = round(value, 4)
             lo = min(v for _l, _w, v in nums)
             hi = max(v for _l, _w, v in nums)
-            prov[k] = {"value": out[k], "kind": "weighted_mean",
+            prov[k] = {"value": out[k], "kind": kind,
+                       "selection_mean": round(mean, 4),
+                       "corpus_mean": round(ref[0], 4) if ref else None,
                        "from": [{"path": l, "value": round(v, 4), "weight": round(w, 3)}
                                 for l, w, v in nums]}
             if len(nums) > 1 and mean and (hi - lo) / max(abs(mean), 1e-6) > CONFLICT_SPREAD:

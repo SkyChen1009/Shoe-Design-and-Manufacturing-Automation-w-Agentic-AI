@@ -1306,7 +1306,7 @@ def api_design():
             weights.append(round(weight, 3))
 
         import aggregate as AG
-        params, agg_report = AG.aggregate(entries)
+        params, agg_report = AG.aggregate(entries, corpus=AG.corpus_stats())
         diff = AG.differentiation(entries)
 
         last = resolve(foot_len, foot_wid, collar, "athletic")
@@ -1354,6 +1354,15 @@ def api_design():
         },
         "last": last,
     }
+    # Does this design differ from the ones made for OTHER words? Reported, not
+    # yet enforced -- the Mesh Generation agent loop will use it as a gate.
+    try:
+        import diversity as DV
+        built = res.get("parameters") or params
+        out["diversity"] = DV.check(words, built)
+        DV.record(words, built, stem=stem)
+    except Exception as e:
+        out["diversity_error"] = f"{type(e).__name__}: {str(e)[:120]}"
     m = res.get("mesh") or {}
     if m.get("files", {}).get("glb"):
         stem_g = os.path.splitext(os.path.basename(m["files"]["glb"]))[0]

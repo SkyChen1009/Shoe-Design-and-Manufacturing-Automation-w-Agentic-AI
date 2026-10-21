@@ -71,7 +71,11 @@ os.makedirs(OVERLAY, exist_ok=True)
 LANDMARK_MODEL = "gpt-4o"
 DESCRIPTOR_MODEL = "gpt-4o-mini"
 MODEL = DESCRIPTOR_MODEL          # back-compat for _call's default
-EXTRACT_VERSION = 4
+# 5 (2026-10-22): eyelet counting instruction rewritten. Under v4 all 23 cached
+# extractions read 2 or 3 pairs -- two distinct values across 23 different
+# shoes -- so every design brief asked for a short-laced shoe. Bumping the
+# version makes the old readings miss the cache and be re-extracted.
+EXTRACT_VERSION = 5
 
 COMPONENTS = ("sole", "toe_box", "eyelet", "counter", "upper", "vamp")
 
@@ -381,8 +385,12 @@ For each give:
   "color"    the dominant colour in plain words (e.g. "off-white", "gum brown")
 
 Then count what is countable:
-  eyelet_pair_count     number of eyelet PAIRS (count one side, that is the pair
-                        count). null if not visible.
+  eyelet_pair_count     number of eyelet PAIRS. Count EVERY lace hole, eyelet,
+                        loop or webbing anchor along the ONE visible side,
+                        from the one nearest the toe to the one nearest the
+                        collar -- including the topmost (often a different
+                        style) and any partly hidden under the laces. That
+                        per-side count IS the pair count. null if not visible.
   lacing_pattern        "criss_cross" | "straight_bar" | "other" | null
   upper_panel_count     distinct stitched or bonded panels on the upper
   vamp_seam_count       visible seams crossing the vamp

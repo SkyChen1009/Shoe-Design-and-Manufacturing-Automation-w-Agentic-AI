@@ -97,6 +97,24 @@ def repair(params, collar="low"):
              f"the box captured the whole rear upper")
         p["counter.counter_height"] = cap
 
+    # 2b. the same silhouette bound for every height that ends at the collar.
+    # Measured 2026-10-22 across the 23 cached extractions: coverage_height and
+    # tongue_height reach 0.53 of length (~145 mm) on shoes the user asked to be
+    # low-tops. Stated in mm in every component brief, those numbers made every
+    # generated design a mid/high boot regardless of its words -- the single
+    # largest reason the designs looked alike. A low-top whose upper rises
+    # 145 mm is not unusual, it is a different shoe, so this is an impossibility
+    # repair, not a clamp on variance. The tongue may sit slightly proud of the
+    # collar, hence its margin.
+    for key, margin in (("upper.coverage_height", 0.0),
+                        ("counter.ankle_collar_height", 0.0),
+                        ("vamp.tongue_height", 0.04)):
+        v = p.get(key)
+        if isinstance(v, (int, float)) and v > cap + margin:
+            note(key, round(v, 4), round(cap + margin, 4),
+                 f"a {collar}-top shoe cannot rise to {v:.3f} of length")
+            p[key] = round(cap + margin, 4)
+
     # 3. drop. NOT clamped to a constant -- the smallest edit that removes the
     # impossibility is to lower the forefoot, keeping the measured heel stack.
     heel = p.get("sole.heel_stack_height")

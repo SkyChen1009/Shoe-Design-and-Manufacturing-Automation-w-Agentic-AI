@@ -166,18 +166,25 @@ def build_prompt(kansei_words, params, last, extra=""):
         f"silhouette, the panelling and the materials, not subtly.\n"
     ) if leaves else f"DESIGN CHARACTER: the shoe should read as {root}.\n"
 
+    # THE DESIGN LEADS; THE FRAMING IS ONLY A CONSTRAINT.
+    # This used to open with "A single athletic shoe, product photograph" and
+    # close with "catalogue photography" -- the same frame on every design. An
+    # image model anchors hardest on the opening noun phrase, so every brief
+    # began by asking for the generic catalogue running shoe, and the words and
+    # numbers after it only recoloured that one shoe. "athletic" in particular
+    # was never chosen by any user. The framing that remains is what the
+    # downstream gate, prune and Meshy actually need (one shoe, lateral view,
+    # clean background), and nothing that prescribes a style.
     return (
-        "A single athletic shoe, product photograph, strict side profile "
-        "(lateral view), facing right.\n\n"
+        "Footwear design concept.\n"
         + character + "\n"
         + ("PROPORTIONS: " + "; ".join(geo) + ".\n\n" if geo else "")
         + ("MATERIALS AND COLOUR: " + "; ".join(mat) + ".\n\n" if mat else "")
         + (extra + "\n\n" if extra else "")
-        + "FRAMING, STRICTLY: exactly ONE shoe, no pair, no second shoe. "
-        "Pure white seamless background. Even studio lighting, soft shadow "
-        "directly beneath. The whole shoe in frame, nothing cropped. "
-        "No text, no watermark, no logo, no brand marks, no packaging, "
-        "no human foot or leg, no props. Sharp focus, catalogue photography."
+        + "OUTPUT CONSTRAINTS (for downstream 3D reconstruction, not style): "
+        "exactly ONE shoe, seen in side profile (lateral view), whole shoe in "
+        "frame, on a plain white background. No text, no logo, no brand marks, "
+        "no human foot or leg."
     )
 
 
@@ -211,7 +218,11 @@ def pipeline(kansei_words, params, last, client, wall_mm=1.2, stem=None,
     """words + parameters -> image -> vet -> prune -> Meshy -> scaled mesh."""
     from prune import prune
     from scale_mesh import scale_to_last
+    from repair_params import repair
 
+    # This route used to skip repair() entirely -- only compose_design ran it --
+    # so the raw, height-inflated aggregate went straight into the brief.
+    params, repairs = repair(params, last.get("collar", "low"))
     gen = generate(kansei_words, params, last, client, stem=stem)
     if verbose:
         print(f"  image  -> {os.path.basename(gen['path'])}")
@@ -236,7 +247,10 @@ def pipeline(kansei_words, params, last, client, wall_mm=1.2, stem=None,
         print(f"  prune  -> subject {pinfo.get('subject_frac')}")
 
     out = {"ok": True, "image": gen["path"], "asset": asset,
-           "prompt": gen["prompt"], "verdict": verdict, "prune": pinfo}
+           "prompt": gen["prompt"], "verdict": verdict, "prune": pinfo,
+           "repairs": repairs,
+           "parameters": {k: v for k, v in params.items()
+                          if isinstance(v, (int, float))}}
     if do_mesh:
         import meshy_client
         m = meshy_client.generate(asset, stem=stem or "design",
