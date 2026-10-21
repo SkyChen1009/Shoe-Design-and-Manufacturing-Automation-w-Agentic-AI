@@ -159,11 +159,16 @@ def l1_axis(l1_word):
         with open(os.path.join(ROOT_DIR, "kansei_L1_final.csv"),
                   encoding="utf-8-sig") as f:
             for r in csv.DictReader(f):
-                _pairs.append((r["Positive"].lower(), r["Opposite"].lower()))
+                _pairs.append((r["Positive"].lower(),
+                               (r.get("Opposite") or "").lower()))
     w = l1_word.lower()
     for pos, neg in _pairs:
         if w == pos:
-            return neg, pos
+            # Single roots since 2026-10-22 have no antonym. The scale becomes
+            # UNIPOLAR -- "not retro" to "retro" -- which is the standard SD
+            # form when no natural opposite exists, and keeps every caller's
+            # (neg, pos) contract intact.
+            return (neg or f"not {pos}"), pos
         if w == neg:
             return pos, neg
     return None

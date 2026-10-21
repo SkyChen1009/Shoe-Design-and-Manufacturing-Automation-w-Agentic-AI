@@ -32,11 +32,21 @@ API calls once a pair has been judged once.
 import os
 import re
 import json
-from openai import OpenAI
+
+# LLM calls go through the shared Claude bridge (runtime/llm.py) -- the project
+# runs on a Claude Pro subscription since 2026-10-22. Earlier judgements in the
+# on-disk cache were made by gpt-4o-mini and are kept; only cache MISSES call
+# Claude.
+import sys as _sys
+_r = os.path.dirname(os.path.abspath(__file__))
+while not os.path.exists(os.path.join(_r, ".kansei_root")):
+    _r = os.path.dirname(_r)
+_sys.path.insert(0, os.path.join(_r, "runtime"))
+import llm  # noqa: E402
 
 ONTOLOGY_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE_PATH = os.path.join(ONTOLOGY_DIR, "semantic_compat_cache.json")
-MODEL = "gpt-4o-mini"
+MODEL = llm.DEFAULT_MODEL   # informational; the bridge picks the model
 BATCH_SIZE = 25  # pairs per LLM call
 
 _cache = None
@@ -60,21 +70,8 @@ def _save_cache():
 
 
 def _get_client():
-    global _client
-    if _client is None:
-        key = os.environ.get("OPENAI_API_KEY")
-        if not key:
-            env_path = os.path.join(ONTOLOGY_DIR, ".env")
-            if os.path.exists(env_path):
-                with open(env_path, encoding="utf-8") as f:
-                    for line in f:
-                        m = re.match(r"^\s*OPENAI_API_KEY\s*=\s*(.+?)\s*$", line)
-                        if m:
-                            key = m.group(1).strip('"').strip("'")
-        if not key:
-            raise SystemExit("OPENAI_API_KEY not found for semantic_compat.py")
-        _client = OpenAI(api_key=key)
-    return _client
+    """Kept for the call signature; the Claude bridge needs no client."""
+    return None
 
 
 PROMPT = """You are auditing a sneaker/footwear design-feel ontology for internal contradictions.
@@ -96,15 +93,7 @@ Respond with ONLY a JSON array, one object per pair in the same order as listed,
 
 def _query_batch(pairs, client):
     pairs_block = "\n".join(f'{i+1}. PARENT="{p}" CHILD="{c}"' for i, (p, c) in enumerate(pairs))
-    resp = client.chat.completions.create(
-        model=MODEL,
-        messages=[{"role": "user", "content": PROMPT.format(pairs_block=pairs_block)}],
-        max_tokens=30 * len(pairs) + 50,
-    )
-    text = resp.choices[0].message.content.strip()
-    text = re.sub(r"^```(?:json)?\s*", "", text)
-    text = re.sub(r"\s*```$", "", text)
-    parsed = json.loads(text)
+    parsed = llm.ask_json(PROMPT.format(pairs_block=pairs_block))
     if len(parsed) != len(pairs):
         raise ValueError(f"LLM returned {len(parsed)} judgments for {len(pairs)} pairs")
     return parsed

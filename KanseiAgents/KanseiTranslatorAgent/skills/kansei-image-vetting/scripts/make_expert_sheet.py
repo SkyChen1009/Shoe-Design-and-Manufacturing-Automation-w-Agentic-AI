@@ -67,9 +67,10 @@ def load_axes():
     ax = {}
     with open(os.path.join(ROOT_DIR, "kansei_L1_final.csv"), encoding="utf-8-sig") as f:
         for r in csv.DictReader(f):
-            p, n = r["Positive"].lower(), r["Opposite"].lower()
-            ax[p] = (n, p)
-            ax[n] = (p, n)
+            p, n = r["Positive"].lower(), (r.get("Opposite") or "").lower()
+            ax[p] = (n or f"not {p}", p)    # unipolar when the root has no antonym
+            if n:
+                ax[n] = (p, n)
     return ax
 
 

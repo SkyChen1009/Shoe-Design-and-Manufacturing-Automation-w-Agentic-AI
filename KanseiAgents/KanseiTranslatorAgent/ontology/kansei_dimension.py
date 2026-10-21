@@ -52,11 +52,21 @@ single ungrounded call.
 import os
 import re
 import json
-from openai import OpenAI
+
+# LLM calls go through the shared Claude bridge (runtime/llm.py) -- the project
+# runs on a Claude Pro subscription since 2026-10-22. Earlier judgements in the
+# on-disk cache were made by gpt-4o-mini and are kept; only cache MISSES call
+# Claude.
+import sys as _sys
+_r = os.path.dirname(os.path.abspath(__file__))
+while not os.path.exists(os.path.join(_r, ".kansei_root")):
+    _r = os.path.dirname(_r)
+_sys.path.insert(0, os.path.join(_r, "runtime"))
+import llm  # noqa: E402
 
 ONTOLOGY_DIR = os.path.dirname(os.path.abspath(__file__))
 CACHE_PATH = os.path.join(ONTOLOGY_DIR, "kansei_dimension_cache.json")
-MODEL = "gpt-4o-mini"
+MODEL = llm.DEFAULT_MODEL   # informational; the bridge picks the model
 BATCH_SIZE = 30
 
 # Human-reviewed, after 3 LLM draft passes: real design/perceptual dimensions
@@ -160,21 +170,8 @@ def _save_cache():
 
 
 def _get_client():
-    global _client
-    if _client is None:
-        key = os.environ.get("OPENAI_API_KEY")
-        if not key:
-            env_path = os.path.join(ONTOLOGY_DIR, ".env")
-            if os.path.exists(env_path):
-                with open(env_path, encoding="utf-8") as f:
-                    for line in f:
-                        m = re.match(r"^\s*OPENAI_API_KEY\s*=\s*(.+?)\s*$", line)
-                        if m:
-                            key = m.group(1).strip('"').strip("'")
-        if not key:
-            raise SystemExit("OPENAI_API_KEY not found for kansei_dimension.py")
-        _client = OpenAI(api_key=key)
-    return _client
+    """Kept for the call signature; the Claude bridge needs no client."""
+    return None
 
 
 PROMPT = """You are auditing a sneaker/footwear kansei (perceptual design-feel) ontology.
@@ -197,15 +194,7 @@ listed, no markdown, no explanation:
 
 def _query_batch(words, client):
     words_block = "\n".join(f"{i+1}. {w}" for i, w in enumerate(words))
-    resp = client.chat.completions.create(
-        model=MODEL,
-        messages=[{"role": "user", "content": PROMPT.format(words_block=words_block)}],
-        max_tokens=20 * len(words) + 50,
-    )
-    text = resp.choices[0].message.content.strip()
-    text = re.sub(r"^```(?:json)?\s*", "", text)
-    text = re.sub(r"\s*```$", "", text)
-    parsed = json.loads(text)
+    parsed = llm.ask_json(PROMPT.format(words_block=words_block))
     if len(parsed) != len(words):
         raise ValueError(f"LLM returned {len(parsed)} judgments for {len(words)} words")
     return parsed

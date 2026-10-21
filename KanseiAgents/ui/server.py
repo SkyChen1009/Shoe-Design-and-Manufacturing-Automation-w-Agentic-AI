@@ -203,10 +203,12 @@ class Ontology:
     def load(self):
         with open(os.path.join(ROOT, "kansei_L1_final.csv"), encoding="utf-8-sig") as f:
             for r in csv.DictReader(f):
-                p, n = r["Positive"].lower(), r["Opposite"].lower()
-                self.l1_words += [p, n]
-                self.opposite[p] = n
-                self.opposite[n] = p
+                p, n = r["Positive"].lower(), (r.get("Opposite") or "").lower()
+                self.l1_words.append(p)
+                if n:                    # single roots since 2026-10-22
+                    self.l1_words.append(n)
+                    self.opposite[p] = n
+                    self.opposite[n] = p
 
         rows = list(csv.DictReader(
             open(os.path.join(ROOT, "kansei_final_ontology.csv"), encoding="utf-8-sig")))
@@ -915,6 +917,7 @@ def api_images():
     out, errs = [], []
     for p in paths[:6]:
         l1, l2, l3 = (list(p) + [None, None, None])[:3]
+        l3 = l3 or ""                    # two-level tree: the L2 is the path
         imgs, err = acquire_images(l1, l2, l3, want=1)
         if err:
             errs.append(err)
@@ -943,9 +946,10 @@ def api_refetch():
     Costs a search plus vision calls, so it is strictly user-initiated.
     """
     d = request.get_json(silent=True) or {}
-    l1, l2, l3 = d.get("l1"), d.get("l2"), d.get("l3")
+    # l3 may be empty: in the two-level tree (2026-10-22) a path is (L1, L2)
+    l1, l2, l3 = d.get("l1"), d.get("l2"), d.get("l3") or ""
     reject = (d.get("url") or "").strip()
-    if not (l1 and l2 and l3):
+    if not (l1 and l2):
         return jsonify({"ok": False, "reason": "missing path"}), 400
 
     ts = _load_image_vetting()
@@ -1063,8 +1067,9 @@ def api_mesh():
     path it is attached to does not change the geometry.
     """
     d = request.get_json(silent=True) or {}
-    l1, l2, l3 = d.get("l1"), d.get("l2"), d.get("l3")
-    if not (l1 and l2 and l3):
+    # l3 may be empty: in the two-level tree (2026-10-22) a path is (L1, L2)
+    l1, l2, l3 = d.get("l1"), d.get("l2"), d.get("l3") or ""
+    if not (l1 and l2):
         return jsonify({"ok": False, "reason": "missing path"}), 400
     try:
         foot_len = float(d.get("foot_length_mm") or 0)

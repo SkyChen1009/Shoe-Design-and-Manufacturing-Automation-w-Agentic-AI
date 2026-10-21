@@ -586,6 +586,8 @@ $('themeBtn').addEventListener('click', () => {
    what the user is looking at — just less specific than the leaf. Inherited
    images are marked, so "less specific" never reads as "verified". */
 function imgL2(l1,l2){
+  const own = IMAGES[key(l1,l2,'')];          // two-level tree: the L2 IS the path
+  if (own) return own[0];
   for (const l3 of (TREE[l1]?.[l2] || [])) { const r = IMAGES[key(l1,l2,l3)]; if (r) return r[0]; }
   return null;
 }
@@ -801,10 +803,12 @@ function renderSpine(){
 
 /* ── 1 · roots (compact, no scale chrome) ──────────────── */
 function renderRoots(){
+  // Roots are single words since 2026-10-22 (no opposite poles). A pair is
+  // still drawn if the data ever carries one.
   $('roots').innerHTML = L1_PAIRS.map(p => `<div class="pair">
       <button class="rootbtn ${S.l1===p.pos?'sel':''}" data-w="${esc(p.pos)}" type="button">${esc(p.pos)}</button>
-      <span class="sep">↔</span>
-      <button class="rootbtn r ${S.l1===p.neg?'sel':''}" data-w="${esc(p.neg)}" type="button">${esc(p.neg)}</button>
+      ${p.neg ? `<span class="sep">↔</span>
+      <button class="rootbtn r ${S.l1===p.neg?'sel':''}" data-w="${esc(p.neg)}" type="button">${esc(p.neg)}</button>` : ''}
     </div>`).join('');
   $('roots').querySelectorAll('.rootbtn').forEach(b =>
     b.addEventListener('click', () => pickRoot(b.dataset.w)));
@@ -842,6 +846,19 @@ function renderRefine(){
   $('resolvedBox').querySelectorAll('.altbtn').forEach(b =>
     b.addEventListener('click', () => switchParent(b.dataset.alt.split('|'))));
 
+  // TWO-LEVEL TREE (5 roots x 5 L2, decided 2026-10-22): no branch has
+  // leaves, so each L2 word is itself the selectable path, drawn as a card
+  // with its own image. The grouped L2/L3 layout below stays for any data
+  // that still carries an L3 level.
+  const twoLevel = Object.values(branch).every(k => !k || !k.length);
+  if (twoLevel){
+    $('groups').innerHTML = `<div class="grid">${Object.keys(branch).map(l2 => `
+      <button class="node l2node ${S.l2.has(l2)?'sel':''}" data-l2="${esc(l2)}" type="button">
+        <span class="node-tick">✓</span>
+        ${thumb(imgL2(l1,l2), l2+' '+l1+' sneaker', [l1,l2,''])}
+        <span class="node-word">${esc(l2)}</span>
+      </button>`).join('')}</div>`;
+  } else
   $('groups').innerHTML = Object.keys(branch).map(l2 => {
     const kids = branch[l2] || [], im = imgL2(l1,l2);
     const nsel = kids.filter(k => S.l3.has(l2+'|'+k)).length;
@@ -883,7 +900,9 @@ function renderRefine(){
 
   $('groups').querySelectorAll('.l2head').forEach(b =>
     b.addEventListener('click', () => { toggle(S.l2, b.dataset.l2, true); renderRefine(); }));
-  $('groups').querySelectorAll('.node').forEach(b =>
+  $('groups').querySelectorAll('.l2node').forEach(b =>
+    b.addEventListener('click', () => { toggle(S.l2, b.dataset.l2, true); renderRefine(); }));
+  $('groups').querySelectorAll('.node:not(.l2node)').forEach(b =>
     b.addEventListener('click', () => {
       const l2 = b.dataset.l2;
       toggle(S.l3, l2+'|'+b.dataset.l3);

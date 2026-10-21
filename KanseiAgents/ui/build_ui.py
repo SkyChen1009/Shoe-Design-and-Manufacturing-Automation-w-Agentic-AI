@@ -43,7 +43,7 @@ def load_l1():
     return [{
         "rank": int(r["Rank"]),
         "pos": r["Positive"].lower(),
-        "neg": r["Opposite"].lower(),
+        "neg": (r.get("Opposite") or "").lower(),   # empty: single roots
         "axis": r["Axis"],
         "total": int(r["Freq_Total"]),
     } for r in rows]
@@ -71,7 +71,10 @@ def load_images(tree, embed):
     dropped = 0
     for r in rows:
         l1, l2, l3 = r["L1"], r["L2"], r["L3"]
-        if l3 not in tree.get(l1, {}).get(l2, []):
+        kids = tree.get(l1, {}).get(l2)
+        # two-level tree: an L2 with no leaves is itself a path, keyed L3=""
+        valid = (l3 in kids) if kids else (kids is not None and not l3)
+        if not valid:
             dropped += 1          # stale row: path no longer in the ontology
             continue
         live.setdefault(f"{l1}|{l2}|{l3}", []).append(r)
@@ -185,10 +188,13 @@ def main():
         for l2, kids in br.items():
             words.add(l2)
             words.update(kids)
-    paths = sum(len(k) for br in tree.values() for k in br.values())
+    # an L2 with no leaves is a path of its own (two-level tree, 2026-10-22)
+    paths = sum(len(k) or 1 for br in tree.values() for k in br.values())
+    # "full" = every L2 slot filled; 5 in the two-level tree, 31 nodes before
     branches_full = sum(
         1 for br in tree.values()
-        if len({*br.keys(), *(x for k in br.values() for x in k)}) + 1 >= 31
+        if (len(br) >= 5 if all(not k for k in br.values())
+            else len({*br.keys(), *(x for k in br.values() for x in k)}) + 1 >= 31)
     )
 
     lengths, widths, heights = size_options()
