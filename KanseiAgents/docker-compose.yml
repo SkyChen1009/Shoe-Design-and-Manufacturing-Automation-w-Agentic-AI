@@ -77,7 +77,7 @@ services:
     # after every branch, and the `ui` service picks that up on the next reload.
 
   # A plain shell in the same environment, for the one-off scripts:
-  #   docker compose run --rm tools python KanseiTranslatorAgent/skills/kansei-image-vetting/scripts/selftest.py
+  #   docker compose run --rm tools python agents/translator/selftest.py
   #   docker compose run --rm tools python ui/build_ui.py
   tools:
     <<: *common

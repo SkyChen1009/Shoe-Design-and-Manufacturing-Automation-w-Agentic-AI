@@ -13,30 +13,18 @@
 #  See README "What is not in this repository".
 # ═══════════════════════════════════════════════════════════════════
 
-# The crawled web corpus (916 MB, 1,081 pages)
-KanseiAgents/TrendMarketIntelligenceAgent/crawler/cache/
-
-# Processed image assets (755 MB, 1,595 PNGs)
-KanseiAgents/KanseiTranslatorAgent/skills/kansei-image-vetting/assets/
-
-# Generated 3D output (123 MB meshes + 67 MB design images)
-KanseiAgents/VisualDesignAgent/skills/mesh-parameter-extraction/meshes/
-KanseiAgents/VisualDesignAgent/skills/mesh-parameter-extraction/overlays/
-KanseiAgents/3DMeshGenerationAgent/skills/mesh-design-spec/generated/
-
-# API response caches — each entry is money already spent, but they are
-# machine-local and huge. Keep them on the machine, not in the history.
-**/cache_serper/
-**/cache_vlm/
-**/cache_vlm_v*/
-**/cache_sd/
-**/cache_2d/
-**/cache_anchor/
-*semantic_compat_cache.json
-
-# Test fixtures (8.7 MB of images; selftest.py does not need them)
-KanseiAgents/reference/vet_fixtures/
-
+# Everything the pipeline reads or writes lives under KanseiAgents/data/
+# (see runtime/paths.py). The large or machine-local parts stay out of git:
+# cached review pages (916 MB, 1,081 pages), pruned image assets, and
+# generated design images / meshes / overlays
+KanseiAgents/data/corpus/
+KanseiAgents/data/images/assets/
+KanseiAgents/data/generated/
+# API response caches: money already spent, but machine-local and large.
+# The small rule judgements (R9/R11/R12) ARE committed; R8's is large.
+KanseiAgents/data/cache/*
+!KanseiAgents/data/cache/rules/
+KanseiAgents/data/cache/rules/semantic_compat_cache.json
 
 # ═══════════════════════════════════════════════════════════════════
 #  GENERATED FILES — rebuilt by a command, so committing them only
@@ -47,9 +35,6 @@ KanseiAgents/reference/vet_fixtures/
 KanseiAgents/ui/kansei_studio.html
 KanseiAgents/ui/kansei_studio.fragment.html
 KanseiAgents/ui/template.html.tmp.*
-
-# built on first server start from the page cache
-KanseiAgents/ui/*corpus_index.pkl
 
 # orchestrator checkpoints — machine state, not results
 KanseiAgents/orchestrator/runs.sqlite
@@ -70,9 +55,10 @@ KanseiAgents/ui/vendor/
 *.out
 *.err
 _backups/
-KanseiAgents/kansei_target_search_failed.jsonl
-KanseiAgents/kansei_target_search_rejects.jsonl
-KanseiAgents/kansei_target_images_unfiltered_v1.tsv
+KanseiAgents/data/images/*.jsonl
+KanseiAgents/data/images/kansei_expert_sheet.csv
+# files moved out of the project during the 2026-10-22 cleanup
+/_removed_20261022/
 
 
 # ═══════════════════════════════════════════════════════════════════

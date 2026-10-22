@@ -25,33 +25,16 @@ from collections import defaultdict
 
 from flask import Flask, request, jsonify, send_from_directory
 
-UI_DIR = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(UI_DIR)          # KanseiAgents/, the shared data root
+_r = os.path.dirname(os.path.abspath(__file__))
+while not os.path.exists(os.path.join(_r, ".kansei_root")):
+    _r = os.path.dirname(_r)
+sys.path.insert(0, os.path.join(_r, "runtime"))
+import paths as P  # noqa: E402  -- every location; agent folders on sys.path
 
-# Agent folders. The engine imports from four of them and owns none: it is the
-# runtime that wires the agents together, not a fifth agent.
-TRANSLATOR = os.path.join(ROOT, "KanseiTranslatorAgent")
-TREND = os.path.join(ROOT, "TrendMarketIntelligenceAgent")
-VISUAL = os.path.join(ROOT, "VisualDesignAgent")
-MESHGEN = os.path.join(ROOT, "3DMeshGenerationAgent")
-
-ONTOLOGY_DIR = os.path.join(TRANSLATOR, "ontology")   # R7/R8 gates, lexicon
-CRAWLER = os.path.join(TREND, "crawler")              # acquired page corpus
-CACHE_DIR = os.path.join(CRAWLER, "cache")
-sys.path.insert(0, ONTOLOGY_DIR)
-
-# The Trend agent's acquisition service. Every network call this server makes ??# tier-0 page search and per-path image search alike ??goes through it, so the
-# engine holds no HTTP code of its own.
-TREND_SCRIPTS = os.path.join(TREND, "skills", "market-intel-target-search",
-                             "scripts")
-if TREND_SCRIPTS not in sys.path:
-    sys.path.insert(0, TREND_SCRIPTS)
-TIS_SCRIPTS = os.path.join(TRANSLATOR, "skills", "kansei-image-vetting",
-                           "scripts")
-if TIS_SCRIPTS not in sys.path:
-    sys.path.insert(0, TIS_SCRIPTS)
-
-
+# The server wires the agents together and owns none of them. Every network
+# call goes through the Trend agent's `acquire`, so it holds no HTTP code.
+UI_DIR = P.UI
+ROOT = P.ROOT
 
 app = Flask(__name__, static_folder=None)
 
@@ -66,7 +49,7 @@ class Ontology:
         self.all_words = set()
 
     def load(self):
-        with open(os.path.join(ROOT, "kansei_L1_final.csv"), encoding="utf-8-sig") as f:
+        with open(P.L1_CSV, encoding="utf-8-sig") as f:
             for r in csv.DictReader(f):
                 p, n = r["Positive"].lower(), (r.get("Opposite") or "").lower()
                 self.l1_words.append(p)
@@ -76,7 +59,7 @@ class Ontology:
                     self.opposite[n] = p
 
         rows = list(csv.DictReader(
-            open(os.path.join(ROOT, "kansei_final_ontology.csv"), encoding="utf-8-sig")))
+            open(P.ONTOLOGY_CSV, encoding="utf-8-sig")))
         l2s, l3s = defaultdict(dict), defaultdict(dict)
         for r in rows:
             l1, l2, l3 = r["L1"], r["L2"], r["L3"]
@@ -118,10 +101,10 @@ ONTO = Ontology()
 
 def _load_image_vetting():
     """The vetting module lives with its skill: see
-    KanseiTranslatorAgent/skills/kansei-image-vetting/. Loaded lazily so a
+    agents/translator/. Loaded lazily so a
     missing API key cannot stop the server from starting."""
     import importlib.util
-    p = os.path.join(TIS_SCRIPTS, "image_vetting.py")
+    p = os.path.join(P.TRANSLATOR, "image_vetting.py")
     if not os.path.exists(p):
         return None
     spec = importlib.util.spec_from_file_location("image_vetting", p)
@@ -152,7 +135,7 @@ def acquire_images(l1, l2, l3, want=1, extra_exclude=()):
         # permanent ban list and anything the caller is explicitly rejecting
         used_urls, used_hashes = set(ts.load_exclusions()), []
         used_urls.update(extra_exclude)
-        tsv = os.path.join(ROOT, "kansei_target_images.tsv")
+        tsv = P.IMAGES_TSV
         if os.path.exists(tsv):
             with open(tsv, encoding="utf-8-sig") as f:
                 for r0 in csv.DictReader(f, delimiter="\t"):
@@ -359,14 +342,7 @@ def api_refetch():
                     "shoe_count": im.get("shoe_count"), "url": im["url"]})
 
 
-MESH_DIR = os.path.join(VISUAL, "skills", "mesh-parameter-extraction", "meshes")
-MESH_SCRIPTS = os.path.join(MESHGEN, "skills", "mesh-design-spec", "scripts")
-if MESH_SCRIPTS not in sys.path:
-    sys.path.insert(0, MESH_SCRIPTS)
-MESHY_SCRIPTS = os.path.join(VISUAL, "skills", "mesh-parameter-extraction",
-                             "scripts")
-if MESHY_SCRIPTS not in sys.path:
-    sys.path.insert(0, MESHY_SCRIPTS)
+MESH_DIR = P.MESHES
 
 
 @app.route("/vendor/<path:fn>")
@@ -420,7 +396,7 @@ def api_mesh():
 
     # the committed row for this path
     row = None
-    tsv = os.path.join(ROOT, "kansei_target_images.tsv")
+    tsv = P.IMAGES_TSV
     if os.path.exists(tsv):
         with open(tsv, encoding="utf-8-sig") as f:
             for r in csv.DictReader(f, delimiter="\t"):
@@ -441,8 +417,7 @@ def api_mesh():
         from scale_mesh import scale_to_last
 
         if not cached:
-            asset_path = os.path.join(
-                TIS_SCRIPTS, "..", "assets", row["Asset"])
+            asset_path = os.path.join(P.ASSETS, row["Asset"])
             if not os.path.exists(asset_path):
                 return jsonify({"ok": False, "reason": "asset file missing"}), 404
             meshy_client.generate(asset_path, stem=stem,
@@ -508,7 +483,7 @@ def _norm_collar(v):
 def generated_file(fn):
     # send_from_directory keeps `fn` inside the root
     return send_from_directory(
-        os.path.join(MESH_SCRIPTS, "..", "generated"), fn)
+        P.DESIGNS, fn)
 
 
 @app.route("/api/design", methods=["POST"])
@@ -557,8 +532,6 @@ def api_design():
     want_mesh = bool(d.get("mesh", True))
 
     try:
-        sys.path.insert(0, os.path.join(MESHGEN, "skills", "mesh-design-spec",
-                                        "scripts"))
         import synthesize_image as SY
         import extract_2d as EX
         from resolve_size import resolve
@@ -584,7 +557,7 @@ def api_design():
             sel_l2 = set(words[1:]) if len(words) > 1 else set()
 
         params, sources, weights = {}, [], []
-        tsv = os.path.join(ROOT, "kansei_target_images.tsv")
+        tsv = P.IMAGES_TSV
         cand = []
         if os.path.exists(tsv):
             with open(tsv, encoding="utf-8-sig") as f:
@@ -614,8 +587,7 @@ def api_design():
         # picking three leaves produced the same design as picking one.
         entries = []
         for rank, _score, r in cand[:6]:
-            ap = os.path.join(TRANSLATOR, "skills", "kansei-image-vetting",
-                              "assets", r["Asset"])
+            ap = os.path.join(P.ASSETS, r["Asset"])
             if not os.path.exists(ap):
                 continue
             try:

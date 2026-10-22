@@ -8,27 +8,15 @@
 *.pem
 
 # --- large mutable data (mounted as volumes) -------------------------------
-TrendMarketIntelligenceAgent/crawler/cache/
-KanseiTranslatorAgent/skills/kansei-image-vetting/assets/
-KanseiTranslatorAgent/skills/kansei-image-vetting/cache_vlm/
-KanseiTranslatorAgent/skills/kansei-image-vetting/cache_sd/
-KanseiTranslatorAgent/skills/kansei-image-vetting/cache_anchor/
-KanseiTranslatorAgent/skills/kansei-image-vetting/cache_vlm_v*/
-TrendMarketIntelligenceAgent/skills/market-intel-target-search/cache_serper/
-VisualDesignAgent/skills/mesh-parameter-extraction/cache_2d/
-# Meshy output: 123 MB of reconstructions and 67 MB of generated designs.
-# Run output, same as the image assets -- it belongs on the host.
-VisualDesignAgent/skills/mesh-parameter-extraction/meshes/
-VisualDesignAgent/skills/mesh-parameter-extraction/overlays/
-3DMeshGenerationAgent/skills/mesh-design-spec/generated/
+data/corpus/
+data/images/assets/
+data/cache/
+data/generated/
 
 # --- run output ------------------------------------------------------------
 orchestrator/runs.sqlite
-orchestrator/reports/
 orchestrator/*.log
 ui/*.log
-ui/corpus_index.pkl
-ui/_corpus_index.pkl
 ui/kansei_studio.html
 ui/kansei_studio.fragment.html
 ui/*.tmp.*
@@ -37,8 +25,7 @@ ui/*.tmp.*
 _backups/
 *.bak
 *.tsv.*.bak
-kansei_target_search_rejects.jsonl
-kansei_target_search_failed.jsonl
+data/images/*.jsonl
 .kansei_images.lock
 
 # --- the usual ------------------------------------------------------------

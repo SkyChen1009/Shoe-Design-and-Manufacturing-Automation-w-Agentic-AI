@@ -2,8 +2,8 @@
 Build the Kansei Studio interface from the CURRENT ontology data.
 
 Reads the live CSV/TSV assets and injects them into template.html, so the
-page never drifts from the ontology -- re-run this after any
-`rebuild_final.py` and the UI updates with it.
+page never drifts from the ontology -- re-run this after
+`agents/translator/ontology.py` and the UI updates with it.
 
 Outputs two files:
   kansei_studio.html           full standalone document (open locally)
@@ -11,15 +11,15 @@ Outputs two files:
 
 Images: only paths that still exist in the CURRENT ontology are embedded.
 `kansei_target_images.tsv` accumulates rows across rebuilds, so rows whose
-(L1,L2,L3) path no longer exists are dropped rather than shown against a
-path they were never vetted for -- the same path-based rule the crawler
-enforces (see KanseiTranslatorAgent/skills/kansei-image-vetting/SKILL.md).
+path no longer exists are dropped rather than shown against a path they
+were never vetted for.
 
 By default images are downloaded, resized, and inlined as data URIs so the
 page renders with no network access at all. Pass --no-embed to keep the
 original remote URLs instead (smaller file, needs internet).
 """
 import os
+import sys
 import csv
 import json
 import base64
@@ -28,8 +28,13 @@ from io import BytesIO
 from datetime import date
 from collections import defaultdict, OrderedDict
 
-UI_DIR = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(UI_DIR)
+_r = os.path.dirname(os.path.abspath(__file__))
+while not os.path.exists(os.path.join(_r, ".kansei_root")):
+    _r = os.path.dirname(_r)
+sys.path.insert(0, os.path.join(_r, "runtime"))
+import paths as P  # noqa: E402  -- every location; agent folders on sys.path
+
+UI_DIR = P.UI
 TEMPLATE = os.path.join(UI_DIR, "template.html")
 OUT_FULL = os.path.join(UI_DIR, "kansei_studio.html")
 OUT_FRAG = os.path.join(UI_DIR, "kansei_studio.fragment.html")
@@ -39,7 +44,7 @@ JPEG_Q = 72
 
 
 def load_l1():
-    rows = list(csv.DictReader(open(os.path.join(ROOT, "kansei_L1_final.csv"), encoding="utf-8-sig")))
+    rows = list(csv.DictReader(open(P.L1_CSV, encoding="utf-8-sig")))
     return [{
         "rank": int(r["Rank"]),
         "pos": r["Positive"].lower(),
@@ -50,7 +55,7 @@ def load_l1():
 
 
 def load_tree():
-    rows = list(csv.DictReader(open(os.path.join(ROOT, "kansei_final_ontology.csv"), encoding="utf-8-sig")))
+    rows = list(csv.DictReader(open(P.ONTOLOGY_CSV, encoding="utf-8-sig")))
     tree = OrderedDict()
     for r in rows:
         l1, l2, l3 = r["L1"], r["L2"], r["L3"]
@@ -63,7 +68,7 @@ def load_tree():
 
 
 def load_images(tree, embed):
-    path_tsv = os.path.join(ROOT, "kansei_target_images.tsv")
+    path_tsv = P.IMAGES_TSV
     if not os.path.exists(path_tsv):
         return {}, 0, 0
     rows = list(csv.DictReader(open(path_tsv, encoding="utf-8-sig"), delimiter="\t"))
@@ -89,8 +94,7 @@ def load_images(tree, embed):
         # web image displays something the vetting never approved, and breaks
         # whenever a retailer rotates a URL. Falls back to the network only for
         # legacy rows with no Asset.
-        assets_dir = os.path.join(ROOT, "KanseiTranslatorAgent", "skills",
-                                  "kansei-image-vetting", "assets")
+        assets_dir = P.ASSETS
         sess = None
         total = len(live)
         for i, (k, rs) in enumerate(live.items(), 1):

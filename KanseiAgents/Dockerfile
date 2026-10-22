@@ -69,18 +69,17 @@ RUN test -f /app/.kansei_root || (echo "FATAL: .kansei_root missing from the bui
 # Created and owned before the user drops privileges, so a fresh `docker
 # compose up` with empty host directories does not die on permissions.
 RUN mkdir -p \
-      /app/TrendMarketIntelligenceAgent/crawler/cache \
-      /app/TrendMarketIntelligenceAgent/skills/market-intel-target-search/cache_serper \
-      /app/KanseiTranslatorAgent/skills/kansei-image-vetting/assets \
-      /app/KanseiTranslatorAgent/skills/kansei-image-vetting/cache_vlm \
-      /app/KanseiTranslatorAgent/skills/kansei-image-vetting/cache_sd \
-      /app/KanseiTranslatorAgent/skills/kansei-image-vetting/cache_anchor \
-      /app/VisualDesignAgent/skills/mesh-parameter-extraction/cache_2d \
-      /app/VisualDesignAgent/skills/mesh-parameter-extraction/meshes \
-      /app/VisualDesignAgent/skills/mesh-parameter-extraction/overlays \
-      /app/3DMeshGenerationAgent/skills/mesh-design-spec/generated \
-      /app/orchestrator/reports \
-      /app/_backups
+      /app/data/corpus \
+      /app/data/images/assets \
+      /app/data/cache/serper \
+      /app/data/cache/vlm \
+      /app/data/cache/sd \
+      /app/data/cache/anchor \
+      /app/data/cache/extract_2d \
+      /app/data/cache/rules \
+      /app/data/generated/designs \
+      /app/data/generated/meshes \
+      /app/data/generated/overlays
 
 RUN useradd --create-home --uid 1000 kansei && chown -R kansei:kansei /app
 USER kansei

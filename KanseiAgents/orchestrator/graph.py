@@ -82,7 +82,7 @@ WHY acquire_vet NAMES TWO AGENTS. It is the one node that crosses the
 project's central boundary: Trend ACQUIRES bytes, the Translator ADJUDICATES
 them. The split is real, not nominal -- `image_vetting.py` imports Trend's
 `acquire` module and holds no networking code of its own, and `selftest.py`
-fails the build if any file under KanseiTranslatorAgent/ imports requests,
+fails the build if any file under agents/translator/ imports requests,
 urllib or fetcher. This node is where the two halves meet, so it is the one
 place both names belong.
 
@@ -125,17 +125,13 @@ while not os.path.exists(os.path.join(ROOT_DIR, ".kansei_root")):
         raise RuntimeError("no .kansei_root marker above " + __file__)
     ROOT_DIR = _p
 
-VETTING = os.path.join(ROOT_DIR, "KanseiTranslatorAgent", "skills",
-                       "kansei-image-vetting", "scripts")
-TREND = os.path.join(ROOT_DIR, "TrendMarketIntelligenceAgent", "skills",
-                     "market-intel-target-search", "scripts")
-UI = os.path.join(ROOT_DIR, "ui")
-for p in (VETTING, TREND, UI):
-    if p not in sys.path:
-        sys.path.insert(0, p)
+sys.path.insert(0, os.path.join(ROOT_DIR, "runtime"))
+import paths as P  # noqa: E402  -- every location; agent folders on sys.path
+if P.UI not in sys.path:
+    sys.path.insert(0, P.UI)
 
-ONTOLOGY_CSV = os.path.join(ROOT_DIR, "kansei_final_ontology.csv")
-IMAGES_TSV = os.path.join(ROOT_DIR, "kansei_target_images.tsv")
+ONTOLOGY_CSV = P.ONTOLOGY_CSV
+IMAGES_TSV = P.IMAGES_TSV
 RUNS_DB = os.path.join(SCRIPT_DIR, "runs.sqlite")
 REPORT_DIR = os.path.join(SCRIPT_DIR, "reports")
 
@@ -420,8 +416,6 @@ def extract_params(state: RunState) -> dict:
     served from `cache_2d/`, so re-running is cheap.
     """
     branch = state["current"]
-    sys.path.insert(0, os.path.join(ROOT_DIR, "VisualDesignAgent", "skills",
-                                    "mesh-parameter-extraction", "scripts"))
     import extract_2d as EX
     from openai import OpenAI
     import acquire
