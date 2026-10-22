@@ -22,7 +22,11 @@ cost and a failure mode in exchange for nothing, because the rule is already
 known and checkable. The LLM calls all live INSIDE the agent scripts, where they
 judge images; the graph only sequences them.
 
-TWO ENTRY POINTS, ONE SHARED TAIL
+=======================================================================
+THE GRAPH
+=======================================================================
+
+Two entry points, one shared tail.
 
     --word ---> extend_word ---- not committed --------------------+
                      | committed (queues its own new branch)       |
@@ -53,23 +57,65 @@ Placement feeds INTO the sweep: a new root arrives with 25 empty leaves, so
 finishes the job. Placing a word and leaving its leaves blank would be a
 half-finished job.
 
-The nodes map onto the agent folders, so the boundary the selftest enforces in
-code is the boundary you see here:
+=======================================================================
+WHICH AGENT OWNS WHICH NODE, AND WHICH SKILL IT RUNS
+=======================================================================
 
-    plan            reads the ontology and the committed TSV, picks the work
-    extend_word     Translator, `server.place()` + `commit_placement()`
-    acquire_vet     Trend acquires bytes -> Translator adjudicates them
-    measure         Translator, comparative SD ranking over a whole branch
-    extract_params  Visual Design, design parameters per asset (opt-in)
-    advance         pops the finished branch -- the only place the queue moves
-    publish         rebuilds the UI page from committed data, once per branch
-    report          writes a run summary to reports/run_*.json
+Every node below either belongs to exactly one agent, or is pure bookkeeping
+that belongs to no agent at all. Nothing in this file judges a word or an
+image; it only decides what runs next. `NODE_OWNERS` further down states the
+same mapping as DATA, and `--graph` prints it and cross-checks it against the
+nodes actually registered in `build()`, so a node added without an owner is
+reported rather than silently unattributed.
 
-NOT IN THE GRAPH, ON PURPOSE. Meshy reconstruction (30 credits per asset) and
-the 3D Mesh Generation design spec need a decision only a person can make --
-which exemplar is worth reconstructing, and whose foot the last is built for --
-so they stay click-driven in the UI (`/api/mesh`, `/api/design`). An unattended
-sweep must not be able to spend credits by itself.
+  node            agent               skill(s) it runs        entry point
+  ------------------------------------------------------------------------
+  plan            (orchestrator)      --                      reads 2 files
+  extend_word     Kansei Translator   lookup-word ->          server.place()
+                                      score-placement ->      + server.
+                                      [mine-antonym ->        commit_placement()
+                                       build-new-root] ->
+                                      validate-structure ->
+                                      commit
+                  ...and transitively Trend's tier0-native-search, but ONLY
+                  when the cached corpus holds <20 sentences for the word
+                  (server.market_intel_tier0)
+  acquire_vet     Trend, THEN         market-intel-target-    image_vetting
+                  Kansei Translator   search (Trend acquires  .run()
+                                      bytes) -> kansei-       (imports Trend's
+                                      image-vetting           `acquire`)
+                                      (Translator judges)
+  measure         Kansei Translator   kansei-image-vetting    sd_rank.rank()
+                                      (its SD-ranking half)
+  extract_params  Visual Design       mesh-parameter-         extract_2d
+                                      extraction (the 2D      .extract()
+                                      half only -- no Meshy)
+  advance         (orchestrator)      --                      pops the queue
+  publish         Kansei Translator   kansei-studio-ui        build_ui.main()
+  report          (orchestrator)      --                      writes JSON
+
+WHY acquire_vet NAMES TWO AGENTS. It is the one node that crosses the
+project's central boundary: Trend ACQUIRES bytes, the Translator ADJUDICATES
+them. The split is real, not nominal -- `image_vetting.py` imports Trend's
+`acquire` module and holds no networking code of its own, and `selftest.py`
+fails the build if any file under KanseiTranslatorAgent/ imports requests,
+urllib or fetcher. This node is where the two halves meet, so it is the one
+place both names belong.
+
+SKILL COVERAGE: 13 of the project's 14 skills are reachable from this graph.
+What is NOT, and why:
+
+  mesh-design-spec        (3D Mesh Generation) -- the whole agent is absent
+                          from the graph. Reachable only via /api/design.
+  the Meshy half of       (Visual Design) -- extract_params runs the vision
+  mesh-parameter-         extraction only. meshy_client.py is not called here.
+  extraction              Reachable only via /api/mesh.
+
+Both exclusions are the same deliberate rule: reconstruction costs 30 credits
+per asset, and someone has to decide which exemplar is worth reconstructing
+and whose foot the last is built for. Those are judgements a person makes, so
+they stay click-driven in the UI. An unattended sweep must not be able to
+spend credits by itself.
 
 STATE IS DURABLE. A checkpointer writes to orchestrator/runs.sqlite after every
 node, so a 30-hour sweep survives Ctrl+C, a crash, or a reboot: rerun with
@@ -112,13 +158,6 @@ REPORT_DIR = os.path.join(SCRIPT_DIR, "reports")
 from langgraph.graph import StateGraph, START, END          # noqa: E402
 from langgraph.checkpoint.sqlite import SqliteSaver         # noqa: E402
 
-# The graph/agent/skill wiring lives in ONE declared, verified place. The nodes
-# read it so that a run states which agent and which skill did the work, rather
-# than that mapping existing only in prose that nothing checks.
-#   python orchestrator/skill_map.py            the whole wiring
-#   python orchestrator/skill_map.py --verify   checked against the tree, free
-import skill_map                                            # noqa: E402
-
 # Thresholds, in one place so the rules are visible rather than buried.
 MIN_IMAGES_TO_RANK = 2      # routing: a comparison needs two things to compare
 LOW_FILL_RATE = 0.60        # reporting: a branch below this is flagged, not
@@ -133,6 +172,58 @@ LOW_FILL_RATE = 0.60        # reporting: a branch below this is flagged, not
 # than one branch behind. A sweep that dies at hour 9 (which is exactly what
 # happened) then still leaves every finished branch visible, instead of
 # throwing the whole run's visible output away with it.
+
+
+# ── who owns each node ─────────────────────────────────────────────────
+# The docstring's table as DATA, so it can be printed (`--graph`) and checked
+# rather than only read. A comment drifts silently when a node is added; this
+# does not, because print_graph() diffs it against the nodes build() actually
+# registers and reports either direction of mismatch.
+#
+#   node -> (agent, [skills it runs], what it calls)
+# `agent` is None for the three bookkeeping nodes that belong to no agent:
+# they move the queue and write files, and never judge anything.
+NODE_OWNERS = {
+    "plan": (
+        None, [],
+        "reads kansei_final_ontology.csv + kansei_target_images.tsv"),
+    "extend_word": (
+        "Kansei Translator",
+        ["kansei-lookup-word", "kansei-score-placement", "kansei-mine-antonym",
+         "kansei-build-new-root", "kansei-validate-structure", "kansei-commit"],
+        "ui/server.py :: place() + commit_placement()"),
+    "acquire_vet": (
+        # The boundary-crossing node: Trend gets the bytes, the Translator
+        # decides whether they are usable. Named in call order.
+        "Trend & Market Intelligence -> Kansei Translator",
+        ["market-intel-target-search", "kansei-image-vetting"],
+        "image_vetting.py :: run()  (imports the Trend agent's acquire.py)"),
+    "measure": (
+        "Kansei Translator",
+        ["kansei-image-vetting"],
+        "sd_rank.py :: rank(branch, commit=True)"),
+    "extract_params": (
+        "Visual Design",
+        ["mesh-parameter-extraction"],
+        "extract_2d.py :: extract()   -- vision only, no Meshy credits"),
+    "advance": (
+        None, [], "pops the finished branch off the queue"),
+    "publish": (
+        "Kansei Translator",
+        ["kansei-studio-ui"],
+        "ui/build_ui.py :: main()"),
+    "report": (
+        None, [], "writes reports/run_*.json"),
+}
+
+# Skills that exist in the project but that this graph deliberately never
+# reaches. Printed by --graph so the gap is visible rather than assumed to be
+# an oversight. Both cost Meshy credits and need a human decision first.
+SKILLS_NOT_IN_GRAPH = {
+    "mesh-design-spec": "3D Mesh Generation -- click-driven via /api/design",
+    "mesh-parameter-extraction (Meshy half)":
+        "Visual Design -- meshy_client.py, click-driven via /api/mesh",
+}
 
 
 def _append(a: list, b: list) -> list:
@@ -187,7 +278,13 @@ def committed_counts() -> dict:
 # ── nodes ──────────────────────────────────────────────────────────────
 
 def plan(state: RunState) -> dict:
-    """Decide what work exists. Reads only committed data, spends nothing."""
+    """AGENT: none -- orchestrator bookkeeping.  SKILL: none.
+
+    Decide what work exists. Reads only committed data, spends nothing.
+
+    No agent owns this because it makes no judgement: it reads the ontology
+    and the image table, and turns branch names into row spans.
+    """
     spans = branch_spans()
     have = committed_counts()
     queue = [b for b in (state.get("branches") or []) if b in spans]
@@ -209,14 +306,30 @@ def plan(state: RunState) -> dict:
 
 
 def acquire_vet(state: RunState) -> dict:
-    """Trend acquires, Translator adjudicates. The expensive node."""
+    """AGENT: Trend & Market Intelligence, THEN Kansei Translator.
+    SKILL:  market-intel-target-search  ->  kansei-image-vetting
+
+    Trend acquires, Translator adjudicates. The expensive node, and the only
+    one that spans two agents.
+
+    One call, `image_vetting.run()`, drives both halves, because the round
+    loop belongs on the judging side: only the Translator knows whether a path
+    filled, and an acquirer that eagerly ran all five rounds would multiply
+    search spend about fivefold for nothing. Inside that call, per round:
+
+        acquire.search_round() / fetch_batch()   Trend    -- opens the sockets
+        vet / prune / phash / word gate          Translator -- judges the bytes
+
+    `image_vetting.py` imports Trend's `acquire` and holds no networking code
+    of its own; selftest.py fails if that ever stops being true. So the two
+    skills named above really are two agents, not one agent with two labels.
+    """
     branch = state["branches"][0]
     start, n = branch_spans()[branch]
     limit = state.get("limit") or n
 
     import image_vetting as IV
-    print(f"\n=== acquire_vet: {branch}  rows {start}..{start + limit - 1} ===\n"
-          f"    {skill_map.owner_label('acquire_vet')}")
+    print(f"\n=== acquire_vet: {branch}  rows {start}..{start + limit - 1} ===")
     t0 = time.time()
     try:
         res = IV.run(limit=limit, start=start)
@@ -230,10 +343,18 @@ def acquire_vet(state: RunState) -> dict:
 
 
 def measure(state: RunState) -> dict:
-    """Comparative SD ranking over the branch that was just filled."""
+    """AGENT: Kansei Translator.  SKILL: kansei-image-vetting (SD-ranking half).
+
+    Comparative SD ranking over the branch that was just filled.
+
+    Same skill as `acquire_vet`'s second half, a different script: vetting
+    decides whether an image belongs on a node at all, ranking then orders the
+    images already accepted on one branch. Both are adjudication, so both sit
+    under the same skill and the same agent.
+    """
     branch = state["current"]
     import sd_rank
-    print(f"\n=== measure: {branch} ===  {skill_map.owner_label('measure')}")
+    print(f"\n=== measure: {branch} ===")
     t0 = time.time()
     try:
         res = sd_rank.rank(branch, commit=True)
@@ -265,14 +386,20 @@ def measure(state: RunState) -> dict:
 
 
 def publish(state: RunState) -> dict:
-    """Rebuild the page so committed work is visible. Runs after EVERY branch.
+    """AGENT: Kansei Translator.  SKILL: kansei-studio-ui.
+
+    Rebuild the page so committed work is visible. Runs after EVERY branch.
+
+    `ui/` is not an agent -- it is the runtime that wires four of them
+    together. But the page itself is a Translator deliverable (kansei-studio-ui
+    names ui/template.html and ui/build_ui.py as its files), so this node is
+    attributed there.
 
     Measured at 3.2 s for 183 embedded images, against 20-50 minutes per
     branch, so the cost is noise and the benefit is that the page never lags
     the data by more than one branch -- including when a sweep dies partway.
     """
-    print(f"\n=== publish: rebuilding the UI ===  "
-          f"{skill_map.owner_label('publish')}")
+    print("\n=== publish: rebuilding the UI ===")
     t0 = time.time()
     import build_ui
     cwd, argv = os.getcwd(), sys.argv
@@ -300,22 +427,53 @@ def publish(state: RunState) -> dict:
 
 
 def extend_word(state: RunState) -> dict:
-    """Kansei Translator: place a novel word, and build it a root if it fits
-    nowhere. This is the `--word` entry point.
+    """AGENT: Kansei Translator.  SKILLS: six of its eight, in this order:
+
+        kansei-lookup-word        interpret the input, then look it up
+                                  ("tech" -> "technical"). Never rejects what
+                                  the user typed -- R7/R9 gate what may become
+                                  a NODE, not what a person may say.
+             |  found? -> return, nothing to place
+             v  not found
+        kansei-score-placement    Tier-A rescan of the cached corpus, then
+                                  score against the 41 roots through R4-R9
+             |  fits -> straight to validate
+             v  fits nowhere
+        kansei-mine-antonym       name the axis for a new root (the opposite
+                                  pole is RECORDED, not built -- documented
+                                  R5 exception)
+             v
+        kansei-build-new-root     develop a full 31-node branch from cached
+                                  co-occurrence + LLM top-up
+             v
+        kansei-validate-structure re-run R4-R9 over the WHOLE file
+             v
+        kansei-commit             append rows, or roll back to the backup
+
+    Place a novel word, and build it a root if it fits nowhere. This is the
+    `--word` entry point.
+
+    ONE TRANSITIVE CROSSING INTO ANOTHER AGENT: if the cached corpus holds
+    fewer than 20 sentences for the word, `server.market_intel_tier0()` calls
+    the Trend agent's `market-intel-tier0-native-search` for more. That is the
+    only network access on this path, it is the Translator ASKING rather than
+    fetching, and it happens on a cold word only -- a word the corpus can
+    already answer never triggers it.
 
     The heavy lifting is `server.place()`, which already implements the whole
     documented chain -- interpret, Tier-A corpus rescan, score against the 41
     roots, R4-R9 gates, and `build_new_root()` when nothing fits. Importing it
     rather than reimplementing keeps ONE placement engine; a second one would
-    drift from the rules the UI enforces.
+    drift from the rules the UI enforces. `place()` tags every step of its
+    trace with the skill name that produced it, so a run can be audited
+    against the list above rather than trusted.
 
     Committing is ontology rows ONLY. `commit_placement` can also append images,
     but through a 9-column writer that predates the 28-column image schema --
     so images are left to `acquire_vet`, which owns that table.
     """
     word = (state.get("word") or "").strip().lower()
-    print(f"\n=== extend_word: {word!r} ===\n"
-          f"    {skill_map.owner_label('extend_word')}")
+    print(f"\n=== extend_word: {word!r} ===")
     import server                                  # loads the corpus, ~4 s
     if not server.ONTO.tree:
         server.ONTO.load()
@@ -360,8 +518,16 @@ def extend_word(state: RunState) -> dict:
 
 
 def extract_params(state: RunState) -> dict:
-    """Visual Design: turn each committed asset on this branch into the design
-    parameters. Vision only -- no Meshy credits are spent here.
+    """AGENT: Visual Design.  SKILL: mesh-parameter-extraction (2D half only).
+
+    Turn each committed asset on this branch into the design parameters.
+    Vision only -- no Meshy credits are spent here.
+
+    HALF a skill, deliberately. mesh-parameter-extraction covers both the 2D
+    anchoring (extract_2d.py, one vision call) and the image-to-3D
+    reconstruction (meshy_client.py, 30 credits). Only the first is called
+    here. The second needs a person to choose which exemplar is worth
+    reconstructing, so it stays on the /api/mesh button.
 
     Opt-in (`--extract`), because it costs a gpt-4o call per asset and the
     parameters are not needed until geometry is. Already-extracted assets are
@@ -379,8 +545,7 @@ def extract_params(state: RunState) -> dict:
     with open(IMAGES_TSV, encoding="utf-8-sig") as f:
         rows = [r for r in csv.DictReader(f, delimiter="\t")
                 if r["L1"] == branch and r.get("Asset")]
-    print(f"\n=== extract_params: {branch}, {len(rows)} asset(s) ===\n"
-          f"    {skill_map.owner_label('extract_params')}")
+    print(f"\n=== extract_params: {branch}, {len(rows)} asset(s) ===")
     ok, failed = 0, []
     t0 = time.time()
     for r in rows:
@@ -401,27 +566,30 @@ def extract_params(state: RunState) -> dict:
 
 
 def advance(state: RunState) -> dict:
-    """Pop the finished branch. Kept as its own node so the queue is only ever
+    """AGENT: none -- orchestrator bookkeeping.  SKILL: none.
+
+    Pop the finished branch. Kept as its own node so the queue is only ever
     mutated in one place -- a branch dropped twice would silently skip work."""
     rest = list(state["branches"][1:])
     return {"branches": rest, "done": [state["current"]], "current": None}
 
 
 def report(state: RunState) -> dict:
+    """AGENT: none -- orchestrator bookkeeping.  SKILL: none.
+
+    Write the run summary. The one number worth reading per branch is
+    `distinct percentiles`: <=1 distinct value across >=2 images means the
+    ranking instrument resolved nothing, exactly as the absolute rater used to.
+    """
     os.makedirs(REPORT_DIR, exist_ok=True)
     stamp = time.strftime("%Y%m%d-%H%M%S")
     path = os.path.join(REPORT_DIR, f"run_{stamp}.json")
     elapsed = round(time.time() - (state.get("started") or time.time()), 1)
-    # Every event carries the agent and the skill that produced it, so the
-    # report answers "which agent did this work, with which skill" without
-    # anyone re-deriving it from a node name. The mapping is skill_map's, and
-    # skill_map is verified against the tree.
-    events = [skill_map.stamp(e) for e in (state.get("events") or [])]
     doc = {"finished": stamp, "elapsed_seconds": elapsed,
            "branches_done": state.get("done") or [],
            "published": state.get("published") or 0,
            "errors": state.get("errors") or [],
-           "events": events}
+           "events": state.get("events") or []}
     with open(path, "w", encoding="utf-8") as f:
         json.dump(doc, f, indent=1)
 
@@ -482,6 +650,23 @@ def entry(state: RunState) -> str:
 
 
 def build(checkpointer=None):
+    """Wire the nodes together. The whole topology is these 10 edges:
+
+        from            to                        when
+        ------------------------------------------------------------------
+        START           extend_word | plan        --word, or --branches/--all
+        extend_word     acquire_vet | report      committed? / could not
+        plan            acquire_vet | report      queue non-empty / empty
+        acquire_vet     measure | advance         >=2 images / error or fewer
+        measure         extract_params | advance  --extract / not
+        extract_params  advance                   always
+        advance         publish                   always
+        publish         acquire_vet | report      branches left / none
+        report          END                       always
+
+    Every condition above is a plain comparison on a number or flag the
+    previous node measured. There is no model in the routing path.
+    """
     g = StateGraph(RunState)
     g.add_node("plan", plan)
     g.add_node("extend_word", extend_word)
@@ -515,6 +700,59 @@ def build(checkpointer=None):
     return g.compile(checkpointer=checkpointer)
 
 
+def print_graph():
+    """Print the node -> agent -> skill map, and verify it is not stale.
+
+    Answers "is this skill really run by the agent I think owns it?" without
+    reading the source, and, because it diffs NODE_OWNERS against the nodes
+    build() actually registers, it fails loudly if someone adds a node and
+    forgets to say who owns it. `--graph` spends nothing and touches no data.
+    """
+    registered = set(build().get_graph().nodes) - {"__start__", "__end__"}
+    documented = set(NODE_OWNERS)
+
+    print("\nNODE -> AGENT -> SKILL\n" + "=" * 72)
+    # Iterate NODE_OWNERS itself rather than a hand-written list of node
+    # names: a second list would be one more thing to forget to update, which
+    # is the drift this function exists to catch. NODE_OWNERS is declared in
+    # execution order and dicts preserve it, so the order is free.
+    for node, (agent, skills, call) in NODE_OWNERS.items():
+        print(f"\n  {node}")
+        print(f"      agent : {agent or '(orchestrator bookkeeping)'}")
+        print(f"      skill : {', '.join(skills) if skills else '--'}")
+        print(f"      calls : {call}")
+
+    print("\n\nSKILLS THIS GRAPH NEVER REACHES\n" + "=" * 72)
+    for skill, why in SKILLS_NOT_IN_GRAPH.items():
+        print(f"  {skill}\n      {why}")
+    print("\n  Both need a human decision and cost Meshy credits, so an\n"
+          "  unattended sweep is not allowed to trigger them.")
+
+    print("\n\nPER-AGENT NODE COUNT\n" + "=" * 72)
+    per_agent: dict = {}
+    for node, owner in NODE_OWNERS.items():
+        # acquire_vet names two agents, so it counts once for each side of
+        # the boundary it crosses.
+        for name in (owner[0] or "(orchestrator)").split(" -> "):
+            per_agent.setdefault(name, []).append(node)
+    for agent, nodes in sorted(per_agent.items()):
+        print(f"  {agent:38} {len(nodes)}  ({', '.join(nodes)})")
+    print("\n  3D Mesh Generation appears nowhere above: none of its work is\n"
+          "  in this graph. That is the design, not an omission.")
+
+    print("\n\nCONSISTENCY CHECK\n" + "=" * 72)
+    missing = registered - documented          # a node nobody claimed
+    extra = documented - registered            # documented but not registered
+    if missing:
+        print(f"  !! registered but unattributed: {sorted(missing)}"
+              "\n     add it to NODE_OWNERS")
+    if extra:
+        print(f"  !! in NODE_OWNERS but not in the graph: {sorted(extra)}")
+    if not missing and not extra:
+        print(f"  OK -- all {len(registered)} registered nodes have an owner.")
+    return 1 if (missing or extra) else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--branches", help="comma-separated branch names")
@@ -529,20 +767,15 @@ def main():
                     help="continue the run named by --thread")
     ap.add_argument("--dry-run", action="store_true",
                     help="print the plan and the graph, spend nothing")
-    ap.add_argument("--map", action="store_true",
-                    help="print the graph / agent / skill wiring and exit")
+    ap.add_argument("--graph", action="store_true",
+                    help="print which agent and skill owns each node, and "
+                         "check the map is current; spends nothing")
     a = ap.parse_args()
 
-    # --map answers "which agent's which skill does this node run, and which
-    # skills does a sweep never touch". It reads only the declaration, so it
-    # works with no keys, no data and no network.
-    if a.map:
-        try:
-            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
-        except (AttributeError, ValueError):
-            pass
-        print(skill_map.render())
-        return
+    # --graph answers a question about the code, not about a run, so it is
+    # handled before any argument validation: it needs no branches and no word.
+    if a.graph:
+        raise SystemExit(print_graph())
 
     mode = "word" if a.word else "sweep"
     if a.all:

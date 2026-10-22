@@ -324,13 +324,6 @@ constraint.
 
 **Folder:** `KanseiAgents/orchestrator/`
 
-> **Which node runs which agent's which skill is declared in one place —
-> `orchestrator/skill_map.py` — and checked against the tree.**
-> `orchestrator/WORKFLOW.md` is generated from it and is the single description
-> of the graph. Run `python orchestrator/skill_map.py` for the table, or
-> `--verify` to prove it still matches the code (free, offline, and part of
-> `selftest.py`).
-
 Filling the whole tree with pictures means tens of hours of work: search, judge,
 rank, rebuild the page, move to the next branch, repeat. That used to be a
 person running commands and deciding what to do next. The orchestrator is those
