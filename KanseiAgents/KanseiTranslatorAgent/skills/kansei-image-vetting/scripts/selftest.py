@@ -304,7 +304,7 @@ eq("no requests/urllib/fetcher imports under KanseiTranslatorAgent/", _offenders
 # ...and the door itself must exist and expose the contract
 import acquire as _acq
 for _name in ("search_round", "fetch_batch", "fetch", "build_queries",
-              "is_blocked", "keyring", "load_key", "tier0_sentences"):
+              "is_blocked", "keyring", "load_key"):
     eq(f"acquire.{_name} present", hasattr(_acq, _name), True)
 eq("blocklist lives with the acquirer", "tiktok.com" in _acq.DOMAIN_BLOCKLIST, True)
 eq("serper cache lives with the acquirer",

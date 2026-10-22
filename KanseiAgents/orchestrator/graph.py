@@ -2,7 +2,6 @@
 
     python orchestrator/graph.py --branches heavy,comfortable
     python orchestrator/graph.py --all                    # every branch
-    python orchestrator/graph.py --word husky             # place a NOVEL word
     python orchestrator/graph.py --all --extract          # + design parameters
     python orchestrator/graph.py --branches light --limit 5     # cap, for testing
     python orchestrator/graph.py --branches heavy --dry-run     # spends nothing
@@ -26,10 +25,8 @@ judge images; the graph only sequences them.
 THE GRAPH
 =======================================================================
 
-Two entry points, one shared tail.
+One entry point: plan, then a loop over branches.
 
-    --word ---> extend_word ---- not committed --------------------+
-                     | committed (queues its own new branch)       |
     --branches -> plan ---- queue empty ------------------------>  |
                      |                                             |
                      v                                             |
@@ -52,10 +49,6 @@ Two entry points, one shared tail.
 branch that costs 20-50 minutes, so the page stays at most one branch behind
 and a sweep that dies partway still leaves its finished work on screen.
 
-Placement feeds INTO the sweep: a new root arrives with 25 empty leaves, so
-`extend_word` queues its own branch and the same fill/measure/publish path
-finishes the job. Placing a word and leaving its leaves blank would be a
-half-finished job.
 
 =======================================================================
 WHICH AGENT OWNS WHICH NODE, AND WHICH SKILL IT RUNS
@@ -71,15 +64,6 @@ reported rather than silently unattributed.
   node            agent               skill(s) it runs        entry point
   ------------------------------------------------------------------------
   plan            (orchestrator)      --                      reads 2 files
-  extend_word     Kansei Translator   lookup-word ->          server.place()
-                                      score-placement ->      + server.
-                                      [mine-antonym ->        commit_placement()
-                                       build-new-root] ->
-                                      validate-structure ->
-                                      commit
-                  ...and transitively Trend's tier0-native-search, but ONLY
-                  when the cached corpus holds <20 sentences for the word
-                  (server.market_intel_tier0)
   acquire_vet     Trend, THEN         market-intel-target-    image_vetting
                   Kansei Translator   search (Trend acquires  .run()
                                       bytes) -> kansei-       (imports Trend's
@@ -187,11 +171,6 @@ NODE_OWNERS = {
     "plan": (
         None, [],
         "reads kansei_final_ontology.csv + kansei_target_images.tsv"),
-    "extend_word": (
-        "Kansei Translator",
-        ["kansei-lookup-word", "kansei-score-placement", "kansei-mine-antonym",
-         "kansei-build-new-root", "kansei-validate-structure", "kansei-commit"],
-        "ui/server.py :: place() + commit_placement()"),
     "acquire_vet": (
         # The boundary-crossing node: Trend gets the bytes, the Translator
         # decides whether they are usable. Named in call order.
@@ -231,8 +210,7 @@ def _append(a: list, b: list) -> list:
 
 
 class RunState(TypedDict, total=False):
-    mode: str                # "sweep" (branches) or "word" (a novel word)
-    word: str | None         # the novel word, in "word" mode
+    mode: str                # always "sweep" (five fixed roots)
     branches: list           # queue of branch names still to process
     done: Annotated[list, _append]
     current: str | None
@@ -240,7 +218,6 @@ class RunState(TypedDict, total=False):
     extract: bool            # run VisualDesign parameter extraction after ranking
     vet: dict                # last acquire_vet result
     rank: dict               # last measure result
-    place: dict              # last extend_word result
     events: Annotated[list, _append]
     started: float
     published: int
@@ -426,97 +403,6 @@ def publish(state: RunState) -> dict:
             "errors": [] if ok else ["build_ui failed"]}
 
 
-def extend_word(state: RunState) -> dict:
-    """AGENT: Kansei Translator.  SKILLS: six of its eight, in this order:
-
-        kansei-lookup-word        interpret the input, then look it up
-                                  ("tech" -> "technical"). Never rejects what
-                                  the user typed -- R7/R9 gate what may become
-                                  a NODE, not what a person may say.
-             |  found? -> return, nothing to place
-             v  not found
-        kansei-score-placement    Tier-A rescan of the cached corpus, then
-                                  score against the 41 roots through R4-R9
-             |  fits -> straight to validate
-             v  fits nowhere
-        kansei-mine-antonym       name the axis for a new root (the opposite
-                                  pole is RECORDED, not built -- documented
-                                  R5 exception)
-             v
-        kansei-build-new-root     develop a full 31-node branch from cached
-                                  co-occurrence + LLM top-up
-             v
-        kansei-validate-structure re-run R4-R9 over the WHOLE file
-             v
-        kansei-commit             append rows, or roll back to the backup
-
-    Place a novel word, and build it a root if it fits nowhere. This is the
-    `--word` entry point.
-
-    ONE TRANSITIVE CROSSING INTO ANOTHER AGENT: if the cached corpus holds
-    fewer than 20 sentences for the word, `server.market_intel_tier0()` calls
-    the Trend agent's `market-intel-tier0-native-search` for more. That is the
-    only network access on this path, it is the Translator ASKING rather than
-    fetching, and it happens on a cold word only -- a word the corpus can
-    already answer never triggers it.
-
-    The heavy lifting is `server.place()`, which already implements the whole
-    documented chain -- interpret, Tier-A corpus rescan, score against the 41
-    roots, R4-R9 gates, and `build_new_root()` when nothing fits. Importing it
-    rather than reimplementing keeps ONE placement engine; a second one would
-    drift from the rules the UI enforces. `place()` tags every step of its
-    trace with the skill name that produced it, so a run can be audited
-    against the list above rather than trusted.
-
-    Committing is ontology rows ONLY. `commit_placement` can also append images,
-    but through a 9-column writer that predates the 28-column image schema --
-    so images are left to `acquire_vet`, which owns that table.
-    """
-    word = (state.get("word") or "").strip().lower()
-    print(f"\n=== extend_word: {word!r} ===")
-    import server                                  # loads the corpus, ~4 s
-    if not server.ONTO.tree:
-        server.ONTO.load()
-    if not server.CORPUS.ready:
-        server.CORPUS.build()
-
-    try:
-        res = server.place(word)
-    except Exception as e:
-        err = f"{type(e).__name__}: {e}"
-        return {"place": {"word": word, "error": err},
-                "events": [{"node": "extend_word", "word": word, "error": err}],
-                "errors": [f"{word}: {err}"]}
-
-    level = res.get("level")
-    l1 = res.get("l1") or (res.get("root") or {}).get("word") or word
-    print(f"  status={res.get('status')}  level={level}  l1={l1}")
-
-    committed = None
-    if res.get("status") in ("placed", "new_root") and level:
-        payload = {"word": word, "level": level, "l1": l1,
-                   "groups": res.get("groups"), "children": res.get("children"),
-                   "parent_l2": res.get("parent_l2"),
-                   "cooccur": res.get("cooccur", 0), "score": res.get("score", 0),
-                   "antonym": res.get("antonym", ""),
-                   "axis": res.get("axis", "aesthetic")}
-        committed = server.commit_placement(payload)
-        print(f"  commit: {committed}")
-
-    out = {"word": word, "status": res.get("status"), "level": level, "l1": l1,
-           "committed": bool(committed and committed.get("ok")),
-           "rows_added": (committed or {}).get("rows_added", 0),
-           "reason": (committed or {}).get("reason")}
-    # A brand-new root has no images, so the sweep half of this graph is queued
-    # for it immediately -- placing a word and leaving its 25 leaves blank would
-    # be a half-finished job.
-    queue = [l1] if out["committed"] else []
-    return {"place": out, "branches": queue,
-            "events": [{"node": "extend_word", **out}],
-            "errors": [] if out["committed"] or not level
-                      else [f"{word}: commit failed ({out['reason']})"]}
-
-
 def extract_params(state: RunState) -> dict:
     """AGENT: Visual Design.  SKILL: mesh-parameter-extraction (2D half only).
 
@@ -639,23 +525,12 @@ def after_measure(state: RunState) -> str:
     return "extract_params" if state.get("extract") else "advance"
 
 
-def entry(state: RunState) -> str:
-    """`--word` starts at placement; `--branches` / `--all` start at planning.
-
-    Placement feeds INTO the sweep: a new root arrives with 25 empty leaves,
-    and `extend_word` queues its own branch so the same fill/measure/publish
-    path finishes the job.
-    """
-    return "extend_word" if state.get("mode") == "word" else "plan"
-
-
 def build(checkpointer=None):
     """Wire the nodes together. The whole topology is these 10 edges:
 
         from            to                        when
         ------------------------------------------------------------------
-        START           extend_word | plan        --word, or --branches/--all
-        extend_word     acquire_vet | report      committed? / could not
+        START           plan                      always
         plan            acquire_vet | report      queue non-empty / empty
         acquire_vet     measure | advance         >=2 images / error or fewer
         measure         extract_params | advance  --extract / not
@@ -669,7 +544,6 @@ def build(checkpointer=None):
     """
     g = StateGraph(RunState)
     g.add_node("plan", plan)
-    g.add_node("extend_word", extend_word)
     g.add_node("acquire_vet", acquire_vet)
     g.add_node("measure", measure)
     g.add_node("extract_params", extract_params)
@@ -677,13 +551,7 @@ def build(checkpointer=None):
     g.add_node("publish", publish)
     g.add_node("report", report)
 
-    g.add_conditional_edges(START, entry,
-                            {"extend_word": "extend_word", "plan": "plan"})
-    # a word that could not be committed has no branch to fill, so it goes
-    # straight to the report rather than sweeping an empty queue
-    g.add_conditional_edges(
-        "extend_word", lambda s: "acquire_vet" if s["branches"] else "report",
-        {"acquire_vet": "acquire_vet", "report": "report"})
+    g.add_edge(START, "plan")
     g.add_conditional_edges(
         "plan", lambda s: "acquire_vet" if s["branches"] else "report",
         {"acquire_vet": "acquire_vet", "report": "report"})
@@ -757,8 +625,6 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--branches", help="comma-separated branch names")
     ap.add_argument("--all", action="store_true", help="every branch in the ontology")
-    ap.add_argument("--word", help="place a NOVEL word, build it a root if it "
-                                   "fits nowhere, then fill and measure it")
     ap.add_argument("--extract", action="store_true",
                     help="also run Visual Design parameter extraction per branch")
     ap.add_argument("--limit", type=int, help="cap paths per branch (testing)")
@@ -777,30 +643,21 @@ def main():
     if a.graph:
         raise SystemExit(print_graph())
 
-    mode = "word" if a.word else "sweep"
+    mode = "sweep"
     if a.all:
         branches = list(branch_spans())
     elif a.branches:
         branches = [b.strip() for b in a.branches.split(",") if b.strip()]
-    elif a.word or a.resume:
+    elif a.resume:
         branches = []
     else:
-        ap.error("give --branches, --all, --word, or --resume")
+        ap.error("give --branches, --all, or --resume")
 
     thread = a.thread or time.strftime("run-%Y%m%d-%H%M%S")
 
     if a.dry_run:
         spans, have = branch_spans(), committed_counts()
         print(f"thread {thread}   mode={mode}")
-        if mode == "word":
-            print(f"\nword: {a.word!r}")
-            print("  already in the ontology?  "
-                  f"{'YES -- placement would resolve it, not build a root' if a.word in spans else 'no'}")
-            print("  route: extend_word -> (if committed) acquire_vet -> measure"
-                  f"{' -> extract_params' if a.extract else ''}"
-                  " -> advance -> publish -> report")
-            print("\nnothing spent (dry run)")
-            return
         print(f"\n{'branch':16} {'rows':>12} {'committed':>10}")
         for b in branches:
             if b not in spans:
@@ -824,7 +681,7 @@ def main():
         # off two branches from the end. 500 leaves room for a bigger ontology.
         cfg = {"configurable": {"thread_id": thread}, "recursion_limit": 500}
         print(f"thread {thread}   (resume with: --resume --thread {thread})\n")
-        state = None if a.resume else {"mode": mode, "word": a.word,
+        state = None if a.resume else {"mode": mode,
                                        "branches": branches, "limit": a.limit,
                                        "extract": bool(a.extract),
                                        "started": time.time()}

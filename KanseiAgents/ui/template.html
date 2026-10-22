@@ -457,15 +457,15 @@ model-viewer{width:100%;height:100%;min-height:380px;background:#eceef0}
       <section class="view on" id="v-entry">
         <div class="lede">
           <h1>Describe the shoe you <em>feel</em>.</h1>
-          <p>Type any word you'd actually use, or pick a root below.</p>
+          <p>Type a word from the palette, or pick a root below.</p>
         </div>
         <div class="search">
           <input id="q" type="text" autocomplete="off" spellcheck="false"
-                 placeholder="e.g. chunky, breathable, husky…" aria-label="Kansei word">
+                 placeholder="e.g. retro, chunky, sleek…" aria-label="Kansei word">
           <button id="qBtn" type="button">Look up</button>
         </div>
         <div class="qnote" id="qNote"></div>
-        <div class="roots-lb">20 bipolar roots</div>
+        <div class="roots-lb">5 roots</div>
         <div class="roots" id="roots"></div>
       </section>
 
@@ -517,13 +517,6 @@ model-viewer{width:100%;height:100%;min-height:380px;background:#eceef0}
         </div>
       </section>
 
-      <!-- ── BUILDING (novel word) ──────────────────────── -->
-      <section class="view" id="v-agent">
-        <div class="building" id="buildBox"></div>
-        <div class="bar" id="buildBar" style="display:none">
-          <button class="btn" id="backEntry2" type="button">← Back</button>
-        </div>
-      </section>
     </main>
 
     <aside class="rail">
@@ -784,7 +777,7 @@ async function refetchImage(el){
 }
 
 /* ── views ─────────────────────────────────────────────── */
-const VIEWS = ['entry','refine','fit','spec','agent'];
+const VIEWS = ['entry','refine','fit','spec'];
 const SPINE = [['entry','Feeling'],['refine','Features'],['fit','Fit'],['spec','Spec']];
 function show(v){
   S.view = v;
@@ -862,13 +855,13 @@ function renderRefine(){
   $('groups').innerHTML = Object.keys(branch).map(l2 => {
     const kids = branch[l2] || [], im = imgL2(l1,l2);
     const nsel = kids.filter(k => S.l3.has(l2+'|'+k)).length;
-    const isNew = NEW_NODES.has(l1+'|'+l2);
+
     return `<div class="l2group ${S.l2.has(l2)?'sel':''}">
       <button class="l2head" data-l2="${esc(l2)}" type="button">
         <span class="l2box">✓</span>
         ${im ? `<img class="l2thumb" src="${esc(im.u)}" alt="">` : `<span class="l2thumb-ph"></span>`}
         <span class="l2name">${esc(l2)}</span>
-        ${isNew ? '<span class="tag sys">new</span>' : ''}
+
         <span class="l2n">${nsel?nsel+' / ':''}${kids.length} leaves</span>
       </button>
       <div class="l2body"><div class="grid">${kids.map(l3 => `
@@ -1000,135 +993,11 @@ function lookup(raw){
     renderRoots(); renderRefine(); return show('refine');
   }
 
+  // The tree is fixed at five roots (2026-10-22): a word outside it is not
+  // placed, the user is pointed at the roots instead.
   note.className='qnote miss';
-  note.textContent = `Working out "${w}"…`;
-  runAgent(w);
+  note.textContent = `"${w}" is not in the palette yet. Pick one of the roots below.`;
 }
-
-/* ── 3 · agent — actually executes against the backend ─── */
-
-/* ── novel word: build silently, then just use it ──────── */
-const NEW_NODES = new Set();
-
-async function runAgent(w){
-  S.placed = null;
-  $('buildBar').style.display = 'none';
-  $('buildBox').innerHTML = `
-    <div class="bigspin"></div>
-    <div class="word">${esc(w)}</div>
-    <div class="msg">Working out what this means for a shoe, then building
-      the features that express it.</div>
-    <div class="sub">this can take up to a minute</div>`;
-  show('agent');
-
-  let r;
-  try {
-    const res = await fetch('/api/place', {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({word:w})
-    });
-    r = await res.json();
-  } catch (e) {
-    return buildFailed(w, 'offline');
-  }
-  if (!r.ok) return buildFailed(w, r.reason);
-
-  // already in the tree under an interpreted form -> go straight there
-  if (r.resolved){
-    const p = r.existing_paths[0];
-    S.l1 = p[0];
-    S.l2 = p.length > 1 ? new Set([p[1]]) : new Set();
-    S.l3 = p.length > 2 ? new Set([p[1]+'|'+p[2]]) : new Set();
-    S.resolved = p.length > 1
-      ? { word:p[p.length-1], level:p.length>2?'L3':'L2', l1:p[0], l2:p[1], parents:[p] }
-      : null;
-    S.banner = r.repaired_to && r.repaired_to !== w
-      ? `Read “${w}” as <b>${r.repaired_to}</b>, already in your palette.` : null;
-    renderRoots(); renderRefine(); return show('refine');
-  }
-
-  // brand-new root -> graft the whole branch in and open it
-  if (r.new_root){
-    TREE[r.word] = {};
-    (r.groups||[]).forEach(g => {
-      TREE[r.word][g.l2] = (g.children||[]).map(c => c.word);
-      NEW_NODES.add(r.word+'|'+g.l2);
-    });
-    if (!L1_PAIRS.some(p => p.pos===r.word || p.neg===r.word))
-      L1_PAIRS.push({rank:L1_PAIRS.length+1, pos:r.word,
-                     neg:r.antonym||'—', axis:'aesthetic', total:0});
-    S.l1 = r.word; S.l2 = new Set(); S.l3 = new Set(); S.resolved = null;
-    S.banner = `Built a new <b>${esc(r.word)}</b> branch — ${r.nodes-1} features`
-             + (r.original ? ` from “${esc(r.original)}”` : '') + '.';
-    commitInBackground(r);
-    fetchImagesFor(r);
-    renderRoots(); renderRefine(); return show('refine');
-  }
-
-  // placed under an existing root -> graft the node and open it
-  const l2 = r.level === 'L2' ? r.word : r.parent_l2.word;
-  if (r.level === 'L2'){
-    TREE[r.l1][r.word] = (r.children||[]).map(c => c.word);
-  } else if (!TREE[r.l1][l2].includes(r.word)){
-    TREE[r.l1][l2].push(r.word);
-  }
-  NEW_NODES.add(r.l1+'|'+l2);
-  S.l1 = r.l1;
-  S.l2 = new Set([l2]);
-  S.l3 = r.level === 'L3' ? new Set([l2+'|'+r.word]) : new Set();
-  S.resolved = { word:r.word, level:r.level, l1:r.l1, l2, parents:[[r.l1,l2,r.word]] };
-  S.banner = `Added <b>${esc(r.word)}</b> to your <b>${esc(r.l1)}</b> palette`
-           + (r.repaired_from ? ` (read from “${esc(r.repaired_from)}”)` : '') + '.';
-  commitInBackground(r);
-  fetchImagesFor(r);
-  renderRoots(); renderRefine(); show('refine');
-}
-
-function buildFailed(w, reason){
-  const msg = reason === 'offline'
-    ? 'The design engine isn\u2019t running, so new words can\u2019t be worked out right now. Pick a root below instead.'
-    : `We couldn\u2019t turn \u201c${w}\u201d into a design direction. Try a word that describes how the shoe should look or feel.`;
-  $('buildBox').innerHTML = `
-    <div class="fail-ic">\u2014</div>
-    <div class="word" style="color:var(--ink)">${esc(w)}</div>
-    <div class="msg">${msg}</div>`;
-  $('buildBar').style.display = '';
-}
-
-/* commit + images happen after the user is already working — never block them */
-async function commitInBackground(r){
-  const body = r.new_root
-    ? { word:r.word, level:'L1', l1:r.word, groups:r.groups,
-        antonym:r.antonym||'', axis:'aesthetic' }
-    : { word:r.word, level:r.level, l1:r.l1, parent_l2:r.parent_l2,
-        score:r.score, cooccur:r.cooccur, children:r.children };
-  try {
-    const res = await fetch('/api/commit', {method:'POST',
-      headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
-    const d = await res.json();
-    if (!d.ok) console.warn('commit rejected:', d.reason, d.violations||'');
-  } catch (e) { console.warn('commit unavailable', e); }
-}
-
-async function fetchImagesFor(r){
-  const paths = r.new_root
-    ? (r.groups||[]).flatMap(g => (g.children||[]).map(c => [r.word, g.l2, c.word]))
-    : r.level === 'L2'
-      ? (r.children||[]).map(c => [r.l1, r.word, c.word])
-      : [[r.l1, r.parent_l2.word, r.word]];
-  try {
-    const res = await fetch('/api/images', {method:'POST',
-      headers:{'Content-Type':'application/json'}, body: JSON.stringify({paths})});
-    const d = await res.json();
-    let got = 0;
-    for (const im of (d.images||[])){
-      IMAGES[im.l1+'|'+im.l2+'|'+im.l3] = [{u:im.url, t:im.title, s:im.source}];
-      got++;
-    }
-    if (got && S.view === 'refine') renderRefine();
-  } catch (e) { /* images are a bonus, never a blocker */ }
-}
-
 
 /* ── fit + spec ────────────────────────────────────────── */
 function fillSelects(){
@@ -1201,8 +1070,8 @@ async function runDesign(){
   }
   btn.disabled = true;
   btn.textContent = 'Generating…';
-  out.innerHTML = '<p class="genhint">Six component studies, then one compounded '
-    + 'shoe, then the mesh — two to four minutes. Nothing else to press.</p>';
+  out.innerHTML = '<p class="genhint">One design image, then the mesh — about two '
+    + 'minutes. Nothing else to press.</p>';
   try {
     const r = await fetch('/api/design', {method:'POST',
       headers:{'Content-Type':'application/json'},
@@ -1315,20 +1184,6 @@ function componentBlock(c, err){
   </details>`;
 }
 
-/* The six component studies, kept visible. When the finished shoe disagrees
-   with a component, the disagreement should be VISIBLE rather than inferred —
-   that is the failure the single-prompt route hid. */
-function studyBlock(st){
-  const keys = Object.keys(st || {});
-  if (!keys.length) return '';
-  return `<details class="genbrief"><summary>six component studies — what each
-      feature was designed to be</summary>
-    <div class="studygrid">${keys.map(k =>
-      `<figure class="studyfig"><img src="${esc(st[k])}" alt="${esc(k)} study">
-        <figcaption>${esc(k.replace('_',' '))}</figcaption></figure>`).join('')}</div>
-  </details>`;
-}
-
 /* Repairs are shown, never silent. A repaired number is not a measurement and
    must not be mistaken for one. */
 function repairBlock(rs){
@@ -1346,7 +1201,7 @@ function repairBlock(rs){
    orbitable — offering a download instead was telling the user to leave the
    page to see what the page shows), the shoe-size line (already chosen on the
    Fit step), and the "N measured values shaped this design" sentence (the
-   studies and the brief below show exactly that, in more detail).
+   brief below shows exactly that, in more detail).
    What stays earns its place: the image beside the mesh so they can be
    compared, the physical size because it is the claim being made, and the
    three collapsed panels that make the result auditable. */
@@ -1369,7 +1224,6 @@ function renderDesign(j, out){
       </dl>` : ''}
      ${aggBlock(j.aggregation)}
      ${verifyBlock(j.verification)}
-     ${studyBlock(j.studies)}
      ${repairBlock(j.repairs)}
      <details class="genbrief"><summary>design brief — every claim the image was asked to satisfy</summary>
        <pre>${esc(j.prompt)}</pre></details>`;
@@ -1390,7 +1244,6 @@ function renderDesign(j, out){
 $('qBtn').addEventListener('click', () => lookup($('q').value));
 $('q').addEventListener('keydown', e => { if (e.key==='Enter') lookup($('q').value); });
 $('backEntry').addEventListener('click', () => show('entry'));
-$('backEntry2').addEventListener('click', () => show('entry'));
 $('backRefine').addEventListener('click', () => show('refine'));
 $('backFit').addEventListener('click', () => show('fit'));
 $('toFit').addEventListener('click', () => show('fit'));

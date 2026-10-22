@@ -1,28 +1,17 @@
 """
-Kansei Studio backend ??actually EXECUTES the placement pipeline.
+Kansei Studio backend: serves the page and runs the click-driven steps.
 
-The static page can show the agent flow, but it cannot run it: Tier A has to
-rescan 1,081 cached HTML pages, and the market-intelligence tiers make live
-HTTP calls. This server does both, reusing the real rule modules rather than
-reimplementing them, so a word placed here obeys exactly the same R4-R9 gates
-as one placed by `rebuild_final.py`.
+The ontology is fixed at five roots with five L2 words each (2026-10-22), so
+this server no longer places new words. It loads the tree, and on a click
+fetches/replaces a path's image or turns the user's choice into a design.
 
 Endpoints
-  GET  /                     serves ui/kansei_studio.html
-  POST /api/place {word}     runs the full pipeline, returns the complete path
-  GET  /api/health           index status
-
-Pipeline (mirrors kansei-score-placement -> market-intel-* -> validate):
-  1. Tier A  cached-corpus rescan via an inverted sentence index
-  2. if < MIN_SENTENCES, dispatch market-intel Tier 0 (real HTTP to the 10
-     whitelisted sources), fold new sentences into the same index
-  3. score the word against all 40 L1 roots with the balanced formula
-  4. decide L2 vs L3 by comparing against that branch's real 5th-place cutoff
-  5. gate every candidate through R4/R5/R6/R7/R8/R9
-  6. derive the word's own 5 children so the caller gets a COMPLETE path
-
-Every number returned is measured, never estimated. If a step cannot run the
-response says so rather than inventing a plausible value.
+  GET  /                  the page (ui/kansei_studio.html)
+  GET  /api/health        ontology status
+  POST /api/images        acquire + vet one image per path
+  POST /api/refetch       ban an image and find a replacement
+  POST /api/mesh          Meshy reconstruction of one exemplar (30 credits)
+  POST /api/design        chosen words + foot size -> design image -> mesh
 
 Run:  python server.py          then open http://127.0.0.1:5000
 """
@@ -32,11 +21,7 @@ import sys
 import csv
 import json
 import time
-import glob
-import math
-import pickle
-import warnings
-from collections import defaultdict, Counter
+from collections import defaultdict
 
 from flask import Flask, request, jsonify, send_from_directory
 
@@ -53,7 +38,6 @@ MESHGEN = os.path.join(ROOT, "3DMeshGenerationAgent")
 ONTOLOGY_DIR = os.path.join(TRANSLATOR, "ontology")   # R7/R8 gates, lexicon
 CRAWLER = os.path.join(TREND, "crawler")              # acquired page corpus
 CACHE_DIR = os.path.join(CRAWLER, "cache")
-INDEX_PKL = os.path.join(UI_DIR, "corpus_index.pkl")
 sys.path.insert(0, ONTOLOGY_DIR)
 
 # The Trend agent's acquisition service. Every network call this server makes ??# tier-0 page search and per-path image search alike ??goes through it, so the
@@ -67,130 +51,11 @@ TIS_SCRIPTS = os.path.join(TRANSLATOR, "skills", "kansei-image-vetting",
 if TIS_SCRIPTS not in sys.path:
     sys.path.insert(0, TIS_SCRIPTS)
 
-from groundability import is_groundable              # R7
-from semantic_compat import is_compatible            # R8
-from kansei_dimension import is_kansei_dimension     # R9
 
-TOKEN_RE = re.compile(r"[a-z][a-z\-]+")
-SENT_SPLIT = re.compile(r"(?<=[.!?])\s+")
-MIN_SENTENCES = 20        # Tier A threshold from kansei-score-placement
-CHILDREN_PER_NODE = 5
-MIN_CHILD_COOC = 2
 
 app = Flask(__name__, static_folder=None)
 
 
-# ?? corpus index ???????????????????????????????????????????????????????????
-class Corpus:
-    """Inverted index: token -> set of sentence ids.
-
-    Indexes EVERY token (so a word filtered out of the adjective vocabulary can
-    still be measured), but counts a sentence only when it contains at least one
-    vocabulary word ??exactly the rule `rebuild_final.scan()` uses. That keeps
-    n_sents identical to the build, which matters because PMI is computed
-    against it: index every sentence instead and the same word scores
-    differently here than it did in the ontology, making a live score
-    incomparable to the stored 5th-place cutoffs it gets tested against."""
-
-    def __init__(self):
-        self.postings = defaultdict(set)
-        self.n_sents = 0
-        self.ready = False
-
-    def _vocab(self):
-        vocab = set(ONTO.l1_words)
-        p = os.path.join(ROOT, "kansei_adjectives_discovered.csv")
-        if os.path.exists(p):
-            with open(p, encoding="utf-8-sig") as f:
-                for r in csv.DictReader(f):
-                    vocab.add(r["Adjective"])
-        return vocab
-
-    def build(self):
-        if os.path.exists(INDEX_PKL):
-            with open(INDEX_PKL, "rb") as f:
-                d = pickle.load(f)
-            self.postings = defaultdict(set, d["postings"])
-            self.n_sents = d["n_sents"]
-            self.ready = True
-            print(f"corpus index loaded: {self.n_sents:,} sentences, "
-                  f"{len(self.postings):,} tokens")
-            return
-
-        warnings.filterwarnings("ignore")
-        from bs4 import BeautifulSoup
-        vocab = self._vocab()
-        files = glob.glob(os.path.join(CACHE_DIR, "*.html"))
-        print(f"building corpus index from {len(files)} cached pages "
-              f"(one-time, ~2 min)...")
-        sid = 0
-        for i, fp in enumerate(files, 1):
-            try:
-                html = open(fp, "r", encoding="utf-8", errors="ignore").read()
-                soup = BeautifulSoup(html, "lxml")
-                for t in soup(["script", "style", "nav", "header", "footer",
-                               "noscript", "svg"]):
-                    t.decompose()
-                text = re.sub(r"\s+", " ", soup.get_text(" ").lower())
-            except Exception:
-                continue
-            for s in SENT_SPLIT.split(text):
-                toks = set(TOKEN_RE.findall(s))
-                if not toks or not (toks & vocab):
-                    continue          # same gate as rebuild_final.scan()
-                for t in toks:
-                    self.postings[t].add(sid)
-                sid += 1
-            if i % 200 == 0:
-                print(f"  {i}/{len(files)} pages, {sid:,} sentences")
-        self.n_sents = sid
-        with open(INDEX_PKL, "wb") as f:
-            pickle.dump({"postings": dict(self.postings), "n_sents": sid}, f,
-                        protocol=pickle.HIGHEST_PROTOCOL)
-        self.ready = True
-        print(f"corpus index built: {sid:,} sentences, {len(self.postings):,} tokens")
-
-    def freq(self, w):
-        return len(self.postings.get(w, ()))
-
-    def cooc(self, a, b):
-        pa, pb = self.postings.get(a), self.postings.get(b)
-        if not pa or not pb:
-            return 0
-        return len(pa & pb) if len(pa) < len(pb) else len(pb & pa)
-
-    def add_sentences(self, sentences):
-        """Fold market-intelligence results into the index for the CURRENT
-        request only. Returns a handle to undo them.
-
-        These must be rolled back afterwards: they are evidence about one word,
-        but they inflate n_sents for every PMI computed after them, so leaving
-        them in makes the same query return different answers depending on what
-        was searched before it. Never written back to the pickle either."""
-        start, added, touched = self.n_sents, 0, []
-        for s in sentences:
-            toks = set(TOKEN_RE.findall(s.lower()))
-            if not toks:
-                continue
-            for t in toks:
-                self.postings[t].add(self.n_sents)
-            touched.append((self.n_sents, toks))
-            self.n_sents += 1
-            added += 1
-        return added, (start, touched)
-
-    def undo_sentences(self, handle):
-        start, touched = handle
-        for sid, toks in touched:
-            for t in toks:
-                self.postings[t].discard(sid)
-        self.n_sents = start
-
-
-CORPUS = Corpus()
-
-
-# ?? ontology ???????????????????????????????????????????????????????????????
 class Ontology:
     def __init__(self):
         self.tree = {}
@@ -351,548 +216,6 @@ def acquire_images(l1, l2, l3, want=1, extra_exclude=()):
         return [], f"{type(e).__name__}: {str(e)[:120]}"
 
 
-def balanced_score(cooc, f_anchor, f_word, n_sents):
-    """PMI ? log2(freq) ??identical to rebuild_final.balanced_score."""
-    if cooc == 0 or f_anchor == 0 or f_word == 0 or n_sents == 0:
-        return 0.0
-    p_ab, p_a, p_b = cooc / n_sents, f_anchor / n_sents, f_word / n_sents
-    pmi = math.log2(p_ab / (p_a * p_b)) if p_ab > (p_a * p_b) else 0.0
-    return pmi * math.log2(max(f_word, 2))
-
-
-# ?? market intelligence: Tier 0 ????????????????????????????????????????????
-def market_intel_tier0(word, budget=6):
-    """Delegates to the Trend agent. This file used to carry its own copy of the
-    tier-0 crawl ??a second implementation of "search each source and harvest
-    sentences" that could drift from the reviewed one. It is now a thin call."""
-    try:
-        import acquire
-    except ImportError:
-        return [], [{"source": "acquire", "status": "unavailable", "sentences": 0}]
-    return acquire.tier0_sentences(word, budget=budget)
-
-
-# ?? placement ??????????????????????????????????????????????????????????????
-def rank_children(anchor, exclude, l1_for_r8, min_cooc=MIN_CHILD_COOC, want=CHILDREN_PER_NODE):
-    """Score candidates against `anchor`, gated by R6/R7/R8/R9 ??the same order
-    rebuild_final.rank_children uses."""
-    f_anchor = CORPUS.freq(anchor)
-    scored = []
-    for cand in ONTO.all_words:
-        if cand in exclude:
-            continue
-        c = CORPUS.cooc(anchor, cand)
-        if c < min_cooc:
-            continue
-        if not is_groundable(cand):                    # R7
-            continue
-        s = balanced_score(c, f_anchor, CORPUS.freq(cand), CORPUS.n_sents)
-        if s <= 0:
-            continue
-        scored.append((cand, c, s))
-    scored.sort(key=lambda x: -x[2])
-
-    out = []
-    for cand, c, s in scored[:40]:
-        if not is_kansei_dimension(cand):              # R9
-            continue
-        if not is_compatible(anchor, cand):            # R8 (parent)
-            continue
-        if l1_for_r8 and l1_for_r8 != anchor and not is_compatible(l1_for_r8, cand):
-            continue                                   # R8 (grandparent)
-        out.append({"word": cand, "cooccur": c, "score": round(s, 2)})
-        if len(out) == want:
-            break
-    return out
-
-
-ADJ_SUFFIXES = ["able", "ible", "y", "ed", "ic", "ous", "ful", "ish", "al", "ive", "ing"]
-
-
-def _openai():
-    from openai import OpenAI
-    k = os.environ.get("OPENAI_API_KEY")
-    if not k:
-        p = os.path.join(CRAWLER, ".env")
-        if os.path.exists(p):
-            for line in open(p, encoding="utf-8"):
-                m = re.match(r"^\s*OPENAI_API_KEY\s*=\s*(.+?)\s*$", line)
-                if m:
-                    k = m.group(1).strip('"').strip("'")
-    if not k:
-        raise RuntimeError("OPENAI_API_KEY not configured")
-    return OpenAI(api_key=k)
-
-
-def _llm_json(prompt, max_tokens=400, model="gpt-4o-mini"):
-    r = _openai().chat.completions.create(
-        model=model, max_tokens=max_tokens,
-        messages=[{"role": "user", "content": prompt}])
-    t = r.choices[0].message.content.strip()
-    t = re.sub(r"^```(?:json)?\s*", "", t)
-    t = re.sub(r"\s*```$", "", t)
-    return json.loads(t)
-
-
-def normalize_input(word):
-    """Interpret whatever the user typed into a usable kansei adjective.
-
-    R7/R9 still decide what may ENTER the ontology as a node -- that is what
-    keeps the tree clean. They must not be a wall in front of the user's query.
-    Someone typing "tech" means a real design direction; bouncing it back and
-    demanding a different word is the tool failing, not the user. So the input
-    is interpreted, never rejected: worst case we fall back to the raw word and
-    let the scoring stage decide.
-
-    Returns (normalized_word, note_or_None).
-    """
-    if is_groundable(word) and is_kansei_dimension(word):
-        return word, None
-
-    # cheap morphological repair first -- no API call if a real adjective is
-    # one suffix away and the corpus already uses it
-    for f in derive_adjective_forms(word):
-        if is_groundable(f) and is_kansei_dimension(f) and CORPUS.freq(f) > 0:
-            return f, f"read \"{word}\" as \"{f}\""
-
-    try:
-        got = _llm_json(
-            "A shopper typed a word to describe how they want a sneaker to look or feel.\n"
-            f'They typed: "{word}"\n\n'
-            "Give the single best English ADJECTIVE that captures what they mean as a "
-            "design quality -- something a shoe can BE, that a material, shape or "
-            "construction choice could make more or less true.\n\n"
-            "Stay as close to their meaning as possible. Prefer the adjectival form of "
-            "their own word when one exists (\"tech\" -> \"technical\", \"sport\" -> "
-            "\"sporty\", \"luxury\" -> \"luxurious\") over a looser synonym that drops "
-            "what makes their word specific. Everyday vocabulary beats lab jargon, but "
-            "faithfulness beats both. If the word is already a fine adjective, return it "
-            "unchanged.\n\n"
-            'Respond with only JSON: {"word": "<adjective>"}',
-            max_tokens=60)
-        cand = str(got.get("word", "")).strip().lower()
-        if cand and re.fullmatch(r"[a-z][a-z\-]{1,30}", cand) and cand != word:
-            return cand, f"interpreted \"{word}\" as \"{cand}\""
-        return cand or word, None
-    except Exception:
-        return word, None      # never block on an API failure
-
-
-def llm_propose_children(root, parent, existing, n, level):
-    """Ask for domain-plausible children when the corpus cannot supply enough.
-
-    Everything returned is still gated by R7/R8/R9 downstream -- the LLM widens
-    the candidate pool, it does not get to bypass the rules that decide what the
-    ontology accepts.
-    """
-    if n <= 0:
-        return []
-    ctx = (f'under the root kansei quality "{root}"' if parent == root
-           else f'under "{parent}", which sits under the root quality "{root}"')
-    try:
-        got = _llm_json(
-            f"You are extending a footwear kansei (design-feel) ontology.\n\n"
-            f"Propose {max(n * 3, n + 8)} English adjectives that are more SPECIFIC ways a sneaker can be "
-            f"{ctx}.\n\n"
-            "Rules:\n"
-            "- each must be a design quality a shoe can BE (shape, material, texture, "
-            "silhouette, fit, finish, style era, weight, price feel)\n"
-            f"- must be compatible with \"{parent}\" and \"{root}\" -- never an opposite of either\n"
-            "- everyday shopper vocabulary, not lab jargon\n"
-            "- no pure praise words (amazing, great, perfect) -- they describe nothing\n"
-            f"- must NOT be any of: {', '.join(sorted(existing)[:60])}\n\n"
-            'Respond with only JSON: {"words": ["...", "..."]}',
-            max_tokens=420)
-        out = []
-        for w in got.get("words", []):
-            w = str(w).strip().lower()
-            if not re.fullmatch(r"[a-z][a-z\-]{2,30}", w) or w in existing or w in out:
-                continue
-            out.append(w)
-        return out
-    except Exception:
-        return []
-
-
-def derive_adjective_forms(word):
-    """A noun like "fashion" can't be a kansei descriptor, but its adjectival
-    form usually can. Generate plausible derivations and keep the ones WordNet
-    recognises as adjectives ??so the agent can repair the input instead of
-    dead-ending on it."""
-    from nltk.corpus import wordnet as wn
-    stems = {word}
-    if word.endswith("e"):
-        stems.add(word[:-1])
-    if word.endswith("y"):
-        stems.add(word[:-1] + "i")
-    if len(word) > 3 and word[-1] not in "aeiou" and word[-2] in "aeiou":
-        stems.add(word + word[-1])          # grip -> gripp(y)
-
-    out = []
-    for stem in stems:
-        for suf in ADJ_SUFFIXES:
-            cand = stem + suf
-            if cand == word or cand in out:
-                continue
-            if wn.synsets(cand, pos=wn.ADJ) or wn.synsets(cand, pos=wn.ADJ_SAT) \
-               or cand in ONTO.all_words:
-                out.append(cand)
-    # prefer forms the corpus actually uses
-    out.sort(key=lambda w: -CORPUS.freq(w))
-    return out
-
-
-def locate_in_ontology(word):
-    """Where does `word` already sit? Returns list of paths."""
-    hits = []
-    for l1, br in ONTO.tree.items():
-        if l1 == word:
-            hits.append([l1])
-        for l2, kids in br.items():
-            if l2 == word:
-                hits.append([l1, l2])
-            if word in kids:
-                hits.append([l1, l2, word])
-    return hits
-
-
-def mine_antonym(word):
-    """kansei-mine-antonym, executed rather than described: domain map first,
-    then WordNet, then corpus negation patterns. Returns (antonym, source)."""
-    try:
-        from derive_l1 import DOMAIN_ANTONYMS
-    except Exception:
-        DOMAIN_ANTONYMS = {}
-    if word in DOMAIN_ANTONYMS:
-        return DOMAIN_ANTONYMS[word], "domain antonym map"
-
-    from nltk.corpus import wordnet as wn
-    cands = set()
-    for syn in wn.synsets(word, pos=wn.ADJ) + wn.synsets(word, pos=wn.ADJ_SAT):
-        for lem in syn.lemmas():
-            for ant in lem.antonyms():
-                cands.add(ant.name().replace("_", "-").lower())
-    scored = [(c, CORPUS.freq(c)) for c in cands if CORPUS.freq(c) > 0]
-    if scored:
-        scored.sort(key=lambda x: -x[1])
-        return scored[0][0], "WordNet antonym, ranked by corpus frequency"
-
-    # negation scan: "not X" / "un-X" style pairings already in the vocabulary
-    for pre in ("un", "non-", "in"):
-        if word.startswith(pre):
-            base = word[len(pre):]
-            if CORPUS.freq(base) > 0:
-                return base, f"negation prefix \"{pre}\""
-        elif CORPUS.freq(pre + word) > 0:
-            return pre + word, f"negation prefix \"{pre}\""
-    return None, None
-
-
-def gated_children(anchor, root, exclude, want=CHILDREN_PER_NODE):
-    """Corpus-ranked children first, LLM top-up for whatever the corpus cannot
-    supply. Both routes pass the same R7/R8/R9 gates; each child records where
-    it came from so a later audit can tell evidence from inference."""
-    out = rank_children(anchor, exclude, root if root != anchor else None, want=want)
-    for c in out:
-        c["src"] = "corpus"
-    if len(out) >= want:
-        return out
-
-    taken = set(exclude) | {c["word"] for c in out}
-    # Most proposals get filtered by R7/R9 (sentiment, non-descriptors) or R8
-    # (contradicts parent or root), so a single round usually under-delivers.
-    # Retry with the rejects excluded until the group is full or attempts run out.
-    for _ in range(4):
-        if len(out) >= want:
-            break
-        for w in llm_propose_children(root, anchor, taken, want - len(out), "L2"):
-            taken.add(w)                       # never re-propose, pass or fail
-            if len(out) >= want:
-                break
-            if not is_groundable(w) or not is_kansei_dimension(w):   # R7 / R9
-                continue
-            if not is_compatible(anchor, w):                         # R8 parent
-                continue
-            if root != anchor and not is_compatible(root, w):        # R8 root
-                continue
-            out.append({"word": w, "cooccur": CORPUS.cooc(anchor, w),
-                        "score": 0.0, "src": "llm"})
-    return out
-
-
-def build_new_root(word, trace):
-    """Develop a brand-new L1 root into a full 31-node branch: 5 L2, 5 L3 each.
-
-    Only the entered word's branch is built. Its opposite pole is recorded for
-    reference but deliberately not developed -- a full second branch is a large
-    crawl, and the user asked for the entered root to be usable now.
-    NOTE: R5 (opposite poles share no node) therefore cannot be enforced for
-    this root until its antonym branch exists; committing one records that.
-    """
-    branch_used = {word} | set(ONTO.l1_words)
-    l2s = gated_children(word, word, branch_used)
-    for c in l2s:
-        branch_used.add(c["word"])
-
-    n_llm_l2 = sum(1 for c in l2s if c["src"] == "llm")
-    trace.append({
-        "skill": "kansei-score-placement", "phase": "develop new root ??L2",
-        "status": "ok" if len(l2s) == CHILDREN_PER_NODE else "warn",
-        "detail": f"Built {len(l2s)} feature group(s) under \"{word}\": "
-                  f"{len(l2s) - n_llm_l2} from corpus co-occurrence"
-                  + (f", {n_llm_l2} proposed by the model where the corpus ran dry"
-                     if n_llm_l2 else "")
-                  + ". Every one passed R7/R8/R9.",
-    })
-
-    groups, n_llm_l3, total_l3 = [], 0, 0
-    for c in l2s:
-        kids = gated_children(c["word"], word, branch_used)
-        for k in kids:
-            branch_used.add(k["word"])
-            total_l3 += 1
-            if k["src"] == "llm":
-                n_llm_l3 += 1
-        groups.append({"l2": c["word"], "src": c["src"], "score": c["score"],
-                       "cooccur": c["cooccur"], "children": kids})
-
-    trace.append({
-        "skill": "kansei-score-placement", "phase": "develop new root ??L3",
-        "status": "ok" if total_l3 == CHILDREN_PER_NODE ** 2 else "warn",
-        "detail": f"Derived {total_l3} leaf feature(s) across the 5 groups "
-                  f"({total_l3 - n_llm_l3} corpus, {n_llm_l3} model-proposed). "
-                  f"Branch now holds {1 + len(l2s) + total_l3} of 31 nodes.",
-    })
-    return groups, {"l2_llm": n_llm_l2, "l3_llm": n_llm_l3, "l3_total": total_l3}
-
-
-def place(word):
-    """Wrapper that guarantees any harvested sentences are rolled back, so one
-    request can never shift another request's scores."""
-    undo = []
-    try:
-        return _place(word, undo)
-    finally:
-        for h in undo:
-            CORPUS.undo_sentences(h)
-
-
-def _place(word, undo):
-    trace = []
-
-    # ?? interpret the input ??never reject it ????????????????????????????
-    # R7/R9 still govern what may ENTER the ontology as a node (see
-    # gated_children). They are deliberately NOT used as a gate on what the
-    # user is allowed to type: someone entering "tech" means a real design
-    # direction, and answering "that word has no place here" is the tool
-    # failing them. Interpret, then proceed.
-    original = word
-    word, note = normalize_input(word)
-    if note:
-        trace.append({
-            "skill": "kansei-lookup-word", "phase": "input interpreted",
-            "status": "ok",
-            "detail": f"{note[0].upper()}{note[1:]} ??\"{original}\" is not itself something "
-                      f"a shoe can be, so it was read as the nearest design quality. "
-                      f"Continuing with \"{word}\".",
-        })
-
-    hits = locate_in_ontology(word)
-    if hits:
-        trace.append({
-            "skill": "kansei-lookup-word", "phase": "already in ontology",
-            "status": "ok",
-            "detail": f"\"{word}\" is already in the ontology at {' ??'.join(hits[0])}"
-                      + (f" (+{len(hits)-1} other path(s))" if len(hits) > 1 else "")
-                      + ". No placement needed.",
-        })
-        return {"ok": True, "resolved": True, "word": original,
-                "repaired_to": word if word != original else None,
-                "existing_paths": hits, "trace": trace}
-
-    t0 = CORPUS.freq(word)
-
-    # ?? step 1: Tier A cached rescan ??????????????????????????????????????
-    trace.append({
-        "skill": "kansei-score-placement", "phase": "Tier A ??cached corpus rescan",
-        "status": "ok" if t0 >= MIN_SENTENCES else "warn",
-        "detail": f"Found {t0} sentence(s) containing \"{word}\" across "
-                  f"{CORPUS.n_sents:,} indexed sentences "
-                  f"(threshold {MIN_SENTENCES}).",
-        "metrics": {"sentences": t0, "threshold": MIN_SENTENCES},
-    })
-
-    # ?? step 2: market intelligence if the corpus is thin ????????????????
-    if t0 < MIN_SENTENCES:
-        sents, src_trace = market_intel_tier0(word)
-        added, _undo = CORPUS.add_sentences(sents)
-        undo.append(_undo)
-        trace.append({
-            "skill": "market-intel-tier0-native-search",
-            "phase": "cold_start dispatch",
-            "status": "ok" if added else "warn",
-            "detail": (f"Queried {len(src_trace)} whitelisted sources; harvested "
-                       f"{added} new sentence(s) mentioning \"{word}\"."
-                       if added else
-                       f"Queried {len(src_trace)} whitelisted sources; none returned "
-                       f"usable sentences for \"{word}\"."),
-            "sources": src_trace,
-            "metrics": {"harvested": added},
-        })
-
-    freq = CORPUS.freq(word)
-    if freq == 0:
-        # No evidence to score against existing roots -- but that is a reason to
-        # build the word its own branch from reasoning, not to refuse the user.
-        trace.append({
-            "skill": "kansei-score-placement", "phase": "no corpus evidence",
-            "status": "warn",
-            "detail": f"\"{word}\" appears in neither the cached corpus nor any live "
-                      f"source, so it cannot be scored against the existing roots. "
-                      f"Developing it as a new root instead.",
-        })
-        return new_root_result(word, original, trace)
-
-    # ?? step 3: score against all 40 L1 roots ????????????????????????????
-    ranked = []
-    for l1 in ONTO.l1_words:
-        c = CORPUS.cooc(l1, word)
-        s = balanced_score(c, CORPUS.freq(l1), freq, CORPUS.n_sents)
-        if s > 0:
-            ranked.append({"l1": l1, "cooccur": c, "score": round(s, 2),
-                           "cutoff": round(ONTO.l2_cutoff.get(l1, 0), 2)})
-    ranked.sort(key=lambda x: -x["score"])
-    trace.append({
-        "skill": "kansei-score-placement", "phase": "score against 40 branches",
-        "status": "ok" if ranked else "warn",
-        "detail": (f"balanced_score = PMI ? log??freq). \"{word}\" scores above zero "
-                   f"on {len(ranked)} of 40 roots; strongest is "
-                   f"{ranked[0]['l1']} at {ranked[0]['score']}."
-                   if ranked else "Scored zero against every root."),
-        "ranked": ranked[:6],
-    })
-    if not ranked:
-        # Corpus knows the word but it never co-occurs with a root often enough
-        # to score. Same conclusion as no evidence at all: build it its own
-        # branch rather than refusing the user.
-        trace.append({
-            "skill": "kansei-score-placement", "phase": "no measurable signal",
-            "status": "warn",
-            "detail": f"\"{word}\" never co-occurs with any of the 40 roots often enough "
-                      f"to score above zero, so it cannot be attached to an existing "
-                      f"branch on evidence. Developing it as a new root instead.",
-        })
-        return new_root_result(word, original, trace)
-
-    # ?? step 4+5: walk candidates, gate through R4-R9 ????????????????????
-    rejects = []
-    for cand in ranked[:8]:
-        l1 = cand["l1"]
-        if word in ONTO.l1_words:                                   # R4
-            rejects.append(f"{l1}: R4 ??word is itself an L1 root")
-            continue
-        opp = ONTO.opposite.get(l1)
-        if opp and word in ONTO.branch_words(opp):                  # R5
-            rejects.append(f"{l1}: R5 ??already used in opposite branch {opp}")
-            continue
-        if word in ONTO.branch_words(l1):                           # R6
-            rejects.append(f"{l1}: R6 ??already present in this branch")
-            continue
-        if not is_compatible(l1, word):                             # R8
-            rejects.append(f"{l1}: R8 ??contradicts root \"{l1}\"")
-            continue
-
-        level = "L2" if cand["score"] >= cand["cutoff"] else "L3"
-        parent_l2 = None
-        if level == "L3":
-            best = None
-            for l2 in ONTO.tree[l1]:
-                if l2 == word or word in ONTO.tree[l1][l2]:
-                    continue
-                if not is_compatible(l2, word):                     # R8 vs parent
-                    continue
-                c = CORPUS.cooc(l2, word)
-                s = balanced_score(c, CORPUS.freq(l2), freq, CORPUS.n_sents)
-                if best is None or s > best[1]:
-                    best = (l2, s, c)
-            if best is None or best[1] <= 0:
-                rejects.append(f"{l1}: no compatible L2 parent for an L3 insert")
-                continue
-            parent_l2 = {"word": best[0], "score": round(best[1], 2),
-                         "cooccur": best[2],
-                         "cutoff": round(ONTO.l3_cutoff.get((l1, best[0]), 0), 2)}
-
-        trace.append({
-            "skill": "kansei-validate-structure", "phase": "R4?9 gate",
-            "status": "ok",
-            "detail": (f"\"{word}\" clears every rule on the {l1} branch and scores "
-                       f"{cand['score']} against a 5th-place L2 cutoff of "
-                       f"{cand['cutoff']} ??inserts as {level}."
-                       + (f" Best compatible L2 parent is \"{parent_l2['word']}\"."
-                          if parent_l2 else "")),
-            "rejected": rejects or None,
-        })
-
-        # ?? step 6: derive the word's own children ??COMPLETE path ??????
-        exclude = ONTO.branch_words(l1) | {word}
-        children = (rank_children(word, exclude, l1) if level == "L2" else [])
-        if level == "L2":
-            trace.append({
-                "skill": "kansei-score-placement", "phase": "derive children",
-                "status": "ok" if len(children) == CHILDREN_PER_NODE else "warn",
-                "detail": (f"Ranked {len(children)} L3 leaves under \"{word}\" from live "
-                           f"co-occurrence, each gated by R6/R7/R8/R9 ??completing the "
-                           f"{l1} ??{word} ????path."),
-            })
-
-        path = ([l1, word] if level == "L2" else [l1, parent_l2["word"], word])
-        return {
-            "ok": True, "word": word, "level": level, "l1": l1,
-            "parent_l2": parent_l2, "path": path, "children": children,
-            "score": cand["score"], "cutoff": cand["cutoff"],
-            "cooccur": cand["cooccur"], "base_freq": freq,
-            "trace": trace, "runners_up": ranked[1:5],
-        }
-
-    # ?? no branch accepted it ??RUN mine-antonym, don't just name it ?????
-    tested = min(8, len(ranked))
-    trace.append({
-        "skill": "kansei-score-placement", "phase": "no branch accepted",
-        "status": "warn",
-        "detail": f"Tested \"{word}\" against the top {tested} scoring root(s); each was "
-                  f"rejected by a structural rule. Escalating to antonym mining to "
-                  f"propose a new bipolar pair.",
-        "rejected": rejects,
-    })
-
-    return new_root_result(word, original, trace, rejects)
-
-
-def new_root_result(word, original, trace, rejects=None):
-    """Develop the entered word into a usable root branch."""
-    groups, stats = build_new_root(word, trace)
-
-    antonym, src = mine_antonym(word)
-    if antonym:
-        trace.append({
-            "skill": "kansei-mine-antonym", "phase": "opposite pole recorded",
-            "status": "ok",
-            "detail": f"\"{word}\" pairs with \"{antonym}\" ({src}), noted so the axis is "
-                      f"defined. Its branch is NOT being built ??only the root you entered "
-                      f"is developed. R5 (opposite poles share no node) can only be "
-                      f"enforced once that second branch exists.",
-        })
-
-    n_nodes = 1 + len(groups) + stats["l3_total"]
-    return {"ok": True, "new_root": True, "word": word,
-            "original": original if original != word else None,
-            "antonym": antonym, "antonym_source": src,
-            "groups": groups, "nodes": n_nodes,
-            "llm_l2": stats["l2_llm"], "llm_l3": stats["l3_llm"],
-            "trace": trace, "rejected": rejects}
-
-
-# ?? routes ?????????????????????????????????????????????????????????????????
 @app.route("/")
 def index():
     return send_from_directory(UI_DIR, "kansei_studio.html")
@@ -900,8 +223,7 @@ def index():
 
 @app.route("/api/health")
 def health():
-    return jsonify({"ready": CORPUS.ready, "sentences": CORPUS.n_sents,
-                    "tokens": len(CORPUS.postings), "branches": len(ONTO.tree)})
+    return jsonify({"ready": bool(ONTO.tree), "branches": len(ONTO.tree)})
 
 
 @app.route("/api/images", methods=["POST"])
@@ -1184,7 +506,7 @@ def _norm_collar(v):
 
 @app.route("/generated/<path:fn>")
 def generated_file(fn):
-    # `fn` may be "studies/x.png"; send_from_directory keeps it inside the root
+    # send_from_directory keeps `fn` inside the root
     return send_from_directory(
         os.path.join(MESH_SCRIPTS, "..", "generated"), fn)
 
@@ -1316,27 +638,21 @@ def api_design():
 
         last = resolve(foot_len, foot_wid, collar, "athletic")
         stem = "design_" + "_".join(words)[:48].replace(" ", "-")
-        if d.get("components", True):
-            import compose_design as CD
-            res = CD.pipeline(words, params, last, client, collar=collar,
-                              stem=stem, do_mesh=want_mesh, verbose=False)
-        else:
-            res = SY.pipeline(words, params, last, client, stem=stem,
-                              do_mesh=want_mesh, verbose=False)
+        # One generated image per design (synthesize_image). The component
+        # route (six studies + one compound = seven generations) was dropped
+        # on 2026-10-22 to keep image spend down.
+        res = SY.pipeline(words, params, last, client, stem=stem,
+                          do_mesh=want_mesh, verbose=False)
     except Exception as e:
         return jsonify({"ok": False,
                         "reason": f"{type(e).__name__}: {str(e)[:200]}"}), 500
 
-    def _studies(r):
-        return {k: "/generated/studies/" + os.path.basename(v)
-                for k, v in (r.get("studies") or {}).items()}
 
     if not res.get("ok"):
         img = res.get("image")
         return jsonify({"ok": False, "stage": res.get("stage"),
                         "reason": res.get("reason"),
                         "image": ("/generated/" + os.path.basename(img)) if img else None,
-                        "studies": _studies(res),
                         "repairs": res.get("repairs") or [],
                         "prompt": res.get("prompt")})
 
@@ -1348,8 +664,6 @@ def api_design():
         "parameter_sources": sources,
         "parameters_used": res.get("parameters") or {
             k: v for k, v in params.items() if isinstance(v, (int, float))},
-        "studies": _studies(res),
-        "study_briefs": res.get("study_briefs") or {},
         "repairs": res.get("repairs") or [],
         "aggregation": {
             "sources": sources, "weights": weights,
@@ -1392,11 +706,11 @@ def api_design():
             if stl:
                 scaled_stl = stl.replace(".stl", ".scaled.stl")
                 # GRADE AGAINST THE SPEC THE SHOE WAS ACTUALLY BUILT FROM.
-                # `params` is the raw aggregate; compose_design runs repair()
+                # `params` is the raw aggregate; the pipeline runs repair()
                 # over it and builds every component study from the REPAIRED
                 # values. Passing the raw aggregate graded the mesh against
                 # numbers no part of the design ever saw — counter 91.1 mm when
-                # the studies were drawn to 77.0 mm — so both the passes and the
+                # the image was drawn to 77.0 mm — so both the passes and the
                 # failures were measured against fiction.
                 out["verification"] = verify(
                     scaled_stl if os.path.exists(scaled_stl) else stl, last,
@@ -1406,168 +720,10 @@ def api_design():
     return jsonify(out)
 
 
-def revalidate():
-    """kansei-commit step 5: re-run R4/R5/R6/R7/R8/R9 across the WHOLE modified
-    ontology, not just the inserted row ??an insert can only be trusted if the
-    file it landed in still holds."""
-    rows = list(csv.DictReader(
-        open(os.path.join(ROOT, "kansei_final_ontology.csv"), encoding="utf-8-sig")))
-    tree, l1set = {}, set(ONTO.l1_words)
-    for r in rows:
-        if r["L1"] and r["L2"]:
-            tree.setdefault(r["L1"], {}).setdefault(r["L2"], [])
-            if r["L3"] and r["L3"] not in tree[r["L1"]][r["L2"]]:
-                tree[r["L1"]][r["L2"]].append(r["L3"])
-    v = []
-    for l1, br in tree.items():
-        nodes = set()
-        for l2, kids in br.items():
-            nodes.add(l2)
-            nodes.update(kids)
-            if l2 in l1set:
-                v.append(f"R4: L1 word '{l2}' used as L2 under {l1}")
-            for k in kids:
-                if k in l1set:
-                    v.append(f"R4: L1 word '{k}' used as L3 under {l1}/{l2}")
-                if not is_groundable(k):
-                    v.append(f"R7: '{k}' not groundable ({l1}/{l2})")
-                elif not is_kansei_dimension(k):
-                    v.append(f"R9: '{k}' not a design dimension ({l1}/{l2})")
-                elif not is_compatible(l2, k):
-                    v.append(f"R8: '{k}' contradicts parent '{l2}'")
-                elif not is_compatible(l1, k):
-                    v.append(f"R8: '{k}' contradicts root '{l1}'")
-        opp = ONTO.opposite.get(l1)
-        if opp and opp in tree:
-            onodes = set()
-            for l2, kids in tree[opp].items():
-                onodes.add(l2)
-                onodes.update(kids)
-            shared = nodes & onodes
-            if shared:
-                v.append(f"R5: {l1}/{opp} share {sorted(shared)[:3]}")
-    return v
-
-
-@app.route("/api/commit", methods=["POST"])
-def api_commit():
-    """kansei-commit -- the only endpoint that mutates project data. Explicit by
-    design: a stray search must never append rows to the real ontology."""
-    out = commit_placement(request.get_json(silent=True) or {})
-    return jsonify(out), out.pop("_status", 200)
-
-
-def commit_placement(d):
-    """The commit itself, callable without an HTTP request.
-
-    Extracted 2026-08-26 so the LangGraph orchestrator can commit a new branch
-    directly instead of having to POST to a running server. The route above is
-    now a thin wrapper, so there is one implementation rather than two that
-    drift -- the same reason acquisition was reduced to one `acquire` module.
-
-    HAZARD, left as it was found: the `images` branch below still writes a
-    9-column header, while `kansei_target_images.tsv` is now 28 columns. Passing
-    images here would corrupt the table. The orchestrator therefore commits
-    ONTOLOGY ROWS ONLY and lets `image_vetting` fill images through its own
-    writer -- one writer per table is the rule that keeps the schema honest.
-    """
-    word, level, l1 = d.get("word"), d.get("level"), d.get("l1")
-    if not (word and level and l1):
-        return {"ok": False, "reason": "missing_fields", "_status": 400}
-
-    onto_csv = os.path.join(ROOT, "kansei_final_ontology.csv")
-    img_tsv = os.path.join(ROOT, "kansei_target_images.tsv")
-    import shutil, time
-    stamp = time.strftime("%Y%m%d-%H%M%S")
-    shutil.copy2(onto_csv, onto_csv + f".{stamp}.bak")
-
-    new_rows = []
-    if level == "L1":
-        groups = d.get("groups") or []
-        if not groups:
-            return {"ok": False, "reason": "L1 insert needs groups", "_status": 400}
-        for g in groups:
-            for c in g.get("children", []):
-                new_rows.append([l1, g["l2"], c["word"], g.get("cooccur", 0),
-                                 f"{g.get('score', 0):.2f}", c.get("cooccur", 0),
-                                 f"{c.get('score', 0):.2f}"])
-        # a root also has to exist on the L1 axis list, or nothing downstream
-        # (rebuild, opposite-pair checks, the UI's root picker) knows about it
-        l1_csv = os.path.join(ROOT, "kansei_L1_final.csv")
-        shutil.copy2(l1_csv, l1_csv + f".{stamp}.bak")
-        with open(l1_csv, encoding="utf-8-sig") as f:
-            existing = list(csv.DictReader(f))
-        if not any(r["Positive"].lower() == l1 or r["Opposite"].lower() == l1
-                   for r in existing):
-            ant = d.get("antonym") or ""
-            with open(l1_csv, "a", newline="", encoding="utf-8-sig") as f:
-                csv.writer(f).writerow([
-                    len(existing) + 1, l1, ant, d.get("axis", "aesthetic"),
-                    CORPUS.freq(l1), CORPUS.freq(ant) if ant else 0,
-                    CORPUS.freq(l1) + (CORPUS.freq(ant) if ant else 0)])
-    elif level == "L2":
-        kids = d.get("children") or []
-        if not kids:
-            return {"ok": False, "reason": "L2 insert needs children", "_status": 400}
-        for c in kids:
-            new_rows.append([l1, word, c["word"], d.get("cooccur", 0),
-                             f"{d.get('score', 0):.2f}", c.get("cooccur", 0),
-                             f"{c.get('score', 0):.2f}"])
-    else:
-        p = d.get("parent_l2") or {}
-        if not p.get("word"):
-            return {"ok": False, "reason": "L3 insert needs parent_l2", "_status": 400}
-        new_rows.append([l1, p["word"], word, d.get("cooccur", 0),
-                         f"{d.get('score', 0):.2f}", p.get("cooccur", 0),
-                         f"{p.get('score', 0):.2f}"])
-
-    with open(onto_csv, "a", newline="", encoding="utf-8-sig") as f:
-        csv.writer(f).writerows(new_rows)
-
-    imgs = d.get("images") or []
-    if imgs:
-        exists = os.path.exists(img_tsv)
-        with open(img_tsv, "a", newline="", encoding="utf-8-sig") as f:
-            w = csv.writer(f, delimiter="\t")
-            if not exists:
-                w.writerow(["L1", "L2", "L3", "Query", "Image_URL", "Title",
-                            "Source", "Confidence", "Phash"])
-            for im in imgs:
-                w.writerow([im["l1"], im["l2"], im["l3"], im.get("query", ""),
-                            im["url"], im.get("title", ""), im.get("source", ""),
-                            f"{im.get('confidence', 0):.2f}", im.get("phash", "")])
-
-    violations = revalidate()
-    if violations:
-        shutil.copy2(onto_csv + f".{stamp}.bak", onto_csv)   # roll back
-        return {"ok": False, "reason": "validation_failed",
-                "violations": violations[:10], "rolled_back": True}
-
-    ONTO.__init__()
-    ONTO.load()
-    return {"ok": True, "rows_added": len(new_rows),
-            "images_added": len(imgs),
-            "backup": os.path.basename(onto_csv + f".{stamp}.bak"),
-            "violations": []}
-
-
-@app.route("/api/place", methods=["POST"])
-def api_place():
-    w = (request.get_json(silent=True) or {}).get("word", "").strip().lower()
-    if not w or not re.fullmatch(r"[a-z][a-z\-]{1,30}", w):
-        return jsonify({"ok": False, "reason": "invalid_word"}), 400
-    try:
-        return jsonify(place(w))
-    except Exception as e:
-        app.logger.exception("placement failed")
-        return jsonify({"ok": False, "reason": "error", "detail": str(e)[:200]}), 500
-
-
 if __name__ == "__main__":
     ONTO.load()
-    CORPUS.build()
-    # Loopback stays the DEFAULT: this server has no authentication and the
-    # placement endpoints write to the ontology, so it must not become
+    # Loopback stays the DEFAULT: this server has no authentication and its
+    # endpoints write to the image table and spend API credit, so it must not become
     # reachable from the network by accident. A container is the one case where
     # loopback is wrong -- 127.0.0.1 inside the namespace is unreachable from
     # the host -- so the Docker image sets KANSEI_HOST=0.0.0.0 explicitly and
@@ -1575,8 +731,7 @@ if __name__ == "__main__":
     host = os.environ.get("KANSEI_HOST", "127.0.0.1")
     port = int(os.environ.get("KANSEI_PORT", "5000"))
     print(f"\n  Kansei Studio -> http://{'localhost' if host == '0.0.0.0' else host}:{port}\n")
-    # threaded=False on purpose: the corpus index is shared mutable state and a
-    # request temporarily adds harvested sentences to it. Concurrent requests
-    # would compute PMI against each other's temporary evidence.
+    # threaded=False: the image table is rewritten in place by refetch and
+    # vetting, and one writer at a time is the simplest correct policy.
     app.run(host=host, port=port, debug=False, threaded=False)
 
