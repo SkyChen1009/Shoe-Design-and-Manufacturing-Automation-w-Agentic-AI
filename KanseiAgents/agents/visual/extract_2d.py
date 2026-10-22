@@ -688,7 +688,7 @@ def extract(asset_path, client, use_cache=True):
     lm, lm_spread = _median_landmarks(runs)
     lm.update(ground_y=sil["ground_y"], toe_x=sil["toe_x"], heel_x=sil["heel_x"])
 
-    # Component boxes, per reference/Shoe 6 features anchoring.png. Each
+    # Component boxes (the six-feature anchoring scheme). Each
     # component owns a box, so its parameters come from its own edges instead
     # of every height collapsing onto a single collar landmark.
     aspect = box["h"] / box["w"]

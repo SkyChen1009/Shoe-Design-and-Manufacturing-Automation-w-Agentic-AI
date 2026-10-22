@@ -2,244 +2,141 @@
 
 **Turning the words people use to describe shoes into a shoe you can print.**
 
-An agent-based pipeline for footwear design and manufacturing automation.
-Research project · Precision Robotics Lab, National Tsing Hua University.
+An agent-based pipeline for rapid footwear prototyping: Kansei Engineering for
+design, then mesh → CAD → 3D printing. Research project · Precision Robotics Lab,
+National Tsing Hua University.
 
 ---
 
 ## What it does
 
-People do not describe shoes in millimetres. They say a shoe looks *chunky*,
-feels *soft*, seems *cheap*. **Kansei Engineering** is the discipline that
-connects those impressions to numbers a factory can build from.
-
-This project automates that translation end to end:
+People describe shoes as *retro*, *minimal*, *supportive* — not in millimetres.
+This pipeline connects those words to geometry:
 
 ```
-   "I want a chunky, cushioned shoe"
-              │
-              ▼
-   ①  a vocabulary of shoe words, mined from real reviews
-              │           41 branches · 1,011 paths · 315 words
-              ▼
-   ②  one vetted photograph attached to each word combination
-              │           every candidate checked, most rejected
-              ▼
-   ③  those photos ranked against each other on their scale
-              │
-              ▼
-   ④  measurements extracted as proportions, never millimetres
-              │
-              ▼
-   ⑤  a design scaled onto a last built from YOUR foot
-              │
-              ▼
-   ⑥  a printable model                          ← next stage, see Roadmap
+  user picks a root word          classic · fashionable · minimal · supportive · retro
+        │
+        ▼
+  poll: 5 contrasting images  →  the user shows what the word means to THEM   (planned)
+        │
+        ▼
+  5 feature words per root    →  e.g. retro → chunky, thin, puffy, slim, flat
+        │
+        ▼
+  vetted reference images     →  one per path, judged and background-removed
+        │
+        ▼
+  design parameters           →  measured as proportions, never millimetres
+        │
+        ▼
+  a new design image + mesh   →  scaled onto a last built from the user's foot
+        │
+        ▼
+  printable model + G-code    →  printed once; no post-print feedback loop    (planned)
 ```
 
-Two problems make this hard, and the architecture exists to solve them:
-
-- **Which words are allowed?** "Amazing" tells you nothing you could build;
-  "cushioned" tells you a lot. An explicit rule set decides what enters the
-  vocabulary.
-- **Which pictures are allowed?** A search for "soft sneaker" returns diagrams,
-  adverts, shoes on feet, and the same photo copied across ten shops. Every
-  candidate goes through five checks and most are thrown away.
+The vocabulary is **5 roots × 5 feature words = 25 paths**, mined from 1,081
+cached review pages and filtered so every word is a real, adjustable design
+quality that an ordinary shopper understands.
 
 ---
 
 ## How it is built
 
-Four independent agents, each owning one job and forbidden from doing the
-others. The central rule:
-
-> **One agent goes and gets things from the internet.
-> A different agent decides whether they are any good.**
+Each agent owns one job. One agent fetches from the internet; a different one
+judges what was fetched — a test fails the build if the judging agent can open a
+network connection.
 
 | Agent | Job | Never does |
 |---|---|---|
-| **Trend & Market Intelligence** | searches the web, downloads pages and images | judge anything, write data files |
-| **Kansei Translator** | owns the word tree; judges every word and image | open a network connection |
-| **Visual Design** | photograph → 3D shape → 33 measurements | decide if an image is usable |
-| **3D Mesh Generation** | chosen words + your foot → a design spec | extract measurements from images |
+| **Trend & Market** (`agents/trend`) | searches and downloads images for one path | judge anything |
+| **Kansei Translator** (`agents/translator`) | owns the vocabulary; judges every word and image | open a network connection |
+| **Visual Design** (`agents/visual`) | image → design parameters (and optionally a Meshy mesh) | decide if an image is usable |
+| **3D Mesh Generation** (`agents/mesh`) | chosen words + foot size → design image → scaled mesh | extract parameters from photos |
+| **Lead** *(planned)* | polls the user, dispatches the agents, decides the next step | — |
+| **Printing** *(planned)* | fit, printability check, slicing to G-code | send feedback after printing |
 
-An **orchestrator** (LangGraph) runs all four unattended, saves progress after
-every step, and resumes after a crash. No language model decides the flow —
-every routing decision is a plain numeric comparison. The model calls happen
-*inside* the steps, where images are being judged.
+Language-model judgements (word rules, planning) run on **Claude** through the
+Claude Code CLI; image generation and image judging run on **OpenAI**.
 
-The separation is enforced by an automated test, not by convention: it scans
-every file in the judging agent and fails if any of them can open a socket.
+### Repository layout
+
+```
+KanseiAgents/
+├── agents/         one folder per agent: code + a short agent.md
+├── runtime/        llm.py (Claude bridge) · paths.py (every location, defined once)
+├── data/           ontology/ · images/ · corpus/ · cache/ · generated/
+├── ui/             server.py · build_ui.py · template.html
+├── orchestrator/   graph.py — the rule-based runner, replaced by the Lead agent in step 5
+└── Dockerfile · docker-compose.yml · requirements.txt
+```
+
+`data/corpus`, `data/images/assets`, `data/generated` and the API caches are
+large and machine-local, so they are not in git.
 
 ---
 
 ## Quick start
 
-**Requirements:** Python 3.13+ and the API keys below.
-
-```bash
-git clone https://github.com/<your-username>/kansei-engine.git
-cd kansei-engine/KanseiAgents
-
-pip install -r requirements.txt
-
-cp ../.env.example ../.env     # then paste your keys into ../.env
-
-# start the interface
-cd ui && python server.py      # → http://127.0.0.1:5000
-```
-
-Or with Docker, which pins the whole environment:
+**Requirements:** Python 3.13+, the keys below, and Claude Code logged in with
+the project's Claude account (`claude` on PATH).
 
 ```bash
 cd KanseiAgents
-docker compose up ui           # → http://127.0.0.1:5000
+pip install -r requirements.txt
+cp ../.env.example .env          # then paste your keys
+
+python ui/build_ui.py            # build the page from data/
+python ui/server.py              # → http://127.0.0.1:5000
 ```
 
 ### Keys
 
-| Key | Used for | Where to get one |
-|---|---|---|
-| `OPENAI_API_KEY` | every vision and language call | [platform.openai.com](https://platform.openai.com) |
-| `SERPER_API_KEY` | web and image search | [serper.dev](https://serper.dev) |
-| `MESHY_API_KEY` | image-to-3D reconstruction | [meshy.ai](https://meshy.ai) |
+| Key / login | Used for |
+|---|---|
+| `claude` CLI login | word rules R8/R9/R11/R12 and agent planning |
+| `OPENAI_API_KEY` | image judging and design-image generation |
+| `SERPER_API_KEY` | image search |
+| `MESHY_API_KEY` | image-to-3D reconstruction (30 credits each, click-only) |
 
-Browsing the interface costs nothing. Only searching, judging and
-reconstructing spend money, and the reconstruction steps need an explicit
-click — an unattended run can never spend 3D credits by itself.
+Browsing costs nothing. Searching, judging and generating spend money, and
+3D reconstruction only ever runs on an explicit click.
 
 ### Common commands
 
 ```bash
 cd KanseiAgents
-
-# rebuild the interface page after the data changes
-python ui/build_ui.py
-
-# free, offline test — run this after any change
-python KanseiTranslatorAgent/skills/kansei-image-vetting/scripts/selftest.py
-
-# fill the word tree with images automatically (this spends money)
-python orchestrator/graph.py --all --dry-run         # show the plan, cost nothing
-python orchestrator/graph.py --branches soft --limit 5
-python orchestrator/graph.py --resume --thread <id>  # continue after a stop
+python agents/translator/selftest.py          # free, offline — run after any change
+python agents/translator/ontology.py          # rebuild the 25-path vocabulary
+python orchestrator/graph.py --all --dry-run  # show the image-filling plan, spend nothing
 ```
 
----
+### Docker
 
-## What is in this repository
+Kept for deploying on another machine. The image holds the code; `data/` and
+`.env` are bind-mounted from the host.
 
-✅ **Committed** — all agent code, the orchestrator, the interface, every
-specification document, and the project's actual output data: the word tree
-(`kansei_final_ontology.csv`), the vetted image table
-(`kansei_target_images.tsv`), and the vocabulary tables.
-
-🚫 **Not committed** — about 1.9 GB of machine-local data, excluded by
-`.gitignore`:
-
-| Not included | Size | How to get it |
-|---|---|---|
-| Crawled web corpus (1,081 pages) | 916 MB | re-crawl, or copy from the lab machine |
-| Processed image assets (1,595 PNGs) | 755 MB | re-download from the URLs in the image table |
-| Generated meshes and design images | 190 MB | regenerated on demand |
-| API response caches | ~30 MB | rebuilt as you go (a cache miss just costs a call) |
-| `model-viewer.js` (3D preview widget) | 1.7 MB | `curl -o KanseiAgents/ui/vendor/model-viewer.js https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js` |
-| Reference papers and slide decks | 60 MB | third-party copyright; not redistributed |
-
-**So a fresh clone will not reproduce the full pipeline immediately.** It *will*
-run the interface, rebuild the page (image data is re-fetched from the URLs
-recorded in the table), and run the offline tests. Filling new branches needs
-keys; reading the existing corpus needs the page cache.
-
----
-
-## Current status
-
-| | |
-|---|---|
-| Word tree | **41** branches · **1,011** paths · **315** words |
-| Text corpus | **1,081** pages · ~**71,000** usable sentences |
-| Vetted photographs | **177**, covering **8** of 41 branches |
-| Automation | full unattended runs, resumable, with reports |
-| Interface | working; never invents an answer when the engine is unreachable |
-| 3D reconstruction | implemented, **untested end to end** (needs a Meshy key) |
-
-The main gap is coverage: 8 of 41 branches have images. Closing it is budget and
-waiting time, not engineering — the automation for it works.
-
----
-
-## Roadmap — from a mesh to a printable shoe
-
-Today the geometry stage produces a shape that is **the right length and nothing
-else**: sizing multiplies every coordinate by one number, so width and collar
-height are measured but never made correct. Three pieces are needed next, and
-each is planned in detail in [`PROJECT_DELIVERY.md` §7](PROJECT_DELIVERY.md).
-
-**1 · Make it fit the person**
-Use Free-Form Deformation to hit all three target dimensions instead of just
-length — locally, so the forefoot widens without dragging the heel with it.
-Then cut a real cavity by **subtracting the last** (the foot-shaped form the
-system already computes) rather than by offsetting the surface inward, so the
-inside of the shoe is foot-shaped by construction. Then mirror it into a
-matching left and right.
-
-**2 · Check it does not hurt**
-Align the customer's own foot scan inside the shoe. Start with a clearance map
-— pure geometry, no solver, seconds to run, and it catches most fit problems.
-Then add contact stress analysis (FEBio or CalculiX, both scriptable) with a
-feedback loop: when peak stress is too high, change a *parameter* and rebuild,
-never patch the mesh.
-
-**3 · Print it**
-Do not write a slicer. Hand the model to **CuraEngine** through its command-line
-API and let it do the path planning and slicing. The agent's real job is
-everything before that: check the model is sealed, check walls are thicker than
-the nozzle can print, and search a few orientations — scoring them partly on the
-high-stress regions found in step 2, which is where the two stages connect.
-
-Two agents from the original six-agent plan (Design Evaluation, Additive
-Manufacturing) are exactly steps 2 and 3, and are not started.
-
----
-
-## Documentation
-
-| Document | What is in it |
-|---|---|
-| **[`PROJECT_DELIVERY.md`](PROJECT_DELIVERY.md)** | **Start here.** Full handover: how everything works, current state, and the detailed plan for the next stage |
-| [`Executive Plan 0717.md`](Executive%20Plan%200717.md) | the original six-agent research plan |
-| `KanseiAgents/reference/OPERATIONS.md` | how to run it, every error and what it means |
-| `KanseiAgents/reference/ontology_rules.md` | the rules deciding which words are allowed |
-| `KanseiAgents/reference/runtime_api.md` | server endpoints |
-| `KanseiAgents/orchestrator/README.md` | how the agents are sequenced |
-| `KanseiAgents/README.md` | running it in Docker |
-| `<Agent>/<agent_name>.md` | one charter per agent (4 files) |
-| `<Agent>/skills/<name>/SKILL.md` | one per capability (14 files) |
-
----
-
-## Repository layout
-
-```
-KanseiAgents/
-├── TrendMarketIntelligenceAgent/   fetches from the web
-├── KanseiTranslatorAgent/          the word tree + image judging
-├── VisualDesignAgent/              photo → 3D shape → measurements
-├── 3DMeshGenerationAgent/          words + foot → design spec
-├── orchestrator/                   runs the four agents unattended
-├── ui/                             the web interface and its engine
-├── reference/                      shared background documents
-└── kansei_*.csv / *.tsv            the output data tables
+```bash
+cd KanseiAgents
+docker compose build
+docker compose up ui             # → http://127.0.0.1:5000 (host loopback only)
 ```
 
+The container has no Claude login, so steps that call Claude (rebuilding the
+vocabulary, and the planned agent loops) must run on a host that has one.
+
 ---
+
+## Status and roadmap
+
+See [`PROJECT_DELIVERY.md`](PROJECT_DELIVERY.md) for the full handover: the
+decisions behind this layout, what works, the known gaps, and the plan for the
+Lead agent, the agent loops and the Printing agent.
 
 ## Acknowledgements
 
 Builds on ideas from *AutoSpark* (Kansei Engineering with generative AI) and
-*BikeBench* (generative design with objectives and constraints). Tactile
-feedback work is planned in collaboration with XJTLU.
+*BikeBench* (generative design with objectives and constraints).
 
 ## Contact
 

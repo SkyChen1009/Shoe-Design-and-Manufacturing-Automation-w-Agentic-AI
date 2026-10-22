@@ -62,7 +62,7 @@ different URL string, so exact-URL dedup misses it entirely:
 
 PIPELINE v2 (2026-08-03) -- driven by a measured 5-path trace, not estimate.
 The trace attached 0 of 5 paths across 33 vision calls. Three changes, each
-lifting a different ceiling (see reference/pipeline_changes_v2.md):
+lifting a different ceiling:
 
   2. VIEW IS NOW GRADED, NOT BOOLEAN. ~14 of 21 candidates died on the
      three-quarter check -- the single largest filter. `view_quality` in
