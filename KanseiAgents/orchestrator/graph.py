@@ -30,10 +30,10 @@ One entry point: plan, then a loop over branches.
     --branches -> plan ---- queue empty ------------------------>  |
                      |                                             |
                      v                                             |
-             +-> acquire_vet ---- error, or <2 images --> advance  |
+             +-> acquire_vet ---- error, or no --extract -> advance  |
              |       |                                     ^       |
              |       v                                     |       |
-             |    measure ---- --extract --> extract_params |      |
+             |          --extract --> extract_params        |      |
              |       |                            |         |      |
              |       +----------------------------+-------->+      |
              |                                              |      |
@@ -69,8 +69,6 @@ reported rather than silently unattributed.
                                       bytes) -> kansei-       (imports Trend's
                                       image-vetting           `acquire`)
                                       (Translator judges)
-  measure         Kansei Translator   kansei-image-vetting    sd_rank.rank()
-                                      (its SD-ranking half)
   extract_params  Visual Design       mesh-parameter-         extract_2d
                                       extraction (the 2D      .extract()
                                       half only -- no Meshy)
@@ -139,7 +137,6 @@ from langgraph.graph import StateGraph, START, END          # noqa: E402
 from langgraph.checkpoint.sqlite import SqliteSaver         # noqa: E402
 
 # Thresholds, in one place so the rules are visible rather than buried.
-MIN_IMAGES_TO_RANK = 2      # routing: a comparison needs two things to compare
 LOW_FILL_RATE = 0.60        # reporting: a branch below this is flagged, not
                             # retried -- a low fill rate means the search found
                             # nothing usable, and paying for the same queries
@@ -173,10 +170,6 @@ NODE_OWNERS = {
         "Trend & Market Intelligence -> Kansei Translator",
         ["market-intel-target-search", "kansei-image-vetting"],
         "image_vetting.py :: run()  (imports the Trend agent's acquire.py)"),
-    "measure": (
-        "Kansei Translator",
-        ["kansei-image-vetting"],
-        "sd_rank.py :: rank(branch, commit=True)"),
     "extract_params": (
         "Visual Design",
         ["mesh-parameter-extraction"],
@@ -213,7 +206,6 @@ class RunState(TypedDict, total=False):
     limit: int | None        # cap on paths per branch (None = the whole branch)
     extract: bool            # run VisualDesign parameter extraction after ranking
     vet: dict                # last acquire_vet result
-    rank: dict               # last measure result
     events: Annotated[list, _append]
     started: float
     published: int
@@ -313,49 +305,6 @@ def acquire_vet(state: RunState) -> dict:
     return {"current": branch, "vet": res,
             "events": [{"node": "acquire_vet", **res}],
             "errors": [f"{branch}: {res['error']}"] if res.get("error") else []}
-
-
-def measure(state: RunState) -> dict:
-    """AGENT: Kansei Translator.  SKILL: kansei-image-vetting (SD-ranking half).
-
-    Comparative SD ranking over the branch that was just filled.
-
-    Same skill as `acquire_vet`'s second half, a different script: vetting
-    decides whether an image belongs on a node at all, ranking then orders the
-    images already accepted on one branch. Both are adjudication, so both sit
-    under the same skill and the same agent.
-    """
-    branch = state["current"]
-    import sd_rank
-    print(f"\n=== measure: {branch} ===")
-    t0 = time.time()
-    try:
-        res = sd_rank.rank(branch, commit=True)
-    # SystemExit is named explicitly: it is a BaseException, so `except
-    # Exception` lets it through. On 2026-08-27 a `raise SystemExit` inside
-    # sd_rank killed the 41-branch sweep at branch 8 -- nine hours of silence
-    # from a guard that was supposed to make one branch survivable. sd_rank now
-    # raises RuntimeError, and this catch is the second lock on the same door.
-    # KeyboardInterrupt is deliberately NOT caught: Ctrl+C must still stop.
-    except (Exception, SystemExit) as e:
-        res = {"branch": branch, "n": 0, "distinct": 0,
-               "meta": {"error": f"{type(e).__name__}: {e}"}}
-        print(f"  MEASURE FAILED, branch skipped: {type(e).__name__}: {e}")
-    out = {"branch": branch, "n": res.get("n", 0),
-           "distinct": res.get("distinct", 0),
-           "seconds": round(time.time() - t0, 1)}
-    # The number worth alarming on: a rank pass that produced ONE distinct
-    # percentile has told us nothing, exactly as the absolute rater did.
-    if out["n"] >= MIN_IMAGES_TO_RANK and out["distinct"] <= 1:
-        out["warning"] = "instrument produced no variance"
-    # A rank that threw used to leave no trace in the report at all -- the run
-    # looked clean while a branch had no percentiles. Carry the failure out.
-    err = (res.get("meta") or {}).get("error")
-    if err:
-        out["error"] = err
-    return {"rank": out, "events": [{"node": "measure", **out}],
-            "errors": ([f"{branch} measure: {err}"] if err else [])
-                     + ([f"{branch}: {out['warning']}"] if out.get("warning") else [])}
 
 
 def publish(state: RunState) -> dict:
@@ -483,9 +432,6 @@ def report(state: RunState) -> dict:
                   f"/{(e.get('filled', 0) + e.get('empty', 0) + e.get('partial', 0))}"
                   f"  {'' if fr is None else f'({fr:.0%})'}  "
                   f"{e.get('seconds', 0)}s{flag}")
-        elif e["node"] == "measure":
-            print(f"  {e.get('branch', '?'):16} ranked {e.get('n', 0)} images, "
-                  f"{e.get('distinct', 0)} distinct percentiles")
     if doc["errors"]:
         print(f"\n{len(doc['errors'])} problem(s):")
         for x in doc["errors"]:
@@ -497,26 +443,17 @@ def report(state: RunState) -> dict:
 # ── routing ────────────────────────────────────────────────────────────
 
 def after_vet(state: RunState) -> str:
-    """Rank only if there is now something to compare."""
-    branch = state["current"]
-    have = committed_counts().get(branch, 0)
+    """SD ranking is no longer part of filling (2026-10-27); it runs on demand
+    via sd_rank.py. After a branch fills, only optional extraction remains."""
     if state.get("vet", {}).get("error"):
-        return "advance"                       # broken branch: do not pay for a rank
-    if have < MIN_IMAGES_TO_RANK:
-        print(f"  (skipping measure: {branch} has {have} image(s), "
-              f"need {MIN_IMAGES_TO_RANK})")
         return "advance"
-    return "measure"
+    return "extract_params" if state.get("extract") else "advance"
 
 
 def after_publish(state: RunState) -> str:
     """The page is rebuilt after every branch, so publish is the loop's hinge:
     back for the next branch, or on to the report when the queue is empty."""
     return "acquire_vet" if state["branches"] else "report"
-
-
-def after_measure(state: RunState) -> str:
-    return "extract_params" if state.get("extract") else "advance"
 
 
 def build(checkpointer=None):
@@ -526,8 +463,7 @@ def build(checkpointer=None):
         ------------------------------------------------------------------
         START           plan                      always
         plan            acquire_vet | report      queue non-empty / empty
-        acquire_vet     measure | advance         >=2 images / error or fewer
-        measure         extract_params | advance  --extract / not
+        acquire_vet     extract_params | advance  --extract / not
         extract_params  advance                   always
         advance         publish                   always
         publish         acquire_vet | report      branches left / none
@@ -539,7 +475,6 @@ def build(checkpointer=None):
     g = StateGraph(RunState)
     g.add_node("plan", plan)
     g.add_node("acquire_vet", acquire_vet)
-    g.add_node("measure", measure)
     g.add_node("extract_params", extract_params)
     g.add_node("advance", advance)
     g.add_node("publish", publish)
@@ -550,8 +485,6 @@ def build(checkpointer=None):
         "plan", lambda s: "acquire_vet" if s["branches"] else "report",
         {"acquire_vet": "acquire_vet", "report": "report"})
     g.add_conditional_edges("acquire_vet", after_vet,
-                            {"measure": "measure", "advance": "advance"})
-    g.add_conditional_edges("measure", after_measure,
                             {"extract_params": "extract_params",
                              "advance": "advance"})
     g.add_edge("extract_params", "advance")
@@ -659,7 +592,7 @@ def main():
                 continue
             s, n = spans[b]
             print(f"{b:16} {f'{s}-{s + n - 1}':>12} {have.get(b, 0):>7}/{n}")
-        print("\nroute, per branch: acquire_vet -> [measure]"
+        print("\nroute, per branch: acquire_vet"
               + (" -> extract_params" if a.extract else "")
               + " -> advance -> publish -> (next branch)")
         print("       plan -> ...loop... -> report")

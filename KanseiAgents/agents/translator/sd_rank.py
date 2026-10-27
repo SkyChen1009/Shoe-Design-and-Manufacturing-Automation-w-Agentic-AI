@@ -1,28 +1,16 @@
-"""Comparative SD: rank every committed image on a branch against the others.
+"""Comparative SD: rank the committed images of one branch against each other.
 
-Run:  python scripts/sd_rank.py light [--commit]
+Run:  python agents/translator/sd_rank.py retro [--commit]
 
-WHY THIS EXISTS ALONGSIDE sd_evaluate.py
-`sd_evaluate.py` runs the ABSOLUTE rater: each image alone, placed on -3..+3.
-That instrument has now collapsed twice. With its attach threshold removed --
-so nothing was filtering the output -- five freshly rated images came back
-`sd=2 spread=0 conf=0.80` five times over, and all 27 committed rows scored
-exactly 2. A dependent variable that is a constant cannot carry a regression,
-and the cause was not the gate: it was the rater.
+Run ON DEMAND only -- for the Lead agent's poll and for choosing design
+exemplars -- never while filling paths (decision, 2026-10-27).
 
-This script asks a different question. Shown several shoes from one branch side
-by side, order them. Comparison is a judgement the model can actually make, and
-the variance comes out of the comparison rather than out of the model's ability
-to calibrate itself against an absolute scale.
+Shown several shoes side by side, the model orders them from "not <root>" to
+"<root>"; blocks are stitched onto one scale through shared anchor images
+(sd_score.rank_branch). The result is ORDINAL and WITHIN-BRANCH:
 
-WHAT IT PRODUCES, AND WHAT IT DOES NOT
-  SD_Rank        1..N within the branch, 1 = most `neg` pole
+  SD_Rank        1..N within the branch, 1 = least <root>
   SD_Percentile  0..1, the position between the branch's extremes
-
-Both are ORDINAL and WITHIN-BRANCH. They say this shoe reads heavier than that
-one; they do not say either is a +2, and they cannot be compared across two
-branches. `SD_Score` is left untouched, so the collapsed absolute reading stays
-on the row as evidence rather than being quietly overwritten.
 """
 import os
 import sys
@@ -70,8 +58,7 @@ def rank(branch="light", commit=False, client=None):
         # 2026-08-27 that took a 41-branch sweep down at branch 8 instead of
         # skipping one branch. A failure here is a bad branch, not a bad
         # program, and only the caller can decide which.
-        raise RuntimeError(f"{branch!r} has no opposite pole -- a bipolar "
-                           f"comparison does not apply")
+        raise RuntimeError(f"{branch!r} is not a root in the ontology")
     neg, pos = axis
 
     items = []

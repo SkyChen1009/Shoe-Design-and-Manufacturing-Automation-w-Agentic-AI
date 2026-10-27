@@ -1,107 +1,33 @@
 """
-Per-path target image search: one Serper.dev image query per ontology row,
-filtered so that ONLY real, three-quarter-view product photos survive, and
-NO image is ever attached to more than one ontology node.
+Fill each ontology path with one vetted image. One vision call per candidate.
 
-Query template: "{L3} {L2} {L1} sneaker" -- most specific word first, root
-kansei axis last, so the search engine sees the full descriptive chain.
+    python agents/translator/image_vetting.py [limit] [--start=N]
 
-Three rules enforced (per user correction, 2026-07-23 -- the first version
-of this script violated all three):
-  1. GLOBAL UNIQUENESS: an image URL already attached to one (L1,L2,L3)
-     node can never be attached to another node. Enforced with a global
-     `used_images` set seeded from any existing output (resume-safe) and
-     grown in-memory during the run, checked BEFORE any candidate is
-     downloaded or classified (cheapest check first).
-  2. REACHABILITY: every candidate is actually downloaded with browser-like
-     headers before being trusted. 403/404/timeout/non-image responses are
-     dropped, never persisted. (The corpus-crawl side of this pipeline
-     already does this via fetcher.py; this script previously skipped it.)
-  3. VIEW + AUTHENTICITY: a single vision-model call per surviving
-     candidate answers two questions on the ACTUAL PIXELS -- is this a
-     photo of a real physical shoe (not a diagram/screenshot/lifestyle
-     scene/icon/multi-shoe collage), AND is the camera angle three-quarter
-     / isometric (toe + side + top of the upper visible together, not a
-     pure lateral/top/bottom/front/back shot). Both must be true to keep.
+FLOW, PER PATH (root, L2)
+  for round in 1..MAX_ATTACH_ROUNDS:            query from the Trend agent
+      candidates, VET_WORKERS at a time:         downloaded by the Trend agent
+          URL already used anywhere?   skip      (global uniqueness, free)
+          ONE vision call answers
+              the photo checks           v_verdict()   product photo, no person,
+                                                       no overlay, clean, legible,
+                                                       has a side profile
+              the word checks            word_gate()   L2 shown, root not denied
+          prune to one clean shoe        local
+          perceptual-hash duplicate?     local
+      the FIRST candidate that passes is attached; the path is done
 
-Uses OpenAI's vision API (gpt-4o-mini) rather than Gemini: an earlier pass
-at this exact isometric-view check (audit_images.py, see kansei_images_
-audit_log.jsonl) hit 429 RESOURCE_EXHAUSTED on the Gemini free tier across
-two stratified samples (33 and 158 images, 0% success both times) -- that
-quota problem is why this script uses a different provider.
+Simplified 2026-10-27 (user decision): the separate 3-call word gate, the
+best-of-3 pool and the per-image SD rating were removed -- they made up ~95% of
+the vision calls (measured: up to ~130 judgments per committed image). SD
+ranking now runs only on demand (sd_rank.py), for the poll and the final pick.
 
-AGENT BOUNDARY (2026-08-04). This module ADJUDICATES; it never fetches.
-Acquisition -- query construction, the domain blocklist, Serper, downloads --
-moved to the Trend & Market Intelligence agent's `acquire` module and is
-imported across the boundary. The caches split the same way:
+AGENT BOUNDARY
+This module JUDGES; it never fetches. Search and download live in the Trend
+agent (`agents/trend/acquire.py`), and `selftest.py` fails if any file in this
+folder imports a networking library.
 
-  market-intel-target-search/cache_serper/  -- raw search results (THEIRS)
-  kansei-image-vetting/cache_vlm/           -- vetting verdicts   (OURS)
-  kansei-image-vetting/cache_sd/            -- path scores        (OURS)
-  kansei-image-vetting/assets/              -- pruned PNGs        (OURS)
-
-The rule is enforced by `selftest.py`: no module under agents/translator/
-may directly import a networking library (requests / urllib) or the crawler's
-`fetcher`.
-
-A FOURTH rule was added 2026-07-24 after user spot-check found visual
-duplicates surviving rule 1 -- the same physical photo re-hosted at a
-different URL (resized, re-cropped, different CDN/retailer mirror) has a
-different URL string, so exact-URL dedup misses it entirely:
-  4. VISUAL UNIQUENESS: every accepted image gets a perceptual hash
-     (`imagehash.phash`, 64-bit, robust to resize/recompress/minor crop).
-     A candidate is rejected if its hash is within PHASH_THRESHOLD Hamming
-     distance of ANY previously accepted image's hash, regardless of URL.
-     This is checked sequentially against a global, ever-growing hash list
-     -- it cannot be pre-cached per-URL like the VLM check, since whether
-     an image is "new" depends on everything accepted before it in this
-     run. Note this catches re-hosted copies of the SAME photo; it does
-     NOT catch a genuinely different photo (different angle/lighting) of
-     the same physical shoe model -- that would need product-identity
-     matching, which is out of scope here.
-
-PIPELINE v2 (2026-08-03) -- driven by a measured 5-path trace, not estimate.
-The trace attached 0 of 5 paths across 33 vision calls. Three changes, each
-lifting a different ceiling:
-
-  2. VIEW IS NOW GRADED, NOT BOOLEAN. ~14 of 21 candidates died on the
-     three-quarter check -- the single largest filter. `view_quality` in
-     {full, near, lateral, other}, recorded on every row.
-
-     v2.1 tightened this to `full` only, because `near` turned out to be the
-     model's default answer (65 of 101, against 1 for `full`).
-
-     v2.2 RELAXED IT AGAIN, and this time on downstream evidence rather than
-     on argument. The three-quarter requirement existed because a side view
-     was believed to give Meshy too little depth. The user has since
-     reconstructed exactly these cases in Meshy successfully -- it denoises
-     and infers the missing depth. An upstream rule whose whole justification
-     was a downstream failure must yield once the downstream stops failing.
-     `full`, `near` and `lateral` are all accepted; `view_rank` keeps `full`
-     preferred for exemplar ranking. Only `other` (top-down, outsole, head-on,
-     heel-on) is rejected -- those show no side profile, and the profile is
-     the silhouette that gets mirrored to make the opposite shoe.
-
-     What replaced the angle as the gate is what actually governs the
-     reconstruction: `structure_clear` (whole shoe, in frame, in focus,
-     outline/sole/upper each legible) and `background_clean`.
-
-  3. SUPPLY, NOT STRICTNESS, IS THE REAL LIMIT.
-     a. FETCH_N 10 -> 20. Serper bills per QUERY, not per result, so this
-        doubles the candidate pool at zero extra search cost; only the
-        survivors of rules 1-2 ever cost a vision call.
-     b. DOMAIN_BLOCKLIST -- hosts that never return a usable image (403 or
-        text/html) are skipped BEFORE the download that would fail.
-     c. Cross-query re-search finally consumes MAX_ATTACH_ROUNDS = 5. When
-        every candidate of one query fails, the query is varied and retried.
-        Later rounds deliberately drop specificity, so `Attach_Round` is
-        recorded on the row: a round-4 image confirms fewer words BY
-        CONSTRUCTION and must rank below a round-1 image for the same node.
-
-OPERATIONAL NOTE: changing VLM_PROMPT does NOT invalidate cache_vlm -- stale
-entries are served as if current. ARCHIVE cache_vlm whenever the prompt gains
-or loses a field (cache_vlm_v1_2field/ and cache_vlm_v2_boolview/ are two such
-archives).
+The same `fill_path()` serves the batch run and the UI's replace-image button,
+so both doors into the image table apply exactly the same rules.
 """
 import os
 import re
@@ -117,8 +43,6 @@ from io import BytesIO
 from PIL import Image
 from concurrent.futures import ThreadPoolExecutor
 from prune import prune
-from sd_score import (score_words, measure_axis, leaf_evidence,
-                      MAX_ATTACH_ROUNDS)
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -270,25 +194,16 @@ def image_table_lock(what="write"):
 # rest of this module (and the trace) read one source of truth.
 FETCH_N = acquire.FETCH_N
 TARGET_PER_PATH = 1   # images to keep per ontology node, once validated
-MAX_GATE_ERRORS = 5   # consecutive word-gate infrastructure failures before the
-                      # run gives up. Not 1: one malformed response or dropped
-                      # connection is ordinary and the next candidate works. Not
-                      # 100: a dead API would then burn a Serper search on every
-                      # path in the ontology to produce nothing at all.
-
+MAX_ATTACH_ROUNDS = 3  # query rounds per path; 72% of past images came on round 1
+MAX_GATE_ERRORS = 5    # consecutive failed vision calls before the run gives up:
+                       # one bad response is ordinary, five in a row is usually
+                       # an empty API account, and grinding on would spend a
+                       # search on every remaining path to commit nothing
 VLM_MODEL = "gpt-4o-mini"
+VET_VERSION = 5        # in the cache key; bump when the prompt or a rule changes
 MIN_CONFIDENCE = 0.6
-VET_WORKERS = 8  # parallel VLM calls per batch (I/O-bound, big wall-clock win).
-MIN_POOL = 3     # gate-passing candidates to accumulate BEFORE choosing between
-                 # them. Set 2026-08-21 after a measured A/B: comparing within a
-                 # single chunk of 8 produced `Chunk_Considered = 1` on all five
-                 # test paths and zero rejections for losing the comparison --
-                 # roughly one candidate in eight clears the W gate, so a chunk
-                 # rarely holds two. The pool now spans chunks. Raising this
-                 # buys a better choice and costs W calls in direct proportion;
-                 # 1 restores the old first-acceptable-wins behaviour exactly.
-                 # Also the batch size asked of the acquirer, so a path that
-                 # fills on candidate 1 never pays to download all 20.
+VET_WORKERS = 4        # candidates judged in parallel. The first pass wins, so a
+                       # bigger batch mostly buys calls whose answer is not needed
 PHASH_THRESHOLD = 6  # max Hamming distance (of 64 bits) to count as "same image"
 
 VLM_SUPPORTED_MIME = {"image/png", "image/jpeg", "image/jpg", "image/gif", "image/webp"}
@@ -431,14 +346,64 @@ the image is a clean product photo just because it was returned by a search.
    in a wider scene?
 
 9. LOGO: is a brand logo or brand wordmark clearly legible on the shoe?
-
+{word_question}
 Respond with ONLY a JSON object, no markdown, no explanation:
-{"shoe_count": <integer>, "has_human": <true/false>, "has_overlay": <true/false>,
+{{"shoe_count": <integer>, "has_human": <true/false>, "has_overlay": <true/false>,
  "is_product_photo": <true/false>, "structure_clear": <true/false>,
  "background_clean": <true/false>, "view_quality": "full|near|lateral|other",
  "shoe_dominates": <true/false>, "has_logo": <true/false>,
- "confidence": <0.0-1.0>}
+ "confidence": <0.0-1.0>{word_json}}}
 """
+
+WORD_QUESTION = """
+10. WORDS: judge each word as a description of THIS shoe, from the pixels only:
+    "yes"  the shoe clearly shows it
+    "no"   the shoe clearly shows the opposite, or something incompatible
+    "n/a"  a photograph cannot settle it
+    Words: {words}
+"""
+
+
+def build_prompt(words=None):
+    """The vetting prompt; with `words`, the word question is folded in so one
+    call answers both the photo checks and the word checks."""
+    if not words:
+        return VLM_PROMPT.format(word_question="", word_json="")
+    keys = ", ".join(f'"{w}": "yes|no|n/a"' for w in words)
+    return VLM_PROMPT.format(
+        word_question=WORD_QUESTION.format(words=", ".join(f'"{w}"' for w in words)),
+        word_json=f', "words": {{{keys}}}')
+
+
+def word_gate(vlm, root, feature):
+    """The word rule, as ONE PURE FUNCTION over the model's answer.
+
+    Paths are (root, L2) since 2026-10-22. The L2 word is what tells the five
+    paths of a root apart, so it must be confirmed; the root only has to not be
+    denied -- the image was searched for under it, and "n/a" on a style word is
+    common and honest.
+    """
+    got = {str(k).lower(): str(v).strip().lower()
+           for k, v in ((vlm or {}).get("words") or {}).items()}
+    v_root = got.get(root.lower(), "n/a")
+    v_feat = got.get(feature.lower(), "n/a")
+    words = [root, feature]
+    verdict = {root: v_root, feature: v_feat}
+    confirmed = [w for w in words if verdict[w] == "yes"]
+    determinable = [w for w in words if verdict[w] in ("yes", "no")]
+    if v_root == "no":
+        reason = f"root_denied:{root}"
+    elif v_feat != "yes":
+        reason = f"feature_not_shown:{feature}={v_feat}"
+    else:
+        reason = None
+    return {"words": verdict,
+            "words_confirmed": confirmed,
+            "words_unconfirmed": [w for w in words if w not in confirmed],
+            "words_na": [w for w in words if verdict[w] == "n/a"],
+            "gate_margin": (round(len(confirmed) / len(determinable), 2)
+                            if determinable else 0.0),
+            "reject_reason": reason}
 
 
 def load_rows():
@@ -570,18 +535,19 @@ def v_verdict(vlm):
     return f
 
 
-def classify_image(image_bytes, mime, client):
+def classify_image(image_bytes, mime, client, words=None):
+    """One vision call. Temperature 0, so the same image gets the same answer."""
     b64 = base64.b64encode(image_bytes).decode()
     resp = client.chat.completions.create(
-        model=VLM_MODEL,
+        model=VLM_MODEL, temperature=0,
         messages=[{
             "role": "user",
             "content": [
-                {"type": "text", "text": VLM_PROMPT},
+                {"type": "text", "text": build_prompt(words)},
                 {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
             ],
         }],
-        max_tokens=260,
+        max_tokens=320,
     )
     text = resp.choices[0].message.content.strip()
     text = re.sub(r"^```(?:json)?\s*", "", text)
@@ -589,78 +555,57 @@ def classify_image(image_bytes, mime, client):
     return json.loads(text)
 
 
-def vet_candidate(cand, vlm_client, _legacy_client=None):
-    """Vet ONE already-downloaded candidate. Cached by URL.
+def vet_candidate(cand, vlm_client, row=None):
+    """Judge ONE downloaded candidate with ONE vision call. Cached.
 
-    Takes a candidate dict from `acquire.fetch_batch` -- `{url, bytes, mime,
-    reachable, ...}` -- NOT a URL. That signature change is the whole migration
-    in miniature: this function used to fetch, and now it only judges.
-
-    Backward compatible: passing `(url, session, client)` still works, because
-    ui/server.py and older callers do that. The session is ignored and the bytes
-    are requested from the acquirer instead, so even the legacy path no longer
-    fetches from this side of the boundary.
+    `cand` comes from `acquire.fetch_batch`: {url, bytes, mime, reachable, ...}.
+    With `row` ({L1, L2}) the same call also checks the path's words, and the
+    cache key includes the path -- one image can pass for one path and not
+    another. Without `row` only the photo checks run (used for generated
+    design images).
     """
-    if isinstance(cand, str):                      # legacy (url, session, client)
-        url = cand
-        vlm_client = _legacy_client if _legacy_client is not None else vlm_client
-        cand = None
-    else:
-        url = cand["url"]
-
-    cache_path = os.path.join(CACHE_VLM, f"{_hash(url)}.json")
+    url = cand["url"]
+    words = [row["L1"], row["L2"]] if row else None
+    key = _hash(url + "::" + ("|".join(words) if words else "-") + f"::v{VET_VERSION}")
+    cache_path = os.path.join(CACHE_VLM, f"{key}.json")
     if os.path.exists(cache_path):
         with open(cache_path, encoding="utf-8") as f:
             return json.load(f)
 
+    def done(result):
+        with open(cache_path, "w", encoding="utf-8") as f:
+            json.dump(result, f)
+        return result
+
     result = {"url": url}
-    if cand is None:
-        cand = (acquire.fetch_batch([{"url": url, "title": "", "source": "",
-                                      "round": 1, "query": ""}]) or [None])[0]
-        if cand is None:
-            result.update(reachable=False, reason="unreachable: blocked_or_skipped")
-            with open(cache_path, "w", encoding="utf-8") as f:
-                json.dump(result, f)
-            return result
-
     if not cand.get("reachable"):
-        result.update(reachable=False, reason=cand.get("reason", "unreachable"))
-        with open(cache_path, "w", encoding="utf-8") as f:
-            json.dump(result, f)
-        return result
-
+        return done(dict(result, reachable=False,
+                         reason=cand.get("reason", "unreachable")))
     img_bytes, mime = cand["bytes"], cand["mime"]
-
     if mime not in VLM_SUPPORTED_MIME:
-        result.update(reachable=True, reason=f"unsupported_format: {mime}")
-        with open(cache_path, "w", encoding="utf-8") as f:
-            json.dump(result, f)
-        return result
+        return done(dict(result, reachable=True, reason=f"unsupported_format: {mime}"))
 
     try:
-        vlm = classify_image(img_bytes, mime, vlm_client)
+        vlm = classify_image(img_bytes, mime, vlm_client, words)
     except Exception as e:
-        result.update(reachable=True, reason=f"vlm_failed: {e}")
-        with open(cache_path, "w", encoding="utf-8") as f:
-            json.dump(result, f)
-        return result
+        # not cached: a failed call says nothing about the image
+        return dict(result, reachable=True, reason=f"vlm_failed: {e}")
 
     try:
         phash = str(imagehash.phash(Image.open(BytesIO(img_bytes))))
     except Exception as e:
-        result.update(reachable=True, reason=f"corrupt_image: {e}")
-        with open(cache_path, "w", encoding="utf-8") as f:
-            json.dump(result, f)
-        return result
+        return done(dict(result, reachable=True, reason=f"corrupt_image: {e}"))
 
     result.update(reachable=True, phash=phash)
-    result.update(v_verdict(vlm))            # the gate itself -- pure, testable
+    result.update(v_verdict(vlm))
+    if result["reject_reason"] is None and row:
+        g = word_gate(vlm, row["L1"], row["L2"])
+        result.update({k: v for k, v in g.items() if k != "reject_reason"})
+        result["reject_reason"] = g["reject_reason"]
     result["accept"] = result["reject_reason"] is None
 
-    # Rule 5(b-d): prune to a single centred subject for image-to-3D. A prune
-    # failure rejects the candidate -- an asset that cannot be framed cleanly
-    # would hand Meshy wrong FRAMING, and bad framing misleads it about scale in
-    # a way it cannot recover (unlike camera angle, which it handles).
+    # prune to a single centred subject; a shoe that cannot be framed cleanly
+    # would mislead Meshy about scale, so a prune failure rejects
     if result["accept"]:
         png, pinfo = prune(img_bytes,
                            background_uniform=result.get("background_uniform", True),
@@ -674,12 +619,9 @@ def vet_candidate(cand, vlm_client, _legacy_client=None):
             with open(os.path.join(ASSETS, name), "wb") as af:
                 af.write(png)
             result["asset"] = name
-            result["subject_frac"] = pinfo.get("subject_frac")
             result["trimmed"] = pinfo.get("trimmed", False)
             result["fused"] = pinfo.get("fused", False)
-    with open(cache_path, "w", encoding="utf-8") as f:
-        json.dump(result, f)
-    return result
+    return done(result)
 
 
 def phash_is_duplicate(phash_hex, used_phashes):
@@ -691,24 +633,6 @@ def phash_is_duplicate(phash_hex, used_phashes):
         if h - imagehash.hex_to_hash(existing_hex) <= PHASH_THRESHOLD:
             return existing_url
     return None
-
-
-def backfill_phashes(existing_rows, session=None):
-    """One-time migration: rows written before the phash column existed
-    need their hash computed once (re-fetches the image via the acquirer; cheap
-    for the handful of legacy rows, and each is only ever migrated once)."""
-    changed = False
-    for r in existing_rows:
-        if r.get("Phash"):
-            continue
-        try:
-            img_bytes, _mime = acquire.fetch(r["Image_URL"])
-            r["Phash"] = str(imagehash.phash(Image.open(BytesIO(img_bytes))))
-        except Exception as e:
-            r["Phash"] = ""  # leave blank; won't participate in dedup, but stays in output
-            print(f"  [migrate] could not backfill phash for {r['Image_URL'][:70]}: {e}")
-        changed = True
-    return changed
 
 
 def ensure_schema(rows, fieldnames):
@@ -753,317 +677,160 @@ def run(limit=None, start=0):
         return _run(limit=limit, start=start)
 
 
+def table_row(row, acc):
+    """One image-table row in OUT_FIELDS order. The SD and pool columns stay
+    in the schema (other tools read it) but are no longer filled here."""
+    v = {
+        "L1": row["L1"], "L2": row["L2"], "L3": row.get("L3", ""),
+        "Query": acc.get("query", ""), "Image_URL": acc["url"],
+        "Title": acc.get("title", ""), "Source": acc.get("source", ""),
+        "Confidence": f"{acc.get('confidence') or 0:.2f}",
+        "Phash": acc.get("phash", ""), "Asset": acc.get("asset", ""),
+        "Words_Shown": ",".join(acc.get("words_confirmed", [])),
+        "Words_NA": ",".join(acc.get("words_na", [])),
+        "Words_Unconfirmed": ",".join(acc.get("words_unconfirmed", [])),
+        "Gate_Margin": acc.get("gate_margin", ""),
+        "View_Quality": acc.get("view_quality", ""),
+        "Attach_Round": acc.get("round", ""),
+        "Shoe_Count": acc.get("shoe_count", ""),
+        "Trimmed": 1 if acc.get("trimmed") else 0,
+        "Fused": 1 if acc.get("fused") else 0,
+    }
+    return [v.get(k, "") for k in OUT_FIELDS]
+
+
+def fill_path(row, client, used_urls, used_hashes, ring=None, want=TARGET_PER_PATH,
+              log=None, errors=None):
+    """Find up to `want` images for one path. Returns the accepted candidates.
+
+    `used_urls` / `used_hashes` are updated in place, so a caller filling many
+    paths keeps every image globally unique. `log(path, url, round, reason)`
+    receives each rejection; `errors` is a one-item list counting consecutive
+    failed vision calls across paths.
+    """
+    errors = errors if errors is not None else [0]
+    path = (row["L1"], row["L2"])
+    out = []
+    for rnd in range(1, MAX_ATTACH_ROUNDS + 1):
+        if len(out) >= want:
+            break
+        query, metas = acquire.search_round(row, rnd, ring=ring)
+        if query is None:
+            break                                   # ladder exhausted
+        pos = 0
+        while len(out) < want and pos < len(metas):
+            batch = acquire.fetch_batch(
+                metas[pos:pos + VET_WORKERS], exclude=used_urls,
+                on_skip=(lambda u, r: log(path, u, rnd, r)) if log else None)
+            pos += VET_WORKERS
+            if not batch:
+                continue
+            with ThreadPoolExecutor(max_workers=VET_WORKERS) as pool:
+                results = list(pool.map(lambda c: vet_candidate(c, client, row), batch))
+            for cand, res in zip(batch, results):
+                url = cand["url"]
+                reason = res.get("reason") or ""
+                if reason.startswith("vlm_failed"):
+                    errors[0] += 1
+                    if errors[0] >= MAX_GATE_ERRORS:
+                        raise RuntimeError(
+                            f"{errors[0]} vision calls failed in a row (last: "
+                            f"{reason[:160]}). If this is a 429, check the API "
+                            f"account's credit balance.")
+                else:
+                    errors[0] = 0
+                if not res.get("accept"):
+                    if log:
+                        log(path, url, rnd, res.get("reject_reason") or reason or "rejected")
+                    continue
+                if url in used_urls:
+                    continue
+                dup = phash_is_duplicate(res.get("phash"), used_hashes)
+                if dup:
+                    if log:
+                        log(path, url, rnd, f"visual_duplicate_of:{dup}")
+                    continue
+                used_urls.add(url)
+                used_hashes.append((res.get("phash"), url))
+                out.append(dict(res, query=query, round=rnd,
+                                title=cand.get("title", "")[:90],
+                                source=cand.get("source", "")))
+                if len(out) >= want:
+                    break
+    return out
+
+
 def _run(limit=None, start=0):
     from openai import OpenAI
 
-    # Search credentials belong to the acquirer; this side only checks that the
-    # supplier is usable before starting, so a 1,000-path run does not discover
-    # a missing key on path 1.
     ring = acquire.keyring()
     if not ring.current:
-        raise SystemExit("SERPER_API_KEY not found in environment or crawler/.env")
-    if len(ring.keys) > 1:
-        print(f"serper: {len(ring.keys)} active key(s) loaded, will rotate on quota")
+        raise SystemExit("SERPER_API_KEY not found in the environment or .env")
     openai_key = acquire.load_key("OPENAI_API_KEY")
     if not openai_key:
-        raise SystemExit("OPENAI_API_KEY not found in environment or crawler/.env")
-    vlm_client = OpenAI(api_key=openai_key)
+        raise SystemExit("OPENAI_API_KEY not found in the environment or .env")
+    client = OpenAI(api_key=openai_key)
 
     rows = load_rows()[start:]
     if limit:
         rows = rows[:limit]
 
-    used_images = load_exclusions()     # banned URLs seed rule 1 directly
-    if used_images:
-        print(f"exclusions: {len(used_images)} URL(s) permanently banned")
-    used_phashes = []  # list of (phash_hex, url), grows as images are accepted
-    done_paths = set()
-    file_exists = os.path.exists(OUT_TSV)
-    if file_exists:
+    used_urls = load_exclusions()
+    used_hashes, done = [], set()
+    exists = os.path.exists(OUT_TSV)
+    if exists:
         with open(OUT_TSV, encoding="utf-8-sig") as f:
-            reader = csv.DictReader(f, delimiter="\t")
-            fieldnames = reader.fieldnames
-            existing = list(reader)
-        if existing and "Phash" not in (fieldnames or []):
-            print(f"migrating {len(existing)} legacy rows: backfilling perceptual hashes...")
-            backfill_phashes(existing)
-        ensure_schema(existing, fieldnames)
-        path_counts = {}
+            rd = csv.DictReader(f, delimiter="\t")
+            fields, existing = rd.fieldnames, list(rd)
+        ensure_schema(existing, fields)
+        counts = {}
         for r in existing:
-            used_images.add(r["Image_URL"])
+            used_urls.add(r["Image_URL"])
             if r.get("Phash"):
-                used_phashes.append((r["Phash"], r["Image_URL"]))
-            key = (r["L1"], r["L2"], r["L3"])
-            path_counts[key] = path_counts.get(key, 0) + 1
-        done_paths = {k for k, c in path_counts.items() if c >= TARGET_PER_PATH}
+                used_hashes.append((r["Phash"], r["Image_URL"]))
+            counts[(r["L1"], r["L2"])] = counts.get((r["L1"], r["L2"]), 0) + 1
+        done = {k for k, c in counts.items() if c >= TARGET_PER_PATH}
 
-    out_f = open(OUT_TSV, "a" if file_exists else "w", newline="", encoding="utf-8-sig")
-    writer = csv.writer(out_f, delimiter="\t")
-    if not file_exists:
-        writer.writerow(OUT_FIELDS)
+    tally = {"filled": 0, "empty": 0, "skipped": 0}
+    errors = [0]
+    with open(OUT_TSV, "a" if exists else "w", newline="", encoding="utf-8-sig") as out_f, \
+         open(REJECT_LOG, "a", encoding="utf-8") as rej_f, \
+         open(FAILED_LOG, "a", encoding="utf-8") as fail_f:
+        writer = csv.writer(out_f, delimiter="\t")
+        if not exists:
+            writer.writerow(OUT_FIELDS)
 
-    reject_f = open(REJECT_LOG, "a", encoding="utf-8")
-    fail_f = open(FAILED_LOG, "a", encoding="utf-8")
+        def log(path, url, rnd, reason):
+            rej_f.write(json.dumps({"path": path, "url": url, "round": rnd,
+                                    "reason": reason}) + "\n")
 
-    total = len(rows)
-    n_paths_filled, n_paths_partial, n_paths_empty, n_paths_skipped = 0, 0, 0, 0
-    n_gate_errors = 0     # CONSECUTIVE word-gate infrastructure failures, across
-                          # paths -- reset by any real verdict. See MAX_GATE_ERRORS.
-
-    for i, row in enumerate(rows, 1):
-        path_key = (row["L1"], row["L2"], row["L3"])
-        if path_key in done_paths:
-            n_paths_skipped += 1
-            continue
-
-        kept = 0
-        query, attach_round = None, 0
-        # v2 change 3c: walk the re-search ladder. Each round is a DIFFERENT
-        # query for the same path; the round ends as soon as the path fills, so
-        # rounds 2-5 cost nothing on a path that succeeds on round 1.
-        for attach_round in range(1, MAX_ATTACH_ROUNDS + 1):
-            # ASK THE TREND AGENT FOR THIS ROUND ONLY. Nothing here fetches; the
-            # laziness is the point -- a measured trace filled 3 of 5 paths on
-            # round 1, so eagerly acquiring all 5 rounds would multiply the
-            # search spend roughly fivefold for no gain.
+        for i, row in enumerate(rows, 1):
+            if (row["L1"], row["L2"]) in done:
+                tally["skipped"] += 1
+                continue
             try:
-                query, metas = acquire.search_round(row, attach_round, ring=ring)
+                got = fill_path(row, client, used_urls, used_hashes, ring=ring,
+                                log=log, errors=errors)
             except RuntimeError as e:
-                fail_f.write(json.dumps({"path": path_key, "round": attach_round,
-                                          "error": str(e)}) + "\n")
-                fail_f.flush()
-                print(f"[{i}/{total}] SEARCH_FAIL r{attach_round} -> {e}")
-                break
-            if query is None:
-                break                       # ladder exhausted for this path
+                if "vision calls failed" in str(e):
+                    raise
+                fail_f.write(json.dumps({"path": [row["L1"], row["L2"]],
+                                         "error": str(e)}) + "\n")
+                got = []
+            for acc in got:
+                writer.writerow(table_row(row, acc))
+            out_f.flush()
+            rej_f.flush()
+            status = "FILLED" if got else "EMPTY"
+            tally["filled" if got else "empty"] += 1
+            r = got[0]["round"] if got else "-"
+            print(f"[{i}/{len(rows)}] {status:6} {row['L1']}/{row['L2']}  round {r}")
 
-            def _skipped(url, reason, _pk=path_key):
-                reject_f.write(json.dumps({"path": _pk, "url": url,
-                                            "reason": reason}) + "\n")
-
-            # Acquire and vet in CHUNKS of VET_WORKERS, not all at once. Vetting
-            # all FETCH_N=20 up front would spend 20 vision calls on a path that
-            # attaches on candidate 1 -- with 5 rounds, 100 calls per empty path.
-            # A chunk is requested only if the previous one left the path
-            # unfilled, which keeps the wall-clock win and caps the waste at one
-            # chunk. `used_images` is passed as `exclude` because global URL
-            # uniqueness depends on the committed dataset, which the acquirer
-            # neither owns nor reads.
-            pos = 0
-            pool_ = []          # gate-passers, ACROSS chunks -- see best-of-pool
-            while kept < TARGET_PER_PATH and pos < len(metas):
-                batch = acquire.fetch_batch(metas[pos:pos + VET_WORKERS],
-                                            exclude=used_images, on_skip=_skipped)
-                pos += VET_WORKERS
-                # An empty chunk must NOT `continue`: the pool it would skip
-                # past may already hold gate-passers, and if this was the last
-                # chunk the loop then exits and drops them unattached.
-                results = []
-                if batch:
-                    with ThreadPoolExecutor(max_workers=VET_WORKERS) as pool:
-                        results = list(pool.map(
-                            lambda c: vet_candidate(c, vlm_client), batch))
-
-                # ── Rule 6: WORD inspection, on EVERY survivor of this chunk ──
-                # Scored on the PRUNED asset, not the raw download -- the rating
-                # must describe the image the user will be shown.
-                #
-                # BEST-OF-POOL (2026-08-19, widened 2026-08-21). This used to
-                # attach the FIRST candidate that cleared the gate and break, so
-                # two candidates were never compared and "best describes this
-                # path" was not an operation the pipeline performed. Measured
-                # consequence over 27 committed rows: 1 confirmed all three path
-                # words, and the word that failed was L2 or L3 every single time
-                # -- images that described the branch, not the path.
-                #
-                # The first fix compared candidates within ONE chunk of 8, and
-                # measured nothing: a 5-path A/B logged `Chunk_Considered = 1` on
-                # every path and zero `not_best_in_chunk` rejections. About one
-                # candidate in eight clears the W gate, so a chunk almost never
-                # holds two to choose between -- the ranking was correct and
-                # inert.
-                #
-                # So the pool now spans chunks: keep fetching and scoring until
-                # MIN_POOL gate-passers have accumulated, and only then choose.
-                # This costs more W calls per path, which is the price of the
-                # comparison actually happening.
-                for img, result in zip(batch, results):
-                    url = img["url"]
-                    if not result.get("accept"):
-                        reason = (result.get("reason") or result.get("reject_reason")
-                                  or "v_gate")
-                        reject_f.write(json.dumps({"path": path_key, "url": url,
-                                                    "round": attach_round,
-                                                    "reason": reason}) + "\n")
-                        continue
-                    if url in used_images:
-                        continue  # a dup within this batch
-
-                    phash = result.get("phash")
-                    dup_of = phash_is_duplicate(phash, used_phashes) if phash else None
-                    if dup_of:
-                        reject_f.write(json.dumps({
-                            "path": path_key, "url": url, "round": attach_round,
-                            "reason": f"visual_duplicate_of:{dup_of}",
-                        }) + "\n")
-                        continue
-
-                    asset = result.get("asset")
-                    # THE GATE FAILS CLOSED. Both branches below used to let a
-                    # candidate through unexamined: an exception produced
-                    # `accept: True`, and a candidate with no pruned asset was
-                    # never scored at all. Both commit rows carrying
-                    # `Leaf_Evidence [0,0,0,0]` -- an image attached to a path on
-                    # the strength of nothing, which is the exact outcome this
-                    # gate exists to prevent. Two such rows reached the table on
-                    # 2026-08-27, when the OpenAI account ran out of credit.
-                    #
-                    # "Not verified" and "verified as wrong" are both reasons not
-                    # to attach, but they are logged separately: the rejects file
-                    # still tells you which one happened.
-                    w, gate_error = None, None
-                    if not asset:
-                        gate_error = "no_asset"   # nothing to score, and nothing
-                                                  # to show the user either
-                    else:
-                        try:
-                            with open(os.path.join(ASSETS, asset), "rb") as af:
-                                w = score_words(af.read(), "image/png",
-                                                row["L1"], row["L2"], row["L3"],
-                                                vlm_client)
-                        except Exception as e:
-                            gate_error = f"w_error:{type(e).__name__}:{str(e)[:120]}"
-
-                    if gate_error:
-                        n_gate_errors += 1
-                        reject_f.write(json.dumps({
-                            "path": path_key, "url": url, "round": attach_round,
-                            "reason": "gate_unavailable:" + gate_error,
-                        }) + "\n")
-                        # A gate that cannot run does not get better by being
-                        # asked 900 more times. Grinding on would spend a Serper
-                        # search and five vetting rounds per path in order to
-                        # mark the whole ontology EMPTY, so give up loudly
-                        # instead. The orchestrator catches this per branch.
-                        if n_gate_errors >= MAX_GATE_ERRORS:
-                            raise RuntimeError(
-                                f"word gate failed {n_gate_errors} times in a "
-                                f"row (last: {gate_error}). Nothing is being "
-                                f"verified, so nothing is being committed. If "
-                                f"this is a 429, check the API account's credit "
-                                f"balance.")
-                        continue
-                    n_gate_errors = 0             # a real verdict resets it
-
-                    if not w.get("accept"):
-                        # >=2 of 3 determinable words confirmed, root not denied
-                        # (see sd_score.gate_decision). Falling short moves to
-                        # the next candidate of this query; exhausting them moves
-                        # to the next ROUND, which MAX_ATTACH_ROUNDS budgets.
-                        reject_f.write(json.dumps({
-                            "path": path_key, "url": url, "round": attach_round,
-                            "reason": "sd:" + str(w.get("reject_reason")),
-                        }) + "\n")
-                        continue
-                    ev = leaf_evidence(w or {}, row["L1"], row["L2"], row["L3"])
-                    pool_.append((ev, img, result, w, asset, phash))
-
-                # Choose only once there is something to choose BETWEEN: either
-                # MIN_POOL candidates have accumulated, or this round's pool is
-                # exhausted and waiting longer would just mean attaching nothing.
-                #
-                # The winner, and only the winner, is measured by Agent S. S is
-                # blinded and must stay independent of selection, so it runs
-                # strictly AFTER the choice -- and one rating per path is cheaper
-                # than one per gate-passing candidate.
-                if pool_ and (len(pool_) >= MIN_POOL or pos >= len(metas)):
-                    pool_.sort(key=lambda t: t[0], reverse=True)
-                    ev, img, result, w, asset, phash = pool_[0]
-                    url = img["url"]
-                    sd = dict(w or {})
-                    if asset:
-                        try:
-                            with open(os.path.join(ASSETS, asset), "rb") as af:
-                                sd.update(measure_axis(af.read(), "image/png",
-                                                        row["L1"], vlm_client))
-                        except Exception as e:
-                            sd["sd_skipped"] = f"s_error:{type(e).__name__}"
-                    for _ev, _img, *_ in pool_[1:]:
-                        reject_f.write(json.dumps({
-                            "path": path_key, "url": _img["url"],
-                            "round": attach_round,
-                            "reason": f"not_best_in_chunk:{list(_ev)}<{list(ev)}",
-                        }) + "\n")
-
-                    writer.writerow([row["L1"], row["L2"], row["L3"], query, url,
-                                      img.get("title", ""), img.get("source", ""),
-                                      f"{result['confidence']:.2f}", phash or "",
-                                      asset or "",
-                                      (sd or {}).get("sd_score", ""),
-                                      f"{(sd or {}).get('sd_confidence', 0):.2f}",
-                                      ",".join((sd or {}).get("words_confirmed", [])),
-                                      ",".join((sd or {}).get("words_not_determinable", [])),
-                                      json.dumps((sd or {}).get("intensities", {})),
-                                      ",".join((sd or {}).get("words_unconfirmed", [])),
-                                      (sd or {}).get("gate_margin", ""),
-                                      result.get("view_quality", ""),
-                                      attach_round,
-                                      result.get("shoe_count", ""),
-                                      1 if result.get("trimmed") else 0,
-                                      1 if result.get("fused") else 0,
-                                      (sd or {}).get("sd_evidence", ""),
-                                      (sd or {}).get("sd_spread", ""),
-                                      len(pool_),
-                                      json.dumps(list(ev))])
-                    out_f.flush()
-                    used_images.add(url)
-                    if phash:
-                        used_phashes.append((phash, url))
-                    kept += 1
-                    # losers do not carry over: they were compared for THIS slot
-                    pool_ = []
-
-            reject_f.flush()
-            if kept >= TARGET_PER_PATH:
-                break
-
-        reject_f.flush()
-        if kept >= TARGET_PER_PATH:
-            n_paths_filled += 1
-            status = "FILLED"
-        elif kept > 0:
-            n_paths_partial += 1
-            status = "PARTIAL"
-        else:
-            n_paths_empty += 1
-            status = "EMPTY"
-
-        if i % 25 == 0 or i == total or status != "FILLED":
-            # `query` is the round the path ENDED on -- the one that filled it,
-            # or the last one tried before giving up
-            print(f"[{i}/{total}] {status:8} r{attach_round} {query!r} "
-                  f"-> kept {kept}/{TARGET_PER_PATH}")
-
-    out_f.close()
-    reject_f.close()
-    fail_f.close()
-    print("\n=== TARGET SEARCH DONE ===")
-    print(f"paths processed: {total}, filled: {n_paths_filled}, partial: {n_paths_partial}, "
-          f"empty: {n_paths_empty}, already-done/skipped: {n_paths_skipped}")
-    denom = n_paths_filled + n_paths_partial + n_paths_empty
-    if denom:
-        print(f"fill rate: {n_paths_filled}/{denom} = {n_paths_filled / denom:.0%}  "
-              f"(FETCH_N={FETCH_N}, up to {MAX_ATTACH_ROUNDS} query rounds per path)")
-    print(f"output: {OUT_TSV}")
-    print(f"rejects (dedup/unreachable/view/product fails): {REJECT_LOG}")
-    print(f"search failures: {FAILED_LOG}")
-
-    # Returned as well as printed, so an orchestrator can branch on the outcome
-    # instead of scraping stdout. The CLI ignores it.
-    return {"processed": total, "filled": n_paths_filled,
-            "partial": n_paths_partial, "empty": n_paths_empty,
-            "skipped": n_paths_skipped,
-            "fill_rate": (n_paths_filled / denom) if denom else None}
+    n = tally["filled"] + tally["empty"]
+    print(f"\nfilled {tally['filled']}/{n}, already done {tally['skipped']}")
+    return {"processed": len(rows), "filled": tally["filled"], "partial": 0,
+            "empty": tally["empty"], "skipped": tally["skipped"],
+            "fill_rate": (tally["filled"] / n) if n else None}
 
 
 if __name__ == "__main__":

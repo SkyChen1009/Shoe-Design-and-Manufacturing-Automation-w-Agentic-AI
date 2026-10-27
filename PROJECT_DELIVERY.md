@@ -25,6 +25,10 @@ from that.
 | 2026-10-22 | The Lead agent **polls the user** with 5 contrasting images per root | planned, §6 step 4 |
 | 2026-10-22 | **No feedback after printing** | the Printing agent ends at G-code |
 | 2026-10-22 | Designs must not converge on one silhouette | contrast aggregation, collar caps, diversity check |
+| 2026-10-27 | One vision call per candidate; first pass wins; no SD while filling | vetting ~130 → est. 15–20 judgments per image |
+| 2026-10-27 | Poll images are the **same for every user**; refreshed only if a user picks none | one shared poll set per root |
+| 2026-10-27 | Images found through a user's reading go to the **shared** table, tagged with that reading | |
+| 2026-10-27 | The user does not see how the system read their choice; no CLIP pre-filter by default | |
 
 ---
 
@@ -117,7 +121,7 @@ All locations are defined in `runtime/paths.py`; nothing else hard-codes a path.
 
 | Gap | What it means |
 |---|---|
-| **No images on the new paths yet** | the image table was reset for the new vocabulary; filling waits for the simplified vetting (§6 step 3) |
+| **No images on the new paths yet** | the image table was reset; the simplified vetting is ready but has not been run against the live APIs |
 | **`fashionable` has thin evidence** | 24 corpus mentions; its feature words lean on the R11 judge more than on co-occurrence |
 | **Flow is still rule-based** | `orchestrator/graph.py` routes by thresholds; the agent loops replace it (§6 step 5) |
 | **Extracted heights read high** | three-quarter views vs. a side-view extractor; collar caps limit the damage |
@@ -133,10 +137,28 @@ All locations are defined in `runtime/paths.py`; nothing else hard-codes a path.
 | 1 | Stop designs converging on one silhouette | done |
 | 2 | 5 roots × 5 plain feature words; Claude for word rules | done |
 | — | Restructure into `agents/`, `data/`, `runtime/` | done |
-| 3 | Simplify image vetting: one vision call per candidate; SD ranking only for the poll and the final pick | next |
-| 4 | Lead agent poll: 5 contrasting images per root, the user's picks become few-shot examples for Trend | |
+| 3 | Simplify image vetting: one vision call per candidate; SD ranking only for the poll and the final pick | done |
+| 4 | Lead agent poll (below) | next |
 | 5 | Every agent runs its own loop (observe → decide → act → check), coordinated by the Lead; then remove `graph.py` | |
 | 6 | Printing agent (below) | |
+
+### Step 4 — the poll and few-shot search
+
+1. **Poll set, per root, shared by every user.** A broad search for the root,
+   vetted as usual; each image gets a one-line style description; 5 images
+   from 5 different style groups form the poll. The same 5 are shown to every
+   new user. Only when a user picks **none** is the set refreshed with new
+   images (in the same folder).
+2. **Reading.** The picked images are positives, the rest negatives. Claude
+   turns the difference into a short internal profile (what this user means by
+   the root, and what they do not). It is not shown to the user.
+3. **Search.** Trend writes each path's query from that profile instead of the
+   fixed template (`acquire.search_round` gains a query override).
+4. **Judging.** The single vetting call also receives the positives and
+   negatives as thumbnails and rates how close the candidate is to the
+   positives; a pass needs the existing checks plus a high closeness score.
+5. **Storage.** Accepted images go to the shared image table with a tag naming
+   the reading they were found under.
 
 ### Step 6 — from a mesh to a printed shoe
 

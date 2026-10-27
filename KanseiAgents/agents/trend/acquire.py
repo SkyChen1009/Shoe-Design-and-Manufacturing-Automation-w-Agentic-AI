@@ -85,11 +85,12 @@ DOMAIN_BLOCKLIST = (
 # found there confirms fewer words BY CONSTRUCTION -- which is why the caller
 # records the round on the attached row and ranks round 1 above round 5.
 QUERY_ROUNDS = (
-    "{L3} {L2} {L1} sneaker",                # most specific chain
-    "{L3} {L2} {L1} shoe",                   # 'shoe' reaches retail catalogues
-    "{L3} {L1} sneaker",                     # drop the middle term
-    "{L2} {L1} sneaker product photo",       # drop the leaf, ask for studio framing
-    "{L1} sneaker three quarter view",       # root only, last resort
+    # Paths are (root, L2) since 2026-10-22, and the vetting rule requires the
+    # L2 word to be visible, so every round keeps BOTH words: a round that
+    # dropped the L2 would return images that cannot pass.
+    "{L2} {L1} sneaker",                     # the path as written
+    "{L2} {L1} shoe",                        # 'shoe' reaches retail catalogues
+    "{L2} {L1} sneaker product photo",       # ask for studio framing
 )
 MAX_ROUNDS = len(QUERY_ROUNDS)
 
@@ -187,10 +188,8 @@ def _hash(s):
 def build_queries(row, max_rounds=MAX_ROUNDS):
     """The re-search ladder for one path, most specific first.
 
-    Templates are collapsed on whitespace so a path with no L3 does not emit a
-    double space, and duplicates are dropped: with an empty L3, rounds 1 and 3
-    render identically and spending a round on a query already searched buys
-    nothing.
+    Templates are collapsed on whitespace and duplicates are dropped, so a
+    query is never searched twice.
     """
     seen, out = set(), []
     for tpl in QUERY_ROUNDS[:max_rounds]:

@@ -8,7 +8,6 @@ fetches/replaces a path's image or turns the user's choice into a design.
 Endpoints
   GET  /                  the page (ui/kansei_studio.html)
   GET  /api/health        ontology status
-  POST /api/images        acquire + vet one image per path
   POST /api/refetch       ban an image and find a replacement
   POST /api/mesh          Meshy reconstruction of one exemplar (30 credits)
   POST /api/design        chosen words + foot size -> design image -> mesh
@@ -19,7 +18,6 @@ import os
 import re
 import sys
 import csv
-import json
 import time
 from collections import defaultdict
 
@@ -113,88 +111,31 @@ def _load_image_vetting():
     return mod
 
 
-def acquire_images(l1, l2, l3, want=1, extra_exclude=()):
-    """Per-path image acquisition + vetting for the paths a placement just
-    created. Separate from /api/place so the path renders immediately and
-    images arrive after -- each one costs a search plus a vision call."""
+def acquire_images(l1, l2, want=1, extra_exclude=()):
+    """Find a vetted image for one path with the SAME rules as the batch run
+    (image_vetting.fill_path): one vision call per candidate, global URL and
+    perceptual-hash uniqueness. Costs a search plus vision calls."""
     ts = _load_image_vetting()
     if ts is None:
         return [], "image_vetting.py not found"
     try:
         import acquire                    # the Trend agent's acquisition service
-        from sd_score import score_path, MAX_ATTACH_ROUNDS
         from openai import OpenAI
         oa = acquire.load_key("OPENAI_API_KEY")
         ring = acquire.keyring()
         if not ring.current or not oa:
             return [], "SERPER_API_KEY / OPENAI_API_KEY not configured"
-        client = OpenAI(api_key=oa)
-        row = {"L1": l1, "L2": l2, "L3": l3}
-
-        # every image already committed anywhere in the ontology, plus the
-        # permanent ban list and anything the caller is explicitly rejecting
-        used_urls, used_hashes = set(ts.load_exclusions()), []
-        used_urls.update(extra_exclude)
-        tsv = P.IMAGES_TSV
-        if os.path.exists(tsv):
-            with open(tsv, encoding="utf-8-sig") as f:
+        used_urls = set(ts.load_exclusions()) | set(extra_exclude)
+        used_hashes = []
+        if os.path.exists(P.IMAGES_TSV):
+            with open(P.IMAGES_TSV, encoding="utf-8-sig") as f:
                 for r0 in csv.DictReader(f, delimiter="\t"):
                     used_urls.add(r0["Image_URL"])
                     if r0.get("Phash"):
                         used_hashes.append((r0["Phash"], r0["Image_URL"]))
-
-        # Walks the SAME ladder and applies the SAME gates as the batch crawler.
-        # It previously ran one query and skipped Agents W and S entirely, so an
-        # image added through the interface reached the TSV under a weaker
-        # standard than one added by target_search.py -- two doors into the same
-        # dataset with different locks, and nothing on the row to say which.
-        out, query = [], None
-        for rnd in range(1, MAX_ATTACH_ROUNDS + 1):
-            if len(out) >= want:
-                break
-            query, metas = acquire.search_round(row, rnd, ring=ring)
-            if query is None:
-                break
-            pos = 0
-            while len(out) < want and pos < len(metas):
-                batch = acquire.fetch_batch(metas[pos:pos + 8], exclude=used_urls)
-                pos += 8
-                for cand in batch:
-                    if len(out) >= want:
-                        break
-                    url = cand["url"]
-                    r = ts.vet_candidate(cand, client)
-                    if not r.get("accept"):
-                        continue
-                    ph = r.get("phash")
-                    if ph and ts.phash_is_duplicate(ph, used_hashes):
-                        continue
-                    asset, sd = r.get("asset"), None
-                    if asset:                       # path scoring, as in batch
-                        try:
-                            with open(os.path.join(ts.ASSETS, asset), "rb") as af:
-                                sd = score_path(af.read(), "image/png",
-                                                l1, l2, l3, client)
-                            if not sd.get("accept"):
-                                continue
-                        except Exception:
-                            sd = None               # scoring failure never blocks
-                    out.append({"url": url, "title": cand.get("title", "")[:90],
-                                "source": cand.get("source", ""),
-                                "confidence": r.get("confidence"), "phash": ph,
-                                "asset": asset, "round": rnd, "query": query,
-                                # full vetting result, so a caller that commits
-                                # this row writes the same columns the batch
-                                # crawler does rather than a thinner variant
-                                "view_quality": r.get("view_quality", ""),
-                                "shoe_count": r.get("shoe_count", ""),
-                                "trimmed": 1 if r.get("trimmed") else 0,
-                                "fused": 1 if r.get("fused") else 0,
-                                "sd": sd if asset else None})
-                    used_urls.add(url)
-                    if ph:
-                        used_hashes.append((ph, url))
-        return out, None
+        row = {"L1": l1, "L2": l2, "L3": ""}
+        return ts.fill_path(row, OpenAI(api_key=oa), used_urls, used_hashes,
+                            ring=ring, want=want), None
     except Exception as e:
         return [], f"{type(e).__name__}: {str(e)[:120]}"
 
@@ -207,30 +148,6 @@ def index():
 @app.route("/api/health")
 def health():
     return jsonify({"ready": bool(ONTO.tree), "branches": len(ONTO.tree)})
-
-
-@app.route("/api/images", methods=["POST"])
-def api_images():
-    """Acquire and vet images for ONE new path.
-
-    The cached corpus has no images near a word it does not contain, so a new
-    path always lands on the coverage-gap route: a targeted per-path search,
-    vetted by the same rules the batch pass uses (URL uniqueness,
-    reachability, VLM real-product + view check, perceptual-hash
-    uniqueness). Images are never borrowed from a neighbouring path."""
-    paths = (request.get_json(silent=True) or {}).get("paths") or []
-    out, errs = [], []
-    for p in paths[:6]:
-        l1, l2, l3 = (list(p) + [None, None, None])[:3]
-        l3 = l3 or ""                    # two-level tree: the L2 is the path
-        imgs, err = acquire_images(l1, l2, l3, want=1)
-        if err:
-            errs.append(err)
-        for im in imgs:
-            im.update(l1=l1, l2=l2, l3=l3)
-            out.append(im)
-    return jsonify({"ok": True, "images": out,
-                    "error": errs[0] if errs and not out else None})
 
 
 @app.route("/api/refetch", methods=["POST"])
@@ -270,7 +187,7 @@ def api_refetch():
     #
     # So: nothing is committed until a replacement actually exists. A failed
     # refetch is a no-op the user can simply try again.
-    imgs, err = acquire_images(l1, l2, l3, want=1,
+    imgs, err = acquire_images(l1, l2, want=1,
                                extra_exclude={reject} if reject else ())
     if err or not imgs:
         return jsonify({"ok": False, "kept": True,
@@ -303,21 +220,10 @@ def api_refetch():
                 w.writerows(kept)
     except Exception as e:
         return jsonify({"ok": False, "reason": f"could not drop row: {e}"}), 500
-    sd = im.get("sd") or {}
     try:
         with open(ts.OUT_TSV, "a", newline="", encoding="utf-8-sig") as f:
-            csv.writer(f, delimiter="\t").writerow([
-                l1, l2, l3, im.get("query", ""), im["url"], im.get("title", ""),
-                im.get("source", ""), f"{im.get('confidence') or 0:.2f}",
-                im.get("phash") or "", im.get("asset") or "",
-                sd.get("sd_score", ""), f"{sd.get('sd_confidence', 0):.2f}",
-                ",".join(sd.get("words_confirmed", [])),
-                ",".join(sd.get("words_not_determinable", [])),
-                json.dumps(sd.get("intensities", {})),
-                ",".join(sd.get("words_unconfirmed", [])),
-                sd.get("gate_margin", ""), im.get("view_quality", ""),
-                im.get("round", ""), im.get("shoe_count", ""),
-                im.get("trimmed", 0), im.get("fused", 0)])
+            csv.writer(f, delimiter="\t").writerow(
+                ts.table_row({"L1": l1, "L2": l2, "L3": l3}, im))
     except Exception as e:
         return jsonify({"ok": False, "reason": f"could not commit: {e}"}), 500
 

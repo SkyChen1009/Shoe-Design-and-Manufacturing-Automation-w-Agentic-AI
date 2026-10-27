@@ -26,9 +26,9 @@ scores highest under.
 | file | what it does |
 |---|---|
 | `ontology.py` | rebuilds `data/ontology/*.csv` from `data/corpus/` |
-| `image_vetting.py` | per path: asks Trend for candidates, judges each (one vision call), dedupes by perceptual hash, commits to `data/images/kansei_target_images.tsv` |
+| `image_vetting.py` | per path (up to 3 search rounds): **one vision call per candidate** answers the photo checks and the word checks together; the first candidate that passes is attached, after a perceptual-hash duplicate check. `fill_path()` serves both the batch run and the UI's replace button |
 | `prune.py` | cuts one clean shoe out of a photo (background, framing) |
-| `sd_score.py`, `sd_rank.py`, `sd_evaluate.py` | semantic-differential scoring and within-branch ranking |
+| `sd_score.py`, `sd_rank.py` | comparative SD ranking within a branch — run **on demand** only (poll, final pick), never while filling |
 | `make_expert_sheet.py` | the expert-annotation sheet for the delivered images |
 | `selftest.py` | offline checks, including "no network imports in this folder" |
 
@@ -36,6 +36,12 @@ scores highest under.
 
 - **in:** candidate images from Trend; the corpus for rebuilds
 - **out:** the ontology CSVs; committed images in `data/images/`
+
+## The image rule
+
+A candidate passes when the photo checks pass (real product photo, no person,
+no overlay, legible structure, clean background, has a side profile) **and**
+the L2 word is confirmed **and** the root is not denied (`word_gate()`).
 
 ## Boundaries
 

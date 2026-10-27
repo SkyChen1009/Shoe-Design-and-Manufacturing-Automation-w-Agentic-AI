@@ -19,9 +19,6 @@ import paths as KP  # noqa: E402  -- also puts every agent folder on sys.path
 import sd_score as S
 import image_vetting as T
 
-def W(**kw):
-    return {w: {"verdict": v} for w, v in kw.items()}
-
 fails = []
 def eq(label, got, want):
     ok = got == want
@@ -29,58 +26,41 @@ def eq(label, got, want):
     if not ok:
         fails.append((label, got, want))
 
-print("--- gate_decision (>=2 of 3, root must not be denied) ---")
-w = ["light", "abundant", "plush"]
+print("--- word_gate: L2 must be shown, root must not be denied ---")
+def V(**kw):
+    return {"words": kw}
 
-g = S.gate_decision(w, W(light="yes", abundant="yes", plush="no"), l1="light")
-eq("2 of 3 confirmed, root yes -> PASS", g["gate"], True)
-eq("  margin", g["gate_margin"], 0.67)
-eq("  unconfirmed", g["words_unconfirmed"], ["plush"])
-
-g = S.gate_decision(w, W(light="no", abundant="yes", plush="yes"), l1="light")
-eq("root DENIED, 2 leaves confirmed -> FAIL", g["gate"], False)
-eq("  reason", g["reject_reason"], "root_denied:light")
-
-g = S.gate_decision(w, W(light="yes", abundant="no", plush="no"), l1="light")
-eq("only 1 of 3 -> FAIL", g["gate"], False)
-
-g = S.gate_decision(w, W(light="yes", abundant="yes", plush="yes"), l1="light")
-eq("3 of 3 -> PASS", g["gate"], True)
+g = T.word_gate(V(retro="yes", chunky="yes"), "retro", "chunky")
+eq("both confirmed -> PASS", g["reject_reason"], None)
 eq("  margin", g["gate_margin"], 1.0)
+g = T.word_gate(V(retro="n/a", chunky="yes"), "retro", "chunky")
+eq("root n/a, L2 yes -> PASS (a style word is often not settleable)", g["reject_reason"], None)
+eq("  n/a counts as unconfirmed", g["words_unconfirmed"], ["retro"])
+g = T.word_gate(V(retro="no", chunky="yes"), "retro", "chunky")
+eq("root DENIED -> FAIL", g["reject_reason"], "root_denied:retro")
+g = T.word_gate(V(retro="yes", chunky="n/a"), "retro", "chunky")
+eq("L2 not settleable -> FAIL", g["reject_reason"], "feature_not_shown:chunky=n/a")
+g = T.word_gate(V(retro="yes", chunky="no"), "retro", "chunky")
+eq("L2 denied -> FAIL", g["reject_reason"], "feature_not_shown:chunky=no")
+g = T.word_gate({}, "retro", "chunky")
+eq("no word answers at all -> FAIL, never a free pass", g["reject_reason"] is not None, True)
+g = T.word_gate(V(Retro="YES", Chunky=" Yes "), "retro", "chunky")
+eq("case and whitespace in the answer are tolerated", g["reject_reason"], None)
 
-# n/a leaves the denominator
-g = S.gate_decision(w, W(light="yes", abundant="yes", plush="n/a"), l1="light")
-eq("2 determinable both yes, 1 n/a -> PASS", g["gate"], True)
-eq("  margin (n/a out of denominator)", g["gate_margin"], 1.0)
-eq("  n/a still counts as unconfirmed", g["words_unconfirmed"], ["plush"])
+print("\n--- build_prompt: one call carries both checks ---")
+p2 = T.build_prompt(["retro", "chunky"])
+eq("word question present with words", '"chunky"' in p2 and "10. WORDS" in p2, True)
+eq("JSON asks for the words", '"words": {"retro": "yes|no|n/a"' in p2, True)
+eq("no word question without words", "10. WORDS" in T.build_prompt(), False)
 
-g = S.gate_decision(w, W(light="yes", abundant="no", plush="n/a"), l1="light")
-eq("1 of 2 determinable -> FAIL (need=2)", g["gate"], False)
-
-g = S.gate_decision(w, W(light="n/a", abundant="n/a", plush="n/a"), l1="light")
-eq("nothing determinable -> PASS (unverifiable)", g["gate"], True)
-
-# 2-word L2 path: 2 of 2 = the same requirement as before
-g = S.gate_decision(["light", "abundant"], W(light="yes", abundant="no"), l1="light")
-eq("L2 path 1 of 2 -> FAIL", g["gate"], False)
-g = S.gate_decision(["light", "abundant"], W(light="yes", abundant="yes"), l1="light")
-eq("L2 path 2 of 2 -> PASS", g["gate"], True)
-
-# single determinable word
-g = S.gate_decision(w, W(light="yes", abundant="n/a", plush="n/a"), l1="light")
-eq("1 determinable, confirmed -> PASS", g["gate"], True)
-
-print("\n--- build_queries (re-search ladder) ---")
-qs = T.build_queries({"L1": "light", "L2": "abundant", "L3": "plush"})
+print("\n--- build_queries (3 rounds, both words every round) ---")
+qs = T.build_queries({"L1": "retro", "L2": "chunky", "L3": ""})
 for i, q in enumerate(qs, 1):
     print(f"  round {i}: {q!r}")
-eq("5 rounds", len(qs), 5)
-eq("round 1 == build_query", qs[0], T.build_query({"L1": "light", "L2": "abundant", "L3": "plush"}))
-
-qs2 = T.build_queries({"L1": "light", "L2": "abundant", "L3": ""})
-print("  no-L3 path:", qs2)
-eq("no double spaces", all("  " not in q for q in qs2), True)
-eq("no duplicate queries", len(qs2), len(set(qs2)))
+eq("3 rounds", len(qs), 3)
+eq("every round keeps the L2 word", all("chunky" in q for q in qs), True)
+eq("every round keeps the root", all("retro" in q for q in qs), True)
+eq("no double spaces", all("  " not in q for q in qs), True)
 
 print("\n--- is_blocked ---")
 for u, want in [
@@ -94,46 +74,9 @@ for u, want in [
     eq(f"{u[:44]}", T.is_blocked(u), want)
 
 print("\n--- schema ---")
-eq("OUT_FIELDS count", len(T.OUT_FIELDS), 28)
-eq("  the graded DV the regression needs", "SD_Percentile" in T.OUT_FIELDS, True)
-eq("  and its ordinal companion", "SD_Rank" in T.OUT_FIELDS, True)
-eq("  the choice is auditable", "Chunk_Considered" in T.OUT_FIELDS, True)
-eq("  and so is what it was made on", "Leaf_Evidence" in T.OUT_FIELDS, True)
-eq("SD NEVER gates an attach (v3)", S.SD_MIN_KEEP, None)
-eq("  wrong pole recorded, not enforced", S.WRONG_POLE_MARGIN, -1)
-eq("  gate version bumped so old verdicts retire", S.GATE_VERSION, 4)
-eq("  SD prompt version in the cache key", S.SD_PROMPT_VERSION, 4)
-
-print("\n--- leaf_evidence: W selects, S measures, and they never swap ---")
-# Ranking is lexicographic: word count first, then the LEAF word, then L2, then
-# the root -- which every sneaker photo scores 5-6 on and so must not decide.
-three = {"words_confirmed": ["light", "airy", "breezy"],
-         "intensities": {"light": 5, "airy": 4, "breezy": 3}}
-two_strong = {"words_confirmed": ["light", "airy"],
-              "intensities": {"light": 7, "airy": 7, "breezy": 7}}
-eq("3 of 3 beats 2 of 3 however strong",
-   S.leaf_evidence(three, "light", "airy", "breezy") >
-   S.leaf_evidence(two_strong, "light", "airy", "breezy"), True)
-
-leaf_hi = {"words_confirmed": ["light", "airy", "breezy"],
-           "intensities": {"light": 5, "airy": 2, "breezy": 6}}
-leaf_lo = {"words_confirmed": ["light", "airy", "breezy"],
-           "intensities": {"light": 7, "airy": 7, "breezy": 2}}
-eq("among equals, the stronger LEAF word wins",
-   S.leaf_evidence(leaf_hi, "light", "airy", "breezy") >
-   S.leaf_evidence(leaf_lo, "light", "airy", "breezy"), True)
-
-denied_hi = {"words_confirmed": ["light", "airy"],
-             "intensities": {"light": 5, "airy": 5, "breezy": 7}}
-denied_lo = {"words_confirmed": ["light", "airy"],
-             "intensities": {"light": 5, "airy": 5, "breezy": 1}}
-eq("intensity on an UNCONFIRMED word counts for nothing",
-   S.leaf_evidence(denied_hi, "light", "airy", "breezy") ==
-   S.leaf_evidence(denied_lo, "light", "airy", "breezy"), True)
-
-eq("evidence survives a JSON round-trip as a comparable key",
-   list(S.leaf_evidence(three, "light", "airy", "breezy")),
-   [3, 3.0, 4.0, 5.0])
+eq("OUT_FIELDS count (schema kept for readers)", len(T.OUT_FIELDS), 28)
+eq("  table_row fills every column", len(T.table_row(
+    {"L1": "retro", "L2": "chunky"}, {"url": "u"})), 28)
 
 print("\n--- comparative S: block stitching (no API) ---")
 eq("SD prompt version bumped for the comparative rater", S.SD_PROMPT_VERSION, 4)
@@ -164,9 +107,10 @@ eq("a block missing an anchor is degenerate too", degen3, [0])
 eq("SINGLE_SHOE_REQUIRED (v2.3: count does not gate)",
    T.SINGLE_SHOE_REQUIRED, False)
 eq("FETCH_N", T.FETCH_N, 20)
-eq("MAX_ATTACH_ROUNDS", T.MAX_ATTACH_ROUNDS, 5)
-eq("MIN_POOL (best-of-pool spans chunks)", T.MIN_POOL, 3)
-eq("  and is bigger than 1, or the comparison never happens", T.MIN_POOL > 1, True)
+eq("MAX_ATTACH_ROUNDS", T.MAX_ATTACH_ROUNDS, 3)
+eq("VET_WORKERS", T.VET_WORKERS, 4)
+eq("no SD or pool code left in the fill path",
+   any(hasattr(T, n) for n in ("MIN_POOL", "score_words", "measure_axis")), False)
 eq("VIEW_ACCEPT (v2.2: angle relaxed)", T.VIEW_ACCEPT, ("full", "near", "lateral"))
 eq("  'other' still rejected", "other" in T.VIEW_ACCEPT, False)
 eq("  full ranks above lateral", T.VIEW_RANK["full"] < T.VIEW_RANK["lateral"], True)

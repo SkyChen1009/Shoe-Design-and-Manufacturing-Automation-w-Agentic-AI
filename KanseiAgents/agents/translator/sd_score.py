@@ -1,73 +1,24 @@
 """
-Path-aware image scoring: flat word inspection + dual-scale rating.
+Comparative semantic-differential (SD) ranking of committed images.
 
-WHY THIS IS SEPARATE FROM image_vetting.py's RULES 1-5
-Those rules judge properties INTRINSIC to the image -- real product photo,
-three-quarter view, one shoe, visually unique. Same answer whichever node the
-image is considered for, so they cache by URL alone. This module judges the
-image AGAINST A SPECIFIC PATH, so it caches by (image, path).
+Used only where an ordering is actually needed -- the Lead agent's poll and the
+final choice of design exemplars -- never while filling paths (decision,
+2026-10-27). Filling is judged by one vision call per candidate in
+image_vetting.py.
 
-TWO AGENTS, DELIBERATELY SPLIT
+HOW IT MEASURES
+Shown several shoes side by side, the model ORDERS them from the `neg` pole to
+the `pos` pole. Comparison is a judgement a model can make; an absolute -3..+3
+rating was not (it collapsed twice onto a constant and was removed). Blocks of
+SET_MAX images share N_ANCHOR anchor images so blocks can be stitched onto one
+scale. Each root is single since 2026-10-22, so the scale is unipolar:
+"not retro" <-> "retro" (see l1_axis).
 
-  Agent W -- word inspector (3 instances)
-      Per path word, two judgements in one call:
-        verdict   yes / no / n/a   -- the GATE
-        intensity 1..7 UNIPOLAR    -- "how <word> is this shoe?"
-      Aggregated by majority vote (verdict) and median (intensity).
-
-  Agent S -- axis rater (3 instances), BLINDED
-      One 7-point BIPOLAR semantic differential on the L1 axis:
-          -3 ......... 0 ......... +3
-         light                    heavy
-      S is shown ONLY the axis and the image -- never the L2/L3 words. Told
-      "bulky, exposed" it would rate the axis to match what it was just given,
-      destroying the independent check the score exists to provide.
-
-They are split because one call doing both lets the answers anchor each other,
-and because W is the cheap gate: an image failing W never costs an S call.
-
-THE GATE IS >=2 OF 3, WITH THE ROOT REQUIRED (changed 2026-08-03)
-The original gate demanded EVERY determinable word confirmed. A measured trace
-of 5 paths attached nothing: 3 of 3 images that reached W were rejected, all on
-one of three words. A 3-word path is a conjunction of three independent
-judgements, and demanding all three of a single photograph is near-impossible.
-
-So: at least MIN_CONFIRMED (2) determinable words confirmed, AND the L1 word
-must not be denied. The L1 clause is not decoration -- the root defines which
-branch the image is illustrating. An image confirming `abundant` + `plush` but
-denying `light` is a correct image of the WRONG BRANCH, and without the clause
-the >=2 rule would attach it anyway.
-
-A 2-word (L2) path still needs both: min(2, n_determinable) = 2 of 2, which is
-the same requirement as before. The relaxation only ever applies at L3.
-
-What is relaxed is the ATTACHMENT, not the EVIDENCE. `words_unconfirmed` names
-every word the photo did not confirm, and those (image, word) pairs stay OUT of
-the scored set -- the row is usable as node imagery, never as a measurement of a
-word the image failed to show.
-
-WHY BOTH SCALES, AND WHY THEY MUST NOT BE POOLED
-Classical SD is bipolar by definition and needs an opposite. L1 has one (20
-bipolar pairs); L2/L3 words do not, and mining 274 antonyms proved unreliable
-(`seamless` -> `seamed`, a word with no corpus presence). So L2/L3 get a
-UNIPOLAR intensity scale -- widely used for single Kansei words, but NOT the
-semantic differential. The two are different constructs:
-
-    bipolar  0  =  balanced between light and heavy
-    unipolar 1  =  bulkiness is ABSENT
-
-Absence is not balance. Separate fields, scale type recorded, never averaged
-into one number.
-
-The bipolar score does one thing the unipolar cannot: DISPROVE a match. An
-image retrieved for `heavy` scoring -2 shows the opposite of what it was
-fetched for. A unipolar scale can only ever fail to confirm.
-
-ENSEMBLE NOTE
-3 instances of one model on one prompt are CORRELATED, not independent. The
-spread is MODEL noise, never perceptual variance across people. Running 3
-instead of 1 buys tighter estimates (hence tighter PPI intervals downstream),
-not extra validity.
+WHAT IT PRODUCES, AND WHAT IT DOES NOT
+A rank and a percentile, ORDINAL and WITHIN-BRANCH. It says this shoe reads more
+retro than that one; it does not say by how much, and it cannot compare across
+branches. N_AGENTS_S instances of one model are correlated -- their spread is
+model noise, never human variance.
 """
 import os
 import sys
@@ -78,8 +29,6 @@ import base64
 import hashlib
 import statistics as stats
 
-SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-
 # Every location comes from runtime/paths.py; importing it also puts every
 # agent folder on sys.path.
 _r = os.path.dirname(os.path.abspath(__file__))
@@ -89,64 +38,11 @@ sys.path.insert(0, os.path.join(_r, "runtime"))
 import paths as P  # noqa: E402
 ROOT_DIR = P.ROOT
 
-CACHE_SD = P.CACHE_SD
-os.makedirs(CACHE_SD, exist_ok=True)
-
 MODEL = "gpt-4o-mini"
-N_AGENTS_W = 3               # word inspectors
-N_AGENTS_S = 3               # axis raters
-MAX_ATTACH_ROUNDS = 5        # re-search budget per path before a partial match
-MIN_CONFIRMED = 2            # determinable words that must be confirmed (>=2 of 3)
-GATE_VERSION = 4             # BUMP whenever the gate rule or a prompt changes
-                             # 3 = SD threshold replaces the wrong-pole veto
-                             # 4 = SD leaves the decision entirely; W alone
-                             #     gates, and the choice BETWEEN gate-passing
-                             #     candidates is made on leaf evidence
-SD_PROMPT_VERSION = 4        # 1 = unanchored; 2 = anchored persona (collapsed
-                             # into a stack-height meter); 3 = three evidence
-                             # channels, form/texture/construction, weighted
-                             # per axis (collapsed again, onto +2 -- see the
-                             # comparative section); 4 = COMPARATIVE: images are
-                             # ordered against each other in blocks, and the
-                             # result is a within-branch rank, not an absolute
-                             # score.
-                             # Part of both the anchor cache key and the score
-                             # cache key, so bumping it retires stale ratings
-                             # instead of serving them as if current.
-SD_MIN, SD_MAX = -3, 3       # bipolar 7-point
-UNI_MIN, UNI_MAX = 1, 7      # unipolar 7-point
-WRONG_POLE_MARGIN = -1       # RECORDED, not enforced. An image whose blinded
-                             # axis rating lands this far on the wrong side is
-                             # flagged in the row and in the reject log so the
-                             # case stays visible, but it no longer stops an
-                             # attach -- see SD_MIN_KEEP below for why nothing
-                             # about S may decide anything.
-
-SD_MIN_KEEP = None           # RETIRED 2026-08-19. Was an ATTACH THRESHOLD: +2
-                             # on 2026-08-06, loosened to +1 the same day, and
-                             # wrong either way. Both values selected samples on
-                             # the dependent variable, and the result was exactly
-                             # what that always produces -- all 27 committed rows
-                             # scored EXACTLY 2. Zero within-branch variance, so
-                             # the feature->kansei regression the whole project
-                             # is built toward had nothing left to fit.
-                             #
-                             # The deeper fault was instrument confusion. This
-                             # module deliberately runs two agents: W inspects
-                             # WORDS and is the gate; S rates the AXIS and is
-                             # BLINDED to L2/L3 precisely so it can serve as an
-                             # independent check. Selecting on S destroyed that
-                             # independence -- a measurement used to choose its
-                             # own sample is no longer a measurement.
-                             #
-                             # So: W selects, S measures, and the two never swap
-                             # roles. `sd_score` is now recorded on every row and
-                             # consulted by nothing in the attach path. To choose
-                             # BETWEEN candidates that all clear W, see
-                             # `leaf_evidence()` -- it ranks on the L3/L2 word
-                             # evidence, which is what "this image describes THIS
-                             # path" actually means, and is independent of S.
-TEMPERATURE = 0.3            # a little spread so 3 instances are not identical
+N_AGENTS_S = 3               # ranking instances per block (Borda-averaged)
+SD_PROMPT_VERSION = 4        # 4 = comparative. Part of the anchor cache key, so
+                             # bumping it retires stale anchors.
+TEMPERATURE = 0.3            # a little spread so the instances are not identical
 
 _pairs = None
 
@@ -173,148 +69,6 @@ def l1_axis(l1_word):
             return pos, neg
     return None
 
-
-def _call(client, prompt, image_bytes, mime, max_tokens):
-    b64 = base64.b64encode(image_bytes).decode()
-    r = client.chat.completions.create(
-        model=MODEL, max_tokens=max_tokens, temperature=TEMPERATURE,
-        messages=[{"role": "user", "content": [
-            {"type": "text", "text": prompt},
-            {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
-        ]}],
-    )
-    t = r.choices[0].message.content.strip()
-    t = re.sub(r"^```(?:json)?\s*", "", t)
-    t = re.sub(r"\s*```$", "", t)
-    return json.loads(t)
-
-
-# ── Agent W ────────────────────────────────────────────────────────────
-W_PROMPT = """You are rating a sneaker photograph for a Kansei Engineering study.
-Look ONLY at the shoe in this image. Do not infer from brand knowledge.
-
-For EACH word below give TWO answers:
-
-  "verdict" -- does the shoe VISIBLY show this quality?
-     "yes"  clearly visible in the photo
-     "no"   clearly NOT true of this shoe
-     "n/a"  the word is about function, materials performance or wearing
-            experience and CANNOT be settled from a photograph
-            (breathable, durable, all-day, slip-resistant, ...)
-
-  "intensity" -- HOW MUCH, on a 1-7 scale:
-     1 = not at all   4 = moderately   7 = extremely
-     Use null when the verdict is "n/a".
-
-Words: {words}
-
-Judge only what the photograph shows: proportions, silhouette, volume, sole
-thickness, materials as they appear.
-
-Respond with ONLY JSON, no markdown:
-{{"words": {{{keys}}}}}"""
-
-
-def inspect_words(image_bytes, mime, words, client, n=N_AGENTS_W):
-    """Agent W x n. Majority vote on verdict, median on intensity."""
-    keys = ", ".join(f'"{w}": {{"verdict": "yes|no|n/a", "intensity": 1-7 or null}}'
-                     for w in words)
-    prompt = W_PROMPT.format(words=", ".join(f'"{w}"' for w in words), keys=keys)
-
-    votes = {w: [] for w in words}
-    inten = {w: [] for w in words}
-    ok_runs = 0
-    for _ in range(n):
-        try:
-            r = _call(client, prompt, image_bytes, mime, 60 * len(words) + 80)
-        except Exception:
-            continue
-        ok_runs += 1
-        got = {k.lower(): v for k, v in (r.get("words") or {}).items()}
-        for w in words:
-            e = got.get(w) or {}
-            v = str(e.get("verdict", "")).lower()
-            if v in ("yes", "no", "n/a"):
-                votes[w].append(v)
-            try:
-                i = e.get("intensity")
-                if i is not None:
-                    inten[w].append(max(UNI_MIN, min(UNI_MAX, int(round(float(i))))))
-            except (TypeError, ValueError):
-                pass
-
-    out = {}
-    for w in words:
-        vs = votes[w]
-        if not vs:
-            verdict, agree = "n/a", 0.0
-        else:
-            counts = {v: vs.count(v) for v in set(vs)}
-            top = max(counts.values())
-            winners = [v for v, c in counts.items() if c == top]
-            # ties resolve to n/a: the conservative answer, and the one that
-            # keeps the re-search loop terminating
-            verdict = winners[0] if len(winners) == 1 else "n/a"
-            agree = top / len(vs)
-        out[w] = {
-            "verdict": verdict,
-            "agreement": round(agree, 2),
-            "intensity": (round(stats.median(inten[w]), 1)
-                          if inten[w] and verdict != "n/a" else None),
-            "intensity_spread": (max(inten[w]) - min(inten[w])) if len(inten[w]) > 1 else 0,
-            "scale": "unipolar_1_7",
-        }
-    return out, ok_runs
-
-
-def gate_decision(words, wres, l1=None):
-    """The W gate, as one pure function so nothing can drift from it.
-
-    `words` in path order (L1 first); `wres` is inspect_words' output. Returns
-    the full verdict bookkeeping, whether or not the gate passes, so a rejected
-    candidate's shortfall is as visible as an accepted one's margin.
-
-    Rule: >= min(MIN_CONFIRMED, n_determinable) confirmed, AND the root not
-    denied. `n/a` words leave the denominator entirely -- demanding a word no
-    photograph can settle makes the re-search loop non-terminating.
-    """
-    l1 = l1 if l1 is not None else (words[0] if words else None)
-    confirmed = [w for w in words if wres[w]["verdict"] == "yes"]
-    denied = [w for w in words if wres[w]["verdict"] == "no"]
-    nd = [w for w in words if wres[w]["verdict"] == "n/a"]
-    determinable = confirmed + denied
-    unverifiable = not determinable
-
-    need = min(MIN_CONFIRMED, len(determinable))
-    l1_denied = l1 in denied
-    enough = len(confirmed) >= need
-    gate = unverifiable or (enough and not l1_denied)
-
-    if gate:
-        reason = None
-    elif l1_denied:
-        # a correct image of the wrong branch -- the one failure the >=2 rule
-        # must not forgive, however many leaf words it confirms
-        reason = f"root_denied:{l1}"
-    else:
-        reason = f"only_{len(confirmed)}_of_{len(determinable)}_determinable_need_{need}"
-
-    return {
-        "words_confirmed": confirmed,
-        "words_denied": denied,
-        "words_not_determinable": nd,
-        # every word the photo did NOT confirm (denied + n/a). These (image,
-        # word) pairs are excluded from the scored set even when the row attaches
-        "words_unconfirmed": [w for w in words if w not in confirmed],
-        "unverifiable": unverifiable,
-        "n_confirmed": len(confirmed),
-        "n_determinable": len(determinable),
-        "need_confirmed": need,
-        "gate_margin": (round(len(confirmed) / len(determinable), 2)
-                        if determinable else 0.0),
-        "gate": gate,
-        "reject_reason": reason,
-    }
 
 
 # ── Agent S (blinded) — the persona ────────────────────────────────────
@@ -374,10 +128,6 @@ broken instrument. A score of 0 means the shoe genuinely sits between the poles,
 NOT that you are unsure. Uncertainty belongs in `confidence`, never in the
 score."""
 
-# Stage A, once per axis and cached: what does each pole LOOK like on a shoe?
-# Doing this per axis rather than per image means every rating on `light<->heavy`
-# is anchored to the same description, which is what makes the scores comparable
-# between images at all.
 ANCHOR_PROMPT = """You are defining a measurement instrument for a Kansei
 Engineering study of footwear.
 
@@ -406,33 +156,6 @@ Respond with ONLY JSON, no markdown:
   "channel_weights": {{"form": <0.0-1.0>, "texture": <0.0-1.0>, "construction": <0.0-1.0>}},
   "primary_channel": "form|texture|construction",
   "discriminating_cue": "<max 20 words, and it must NOT be geometric unless form genuinely dominates>"}}"""
-
-S_PROMPT = """{persona}
-
-THE SCALE FOR THIS RATING:   {neg}  <-------->  {pos}
-
-  -3 = strongly {neg}      {neg_sig}
-  -2 = {neg}
-  -1 = slightly {neg}
-   0 = neither / balanced — the form sits genuinely between the poles
-  +1 = slightly {pos}
-  +2 = {pos}
-  +3 = strongly {pos}      {pos_sig}
-
-Most reliable cue separating them: {cue}
-Channel that carries most of the signal on this axis: {primary}
-Channel weights — form {w_form}, texture/material {w_tex}, construction {w_con}
-
-Name the evidence FIRST, then commit to a number. State WHICH channels you
-actually read; if you cite only form on an axis where texture or construction
-dominates, you have measured the wrong thing. If the evidence you can genuinely
-see is weak, lower `confidence` — do not drift the score toward 0.
-
-Respond with ONLY JSON, no markdown:
-{{"channels_used": ["form"|"texture"|"construction", ...],
-  "evidence": "<max 25 words: the specific features you are reading, naming material and construction where they matter>",
-  "sd_score": <integer -3..3>, "confidence": <0.0-1.0>,
-  "note": "<max 12 words on what drove the score>"}}"""
 
 CACHE_ANCHOR = P.CACHE_ANCHOR
 os.makedirs(CACHE_ANCHOR, exist_ok=True)
@@ -467,197 +190,6 @@ def axis_anchors(neg, pos, client):
         json.dump(out, f)
     return out
 
-
-def rate_axis(image_bytes, mime, neg, pos, client, n=N_AGENTS_S):
-    """Agent S x n, blinded to the L2/L3 words. Median score."""
-    a = axis_anchors(neg, pos, client)
-    cw = a.get("channel_weights") or {}
-    prompt = S_PROMPT.format(
-        persona=S_PERSONA, neg=neg, pos=pos,
-        neg_sig=("— " + a["neg_signature"]) if a.get("neg_signature") else "",
-        pos_sig=("— " + a["pos_signature"]) if a.get("pos_signature") else "",
-        cue=a.get("discriminating_cue") or "(none supplied)",
-        primary=a.get("primary_channel") or "(unspecified)",
-        w_form=cw.get("form", "?"), w_tex=cw.get("texture", "?"),
-        w_con=cw.get("construction", "?"))
-    scores, confs, notes = [], [], []
-    evid, chans = [], []
-    for _ in range(n):
-        try:
-            # 300 truncated the JSON once `channels_used` and the longer
-            # evidence string were added: the response was cut mid-object and
-            # json.loads threw, which the caller reads as a rater failure. With
-            # the SD now a threshold, a parse failure REJECTS the image, so a
-            # tight token budget silently costs real candidates.
-            r = _call(client, prompt, image_bytes, mime, 450)
-        except Exception:
-            continue
-        if r.get("evidence"):
-            evid.append(str(r["evidence"])[:110])
-        for c in (r.get("channels_used") or []):
-            chans.append(str(c).lower())
-        try:
-            scores.append(max(SD_MIN, min(SD_MAX,
-                                          int(round(float(r.get("sd_score", 0)))))))
-        except (TypeError, ValueError):
-            continue
-        confs.append(float(r.get("confidence") or 0))
-        notes.append(str(r.get("note", ""))[:60])
-    if not scores:
-        return None
-    return {
-        # median, not mean: one stray -3 must not drag a +2/+2 consensus
-        "sd_score": stats.median(scores),
-        "sd_raw": scores,
-        "sd_spread": max(scores) - min(scores),   # MODEL noise, not human variance
-        "sd_confidence": round(stats.mean(confs), 2) if confs else 0.0,
-        "note": notes[0] if notes else "",
-        "sd_evidence": evid[0] if evid else "",
-        # which evidence channels the rater actually used. Audited, because the
-        # v2 instrument silently collapsed into a stack-height meter -- every
-        # rating on the branch opened "Thick stack height, minimal midsole
-        # taper". If this comes back all-`form` on a material axis, the
-        # instrument has failed the same way again.
-        "sd_channels": sorted(set(chans)),
-        "scale": "bipolar_-3_+3",
-        "sd_prompt_version": SD_PROMPT_VERSION,
-    }
-
-
-# ── orchestration ──────────────────────────────────────────────────────
-def leaf_evidence(w, l1, l2, l3):
-    """Ranking key for choosing BETWEEN candidates that all clear the W gate.
-
-    THE PROBLEM THIS SOLVES. Until 2026-08-19 the attach loop took the FIRST
-    candidate that cleared the gate and stopped -- it never compared two images,
-    so "best describes this path" was not an operation the pipeline performed.
-    Combined with a `>=2 of 3` gate whose easiest pair is always (L1 + anything),
-    the measured result over 27 committed rows was:
-
-        all three path words confirmed        1 of 27  (4%)
-        the UNCONFIRMED word was L2 or L3    27 of 27  (L1: never)
-        L2 word rated intensity 1 (absent)   15 of 27
-
-    Every image described its BRANCH and almost none described its PATH.
-
-    The key is lexicographic, so the ordering is explainable and carries no
-    invented weights:
-
-        1. how many of the path's words the photo actually confirms
-        2. how strongly it shows the L3 word   <- the leaf, the finest distinction
-        3. then the L2 word
-        4. then the L1 root, which barely discriminates (every sneaker photo
-           rates 5-6 on it) and so breaks ties rather than deciding them
-
-    A candidate confirming all three always beats one confirming two, whatever
-    the intensities -- so image quality rises without the gate getting stricter
-    and without fill rate paying for it.
-
-    Intensity counts only for CONFIRMED words: a rating of 6 on a word the panel
-    voted "no" on is evidence against the image, not for it.
-    """
-    conf = set(w.get("words_confirmed") or [])
-    inten = w.get("intensities") or {}
-    path_words = [x for x in (l1, l2, l3) if x]
-
-    def strength(word):
-        if not word or word not in conf:
-            return 0.0
-        v = inten.get(word)
-        return float(v) if isinstance(v, (int, float)) else 0.0
-
-    return (len([x for x in path_words if x in conf]),
-            strength(l3), strength(l2), strength(l1))
-
-
-def score_words(image_bytes, mime, l1, l2, l3, client):
-    """Agent W only: the GATE and the ranking evidence. Never calls S.
-
-    Split out of `score_path` on 2026-08-19 so the attach loop can score a whole
-    chunk of candidates on W (cheap, and the basis for choosing between them)
-    and pay for S exactly once, on the winner.
-    """
-    path = "|".join(x for x in (l1, l2, l3) if x)
-    # GATE_VERSION is IN the key on purpose. A cached verdict records what the
-    # rule said when it ran; without the version, relaxing the gate would keep
-    # serving old `accept: False` answers as if current -- the same stale-cache
-    # trap that hid the v1 VLM prompt change. Bumping the constant retires the
-    # whole cache, no manual archiving needed.
-    key = hashlib.sha1((hashlib.sha1(image_bytes).hexdigest() + "::" + path +
-                        f"::g{GATE_VERSION}::w").encode()).hexdigest()
-    cache_path = os.path.join(CACHE_SD, key + ".json")
-    if os.path.exists(cache_path):
-        with open(cache_path, encoding="utf-8") as f:
-            return json.load(f)
-
-    words = [w for w in (l1, l2, l3) if w]
-    wres, w_runs = inspect_words(image_bytes, mime, words, client)
-
-    g = gate_decision(words, wres, l1=l1)
-    out = {
-        "path": path, "w_runs": w_runs, "words": wres,
-        "intensities": {w: wres[w]["intensity"] for w in words},
-    }
-    out.update(g)
-    out["accept"] = out["gate"]
-    # stored as a LIST: this dict round-trips through JSON, and a tuple would
-    # come back as a list anyway -- comparing the two forms across a cached and
-    # an uncached candidate would then raise. Callers rank with
-    # `leaf_evidence()` directly rather than trusting the stored copy.
-    out["evidence"] = list(leaf_evidence(out, l1, l2, l3))
-    if not out["accept"]:
-        out["retry"] = True
-    else:
-        out["reject_reason"] = None
-
-    with open(cache_path, "w", encoding="utf-8") as f:
-        json.dump(out, f)
-    return out
-
-
-def measure_axis(image_bytes, mime, l1, client):
-    """Agent S only: the MEASUREMENT. Decides nothing.
-
-    Keyed by (image, axis) rather than by path, because S is blinded to L2/L3 --
-    the same photograph on two paths of one branch is the same measurement, and
-    used to be paid for twice.
-    """
-    axis = l1_axis(l1)
-    if axis is None:
-        # A single-pole root (from kansei-build-new-root) has no opposite, so a
-        # bipolar SD does not apply. Flagged, so analysis can exclude it rather
-        # than read a missing score as a zero.
-        return {"sd_score": None, "sd_axis": None, "sd_skipped": "no_opposite_pole"}
-
-    neg, pos = axis
-    key = hashlib.sha1((hashlib.sha1(image_bytes).hexdigest() +
-                        f"::{neg}<->{pos}::s{SD_PROMPT_VERSION}")
-                       .encode()).hexdigest()
-    cache_path = os.path.join(CACHE_SD, key + ".json")
-    if os.path.exists(cache_path):
-        with open(cache_path, encoding="utf-8") as f:
-            return json.load(f)
-
-    s = rate_axis(image_bytes, mime, neg, pos, client)
-    if s is None:
-        # An unmeasured image is no longer a rejected one: S does not gate. The
-        # row attaches on W's evidence and carries an explicit null, so it can
-        # be excluded from analysis instead of silently counted.
-        out = {"sd_score": None, "sd_axis": f"{neg}<->{pos}",
-               "sd_skipped": "rater_failed"}
-    else:
-        out = dict(s)
-        out["sd_axis"] = f"{neg}<->{pos}"
-        # RECORDED, NOT ENFORCED. An image rating on the wrong side of the axis
-        # it was retrieved for is worth seeing in the data -- but W has already
-        # confirmed the root word on this image, so treating S as a veto would
-        # be one instrument overruling another on the same question, using the
-        # very numbers the study needs to keep unbiased.
-        out["wrong_pole"] = s["sd_score"] <= WRONG_POLE_MARGIN
-
-    with open(cache_path, "w", encoding="utf-8") as f:
-        json.dump(out, f)
-    return out
 
 
 # ── Agent S, comparative ───────────────────────────────────────────────
@@ -900,22 +432,3 @@ def rank_branch(items, neg, pos, client, set_max=SET_MAX):
                  "degenerate": degenerate, "cues": cues, "runs_ok": n_ok,
                  "blocks_dropped": dropped, "errors": errors}
 
-
-def score_path(image_bytes, mime, l1, l2, l3, client):
-    """W (the gate) then S (the measurement), for callers that want both.
-
-    `accept` comes from W alone. S is attached for the record and cannot change
-    the decision -- see SD_MIN_KEEP. The batch pipeline calls `score_words` and
-    `measure_axis` separately so S is paid for once per path; this wrapper is
-    for the single-path route in `ui/server.py`, where there is nothing to
-    choose between.
-    """
-    out = score_words(image_bytes, mime, l1, l2, l3, client)
-    if out.get("accept"):
-        out = dict(out)
-        out.update(measure_axis(image_bytes, mime, l1, client))
-        out["accept"] = True          # S must not flip a decision W has made
-    else:
-        out = dict(out)
-        out.setdefault("sd_score", None)
-    return out
