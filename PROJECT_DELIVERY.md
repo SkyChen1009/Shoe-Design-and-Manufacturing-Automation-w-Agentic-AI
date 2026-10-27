@@ -64,7 +64,20 @@ Two rules hold throughout:
 | Visual Design | `agents/visual` | parameter extraction (`extract_2d.py`), Meshy (`meshy_client.py`) | OpenAI vision |
 | 3D Mesh Generation | `agents/mesh` | aggregation, repair, design image, scaling, verification | OpenAI image generation |
 
-Each folder has an `agent.md` with its tools, inputs/outputs and boundaries.
+Each folder has an `agent.md` (role, skills, boundaries) and its rules as
+**agent skills** — `skills/<name>/SKILL.md` with a `name` and a `description`
+of when to use it, in Anthropic's Agent Skills format. An agent keeps only the
+catalogue in view and loads a skill's instructions when it does that job
+(`runtime/skills.py`); `selftest.py` checks every skill is well-formed, that
+every file it cites exists, and that the numbers it states match the code.
+
+| agent | skills |
+|---|---|
+| Lead | `kansei-poll`, `work-review`, `cost-and-consent` (+ `lessons.md`) |
+| Translator | `vocabulary-curation`, `image-vetting` |
+| Trend | `image-search` |
+| Visual | `parameter-extraction` |
+| Mesh | `design-generation` |
 
 ### The vocabulary rules
 

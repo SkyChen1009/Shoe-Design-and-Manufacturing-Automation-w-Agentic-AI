@@ -1,0 +1,44 @@
+---
+name: image-search
+description: Find candidate images on the web for one path at a time and download them for judging; write better queries when a search keeps failing. Use whenever a path, a poll pool or a reading needs candidates.
+---
+
+# Image search
+
+**Agent:** Trend & Market Intelligence · **Code:** `agents/trend/acquire.py`
+(`search_round`, `fetch_batch`, `build_queries`) · **Data:** `data/cache/serper/`
+
+## Scope
+
+One path (or one root, for a poll pool) at a time — never a broad crawl. This
+agent finds and downloads; it **never judges** an image. Judging is the
+Translator's `image-vetting`.
+
+## Queries
+
+- Default ladder for a path `(root, L2)`, 3 rounds, **every round keeps both
+  words** (an image can only pass if a word shows, so a round that drops the L2
+  wastes the search):
+  `"{L2} {root} sneaker"` → `"{L2} {root} shoe"` → `"{L2} {root} sneaker product photo"`.
+- Under a user reading, use the reading's own queries instead
+  (`search_round(..., queries=[...])`), written by Claude from the user's
+  picks: 3–7 words, always the feature word plus "sneaker" or "shoe", no brands.
+- Serper bills per **query**, not per result: take 20 results per query, and a
+  later round runs only if the earlier one filled nothing.
+
+## Known traps
+
+- Editorial round-ups (Vogue, GQ, WSJ, NYT…) return collages and lifestyle
+  shots that fail vetting; product pages pass more often.
+- In sneaker retail "Retro" mostly means a re-release (Air Jordan "Retro"), so
+  `retro …` searches are flooded with Jordans.
+- The browser shows Google's cached thumbnails; we download the original from
+  the shop, and some shops block it (403/429). Those are skipped, not retried.
+  Blocked domains (`DOMAIN_BLOCKLIST`) are skipped before downloading.
+
+## When a path keeps failing
+
+Look at the rejection reasons in `data/images/kansei_target_search_rejects.jsonl`
+before searching again. If they are photo problems (people, lineups), add
+"product photo" to the query; if they are style problems, write a query from a
+different angle. Ask before paying for more rounds (`cost-and-consent`).

@@ -63,8 +63,8 @@ Claude Code CLI; image generation and image judging run on **OpenAI**.
 
 ```
 KanseiAgents/
-├── agents/         one folder per agent: code + a short agent.md
-├── runtime/        llm.py (Claude bridge) · paths.py (every location, defined once)
+├── agents/         one folder per agent: code, agent.md (role), skills/<name>/SKILL.md (rules)
+├── runtime/        llm.py (Claude bridge) · paths.py (every location) · skills.py (skill loader)
 ├── data/           ontology/ · images/ · corpus/ · cache/ · generated/
 ├── ui/             server.py · build_ui.py · template.html
 ├── orchestrator/   graph.py — the rule-based runner, replaced by the Lead agent in step 5

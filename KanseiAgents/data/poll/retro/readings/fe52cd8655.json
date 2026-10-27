@@ -1,0 +1,54 @@
+{
+  "id": "fe52cd8655",
+  "root": "retro",
+  "poll_version": 1,
+  "positives": [
+    "p2",
+    "p3",
+    "p4"
+  ],
+  "negatives": [
+    "p1",
+    "p5"
+  ],
+  "means": [
+    "athletic heritage sneaker, especially basketball styling",
+    "bold contrasting accent colors on the upper",
+    "sporty leather and mesh paneling",
+    "1980s-90s court or performance shoe look"
+  ],
+  "not_means": [
+    "casual everyday lifestyle shoe",
+    "gum sole or earthy vintage feel",
+    "soft suede in neutral beige or white",
+    "plain minimal monochrome design"
+  ],
+  "queries": {
+    "chunky": [
+      "chunky retro basketball sneaker",
+      "chunky 90s athletic sneaker color accents",
+      "chunky leather mesh court sneaker"
+    ],
+    "vintage": [
+      "vintage 80s basketball sneaker",
+      "vintage high-top athletic sneaker leather",
+      "vintage court sneaker bold accents"
+    ],
+    "chic": [
+      "chic retro basketball sneaker pink accents",
+      "chic leather high-top athletic sneaker",
+      "chic grey colorblock court sneaker"
+    ],
+    "slim": [
+      "slim retro running sneaker accents",
+      "slim low-top athletic leather sneaker",
+      "slim 80s court sneaker colorblock"
+    ],
+    "colorful": [
+      "colorful retro basketball sneaker",
+      "colorful 90s high-top athletic sneaker",
+      "colorful accent leather mesh sneaker"
+    ]
+  },
+  "created": "2026-10-28 01:23"
+}

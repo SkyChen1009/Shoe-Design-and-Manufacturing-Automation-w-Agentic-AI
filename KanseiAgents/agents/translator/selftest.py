@@ -278,6 +278,33 @@ eq("mask leaked to all four edges -> not judged", W1(["left", "right", "top", "b
 eq("touches the top only -> ok", W1(["top"], 1.13), None)
 eq("no edge contact -> ok", W1([], 1.0), None)
 
+print("\n--- agent skills: well-formed, and every file they cite exists ---")
+import re as _re2, glob as _gl
+import skills as _sk
+_code = {os.path.basename(f) for d in ("agents", "ui", "runtime")
+         for f in _gl.glob(os.path.join(KP.ROOT, d, "**", "*.*"), recursive=True)} | {
+         os.path.basename(f) for d in (KP.IMAGES_DIR, KP.ONTOLOGY_DIR) for f in _gl.glob(os.path.join(d, "*.*"))}
+_n = 0
+for _ag in _sk.all_agents():
+    for _s in _sk.catalog(_ag):
+        _n += 1
+        _folder = os.path.basename(os.path.dirname(_s["path"]))
+        eq(f"{_ag}/{_folder}: name matches folder", _s["name"], _folder)
+        eq(f"{_ag}/{_folder}: has a description", len(_s["description"]) > 40, True)
+        _body = _sk.load(_ag, _s["name"])
+        _cited = set(_re2.findall(r"[A-Za-z_][A-Za-z0-9_]*\.(?:py|csv|md|jsonl|json|txt)", _body))
+        _missing = sorted(c for c in _cited if c not in _code and c not in
+                          ("overrides.json", "manifest.json", "SKILL.md", "lessons.md"))
+        eq(f"{_ag}/{_folder}: every cited file exists", _missing, [])
+eq("eight skills across five agents", (_n, len(_sk.all_agents())), (8, 5))
+# the numbers the skills state are the numbers the code uses
+import aggregate as _ag_m, diversity as _dv_m, review as _rv_m, poll as _pl_m
+eq("skill numbers match code",
+   (_ag_m.CONTRAST, _dv_m.MIN_DISTANCE, _rv_m.CUT_ASPECT, _rv_m.PANEL_FILL,
+    _rv_m.MAX_REPAIR_ROUNDS, _pl_m.POLL_SIZE, _pl_m.POOL_TARGET,
+    T.CLOSENESS_MIN, T.MAX_ATTACH_ROUNDS, T.VET_WORKERS),
+   (0.6, 0.08, 1.8, 0.88, 3, 5, 20, 4, 3, 4))
+
 print("\n" + ("ALL PASS" if not fails else f"{len(fails)} FAILURES: {fails}"))
 sys.exit(1 if fails else 0)
 
