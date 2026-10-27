@@ -270,6 +270,9 @@ def prune(image_bytes, background_uniform=True, expect_shoes=1):
     info["edges_touched"] = [e for e, hit in (("left", x0 <= tx), ("right", x1 >= w - 1 - tx),
                                               ("top", y0 <= ty), ("bottom", y1 >= h - 1 - ty)) if hit]
     info["outline_aspect"] = round((x1 - x0 + 1) / max(1, y1 - y0 + 1), 2)
+    # share of its own bounding box the outline fills: a shoe is ~0.6-0.75,
+    # a solid background panel the mask grabbed instead is ~0.95 (lesson L2)
+    info["outline_fill"] = round(float(mask.sum()) / ((x1 - x0 + 1) * (y1 - y0 + 1)), 2)
     my, mx = int((y1 - y0) * MARGIN) + 2, int((x1 - x0) * MARGIN) + 2
     y0, y1 = max(0, y0 - my), min(h, y1 + my + 1)
     x0, x1 = max(0, x0 - mx), min(w, x1 + mx + 1)

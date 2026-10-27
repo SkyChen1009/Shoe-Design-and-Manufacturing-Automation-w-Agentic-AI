@@ -469,6 +469,21 @@ model-viewer{width:100%;height:100%;min-height:380px;background:#eceef0}
         <div class="roots" id="roots"></div>
       </section>
 
+      <!-- ── 1b · POLL: what the root means to THIS user ──── -->
+      <section class="view" id="v-poll">
+        <div class="sect-head">
+          <h2 id="pollTitle"></h2>
+          <span class="hint">Pick every shoe that matches what you mean. None of them? Ask for five more.</span>
+        </div>
+        <div class="grid" id="pollGrid"></div>
+        <p class="qnote" id="pollNote"></p>
+        <div class="bar">
+          <button class="btn" id="pollBack" type="button">← Back</button>
+          <button class="btn" id="pollNone" type="button">None of these</button>
+          <button class="btn btn-primary" id="pollGo" type="button" disabled>Continue →</button>
+        </div>
+      </section>
+
       <!-- ── 2 · FEATURES ───────────────────────────────── -->
       <section class="view" id="v-refine">
         <div id="resolvedBox"></div>
@@ -777,8 +792,8 @@ async function refetchImage(el){
 }
 
 /* ── views ─────────────────────────────────────────────── */
-const VIEWS = ['entry','refine','fit','spec'];
-const SPINE = [['entry','Feeling'],['refine','Features'],['fit','Fit'],['spec','Spec']];
+const VIEWS = ['entry','poll','refine','fit','spec'];
+const SPINE = [['entry','Feeling'],['poll','Your take'],['refine','Features'],['fit','Fit'],['spec','Spec']];
 function show(v){
   S.view = v;
   VIEWS.forEach(x => $('v-'+x).classList.toggle('on', x===v));
@@ -807,9 +822,80 @@ function renderRoots(){
     b.addEventListener('click', () => pickRoot(b.dataset.w)));
 }
 function pickRoot(w){
-  if (S.l1 !== w){ S.l2.clear(); S.l3.clear(); }
+  if (S.l1 !== w){ S.l2.clear(); S.l3.clear(); S.reading = null; }
   S.l1 = w; S.resolved = null; S.banner = null;
-  renderRoots(); renderRefine(); show('refine');
+  renderRoots(); renderRefine();
+  openPoll(w);
+}
+
+/* ── 1b · poll — the same five shoes for everyone; the picks tell the Lead
+   agent which kind of <root> this user means. Without a server (or before a
+   set exists for the root) the page goes straight to the features. ── */
+async function openPoll(w){
+  let j = null;
+  try { j = await (await fetch('/api/poll/' + encodeURIComponent(w))).json(); }
+  catch (e) { j = null; }
+  if (!j || !j.ok){ show('refine'); return; }
+  S.poll = { root: w, images: j.images, picked: new Set() };
+  renderPoll(''); show('poll');
+}
+function renderPoll(note){
+  const P_ = S.poll;
+  $('pollTitle').innerHTML = `What does <span style="color:var(--accent)">${esc(P_.root)}</span> mean to you?`;
+  $('pollGrid').innerHTML = P_.images.map(im => `
+    <button class="node ${P_.picked.has(im.id)?'sel':''}" data-id="${esc(im.id)}" type="button">
+      <span class="node-tick">✓</span>
+      <span class="imgwrap"><img class="node-img" src="${esc(im.url)}" alt="${esc(P_.root)} shoe ${esc(im.id)}"></span>
+    </button>`).join('');
+  $('pollGrid').querySelectorAll('.node').forEach(b => b.addEventListener('click', () => {
+    const id = b.dataset.id;
+    P_.picked.has(id) ? P_.picked.delete(id) : P_.picked.add(id);
+    renderPoll('');
+  }));
+  $('pollNote').textContent = note || '';
+  $('pollGo').disabled = P_.picked.size === 0;
+}
+async function answerPoll(picked){
+  const P_ = S.poll;
+  $('pollNote').textContent = picked.length ? 'Reading your choice…' : 'Finding five other shoes…';
+  $('pollGo').disabled = true; $('pollNone').disabled = true;
+  let j = null;
+  try {
+    j = await (await fetch('/api/poll/' + encodeURIComponent(P_.root) + '/answer', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({picked})})).json();
+  } catch (e) { j = {ok:false, reason:e.message}; }
+  $('pollNone').disabled = false;
+  if (!j.ok){ renderPoll('Could not continue: ' + (j.reason || 'unknown')); return; }
+  if (j.refreshed){                       // the user picked none: a new set
+    S.poll = { root: P_.root, images: j.images, picked: new Set() };
+    renderPoll('Here are five different ones.'); return;
+  }
+  S.reading = j.reading;
+  S.banner = 'Finding images that match your take on <b>' + esc(P_.root) + '</b>…';
+  renderRefine(); show('refine');
+  watchReading(P_.root, j.reading);
+}
+/* images found under the user's reading replace the generic ones as they arrive */
+async function watchReading(root, rid){
+  for (let i = 0; i < 120 && S.reading === rid; i++){
+    let j = null;
+    try { j = await (await fetch(`/api/poll/${encodeURIComponent(root)}/images/${rid}`)).json(); }
+    catch (e) { j = null; }
+    if (j && j.ok){
+      for (const [l2, url] of Object.entries(j.images || {}))
+        IMAGES[key(root, l2, '')] = [{u:url, t:'', s:'', url:url}];
+      if (j.state !== 'running'){
+        S.banner = j.state === 'error'
+          ? 'Some images could not be found for your take; showing the general ones.'
+          : null;
+        if (S.l1 === root) renderRefine();
+        return;
+      }
+      if (S.l1 === root) renderRefine();
+    }
+    await new Promise(r => setTimeout(r, 5000));
+  }
 }
 
 /* ── 2 · features — every group open, everything multi-select ── */
@@ -1082,6 +1168,7 @@ async function runDesign(){
                             l1: S.l1 || null,
                             l2: Array.from(S.l2),
                             l3: Array.from(S.l3).map(k => k.split('|')[1]),
+                            reading: S.reading || null,
                             foot_length_mm: len, foot_width_mm: wid,
                             collar: ($('fHgt') && $('fHgt').value) || 'low',
                             mesh: true})});
@@ -1243,7 +1330,10 @@ function renderDesign(j, out){
 /* ── wiring ────────────────────────────────────────────── */
 $('qBtn').addEventListener('click', () => lookup($('q').value));
 $('q').addEventListener('keydown', e => { if (e.key==='Enter') lookup($('q').value); });
-$('backEntry').addEventListener('click', () => show('entry'));
+$('backEntry').addEventListener('click', () => show(S.poll && S.poll.root === S.l1 ? 'poll' : 'entry'));
+$('pollBack').addEventListener('click', () => show('entry'));
+$('pollNone').addEventListener('click', () => answerPoll([]));
+$('pollGo').addEventListener('click', () => answerPoll([...S.poll.picked]));
 $('backRefine').addEventListener('click', () => show('refine'));
 $('backFit').addEventListener('click', () => show('fit'));
 $('toFit').addEventListener('click', () => show('fit'));

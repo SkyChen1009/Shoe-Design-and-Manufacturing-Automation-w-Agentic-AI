@@ -46,7 +46,7 @@ import acquire  # noqa: E402
 import image_vetting as T  # noqa: E402
 
 POLL_SIZE = 5
-POOL_TARGET = 15        # vetted candidates to choose the five from
+POOL_TARGET = 20        # vetted candidates to choose the five from
 POLL_QUERIES = ("{root} sneaker", "{root} shoe", "{root} sneaker product photo")
 
 
@@ -87,6 +87,14 @@ other as possible -- different eras, silhouettes, materials or moods -- so a
 shopper's choice reveals which kind of "{root}" they mean. Similar is fine;
 the same style twice is not.
 
+Hard rules:
+- Never two of the same model line, even in different colours (two
+  "Air Jordan 4", two "OS Retro Sneaker").
+- At most one shoe of any single silhouette family (e.g. one basketball
+  high-top, one running shoe, one court/tennis shoe).
+- Judge by how the shoe LOOKS. Product names can mislead: in sneaker retail
+  "Retro" often just means a re-release (Air Jordan "Retro").
+
 Candidates:
 {block}
 
@@ -104,11 +112,20 @@ def build(root, client=None, exclude_urls=()):
     queries = [q.format(root=root) for q in POLL_QUERIES]
     pool = T.fill_path(row, client, used, hashes, ring=ring, want=POOL_TARGET,
                        queries=queries, style=True)
+    # every user sees these five: apply the Lead's measured checks (lessons.md)
+    # before choosing, so a close-up never reaches the poll
+    import review
+    kept = [c for c in pool
+            if not any(chk(c.get("prune") or {}) for chk in review.CHECKS)]
+    if len(kept) < len(pool):
+        print(f"  review dropped {len(pool) - len(kept)} candidate(s) before the poll")
+    pool = kept
     if len(pool) < POLL_SIZE:
         raise RuntimeError(f"only {len(pool)} usable images for {root!r}; "
                            f"need {POLL_SIZE}")
 
     block = "\n".join(f"{i}. {c.get('style') or '(no description)'}"
+                      f"   [title: {(c.get('title') or '')[:70]}]"
                       for i, c in enumerate(pool, 1))
     out = llm.ask_json(SELECT_PROMPT.format(root=root, k=POLL_SIZE, block=block))
     picked = [int(i) for i in (out.get("chosen") or []) if str(i).isdigit()
@@ -128,7 +145,8 @@ def build(root, client=None, exclude_urls=()):
         fn = f"p{n}.png"
         shutil.copy2(os.path.join(T.ASSETS, c["asset"]), os.path.join(d, fn))
         images.append({"id": f"p{n}", "file": fn, "url": c["url"],
-                       "style": c.get("style", ""), "phash": c.get("phash", "")})
+                       "style": c.get("style", ""), "title": c.get("title", ""),
+                       "phash": c.get("phash", "")})
     m = load_manifest(root) or {"root": root, "history": []}
     m.update(root=root, version=len(m["history"]) + 1,
              created=time.strftime("%Y-%m-%d %H:%M"), images=images)

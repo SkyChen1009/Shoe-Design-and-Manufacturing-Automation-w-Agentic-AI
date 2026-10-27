@@ -28,6 +28,7 @@ checks rather than a model's opinion:
 | check | catches | from lesson |
 |---|---|---|
 | `whole_shoe_in_frame` | close-ups with the toe or heel cut off | L1 |
+| `is_a_shoe_shape` | a background panel cut out instead of the shoe | L2 |
 
 Every new mistake that reaches the image table becomes a lesson in
 `lessons.md`, and a check in `review.py` whenever it can be measured.

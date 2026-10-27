@@ -46,7 +46,20 @@ def whole_shoe_in_frame(info):
     return None
 
 
-CHECKS = [whole_shoe_in_frame]
+PANEL_FILL = 0.88     # shoes measured 0.60-0.76; the grey panel 0.95
+
+
+def is_a_shoe_shape(info):
+    """L2 (lessons.md): an outline that fills almost all of its bounding box is
+    a solid rectangle -- a background panel the cutout grabbed instead of the
+    shoe (retro poll p2 came out as a grey block)."""
+    fill = info.get("outline_fill")
+    if fill is not None and fill > PANEL_FILL:
+        return f"solid_panel_not_a_shoe(fill {fill})"
+    return None
+
+
+CHECKS = [whole_shoe_in_frame, is_a_shoe_shape]
 
 
 def review(root=None, fix=False):

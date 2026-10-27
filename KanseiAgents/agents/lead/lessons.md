@@ -31,3 +31,26 @@ Validated on 28 real candidates: the 3 close-ups flagged, nothing else.
 **General rule taken from it.** Do not let a vision model's yes/no stand alone
 on anything that can be measured from pixels. Measure it, and keep the model's
 answer as a secondary signal.
+
+## L2 · A cutout can be a background panel, not the shoe (2026-10-28)
+
+**What happened.** In the first retro poll set, p2 (an Air Jordan 3 on a grey
+studio panel) was cut out as a plain grey rectangle: the mask followed the
+panel, not the white shoe.
+
+**What the Lead agent checks now** — `review.is_a_shoe_shape`: the share of its
+bounding box the outline fills. Measured on 10 real images: shoes 0.60–0.76,
+the panel 0.95; an outline filling more than 0.88 is rejected.
+
+## L3 · Five poll images must be five different kinds (2026-10-28)
+
+**What happened.** For "retro" the poll picked three Air Jordans, two of them
+the same model. In sneaker retail "Retro" mostly means a re-release (Air Jordan
+"Retro"), so the search is flooded with them, and choosing from style
+descriptions alone did not separate them.
+
+**What the Lead agent does now.** The chooser sees each candidate's product
+title as well as its style line, with hard rules: never two of one model line,
+at most one shoe per silhouette family, judge by the look and not the name. The
+set is still shown to the user before anyone answers it; this one is judgement,
+not measurement, so it stays a manual check.

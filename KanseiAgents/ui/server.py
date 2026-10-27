@@ -11,6 +11,10 @@ Endpoints
   POST /api/refetch       ban an image and find a replacement
   POST /api/mesh          Meshy reconstruction of one exemplar (30 credits)
   POST /api/design        chosen words + foot size -> design image -> mesh
+  GET  /api/poll/<root>   the shared poll set (same five images for everyone)
+  POST /api/poll/<root>/answer   picks -> a reading + background fill;
+                                 no picks -> a fresh set
+  GET  /api/poll/<root>/images/<reading>   fill progress and found images
 
 Run:  python server.py          then open http://127.0.0.1:5000
 """
@@ -248,6 +252,91 @@ def api_refetch():
                     "shoe_count": im.get("shoe_count"), "url": im["url"]})
 
 
+# ── the Lead agent's poll ──────────────────────────────────────────────
+# A user's answer becomes a reading (agents/lead/poll.py); the images for the
+# root's five paths are then found in a background thread, because a fill takes
+# minutes. One job per reading: users who answer alike share it.
+import threading                                      # noqa: E402
+
+_POLL_JOBS = {}
+
+
+def _poll():
+    import poll                       # agents/lead, on sys.path via paths.py
+    return poll
+
+
+def _poll_images(root, m):
+    return [{"id": im["id"], "url": f"/poll/{root}/{im['file']}?v={m.get('version', 1)}"}
+            for im in m["images"]]
+
+
+@app.route("/poll/<root>/<path:fn>")
+def poll_file(root, fn):
+    return send_from_directory(os.path.join(P.POLL, root), fn)
+
+
+@app.route("/asset/<path:fn>")
+def asset_file(fn):
+    return send_from_directory(P.ASSETS, fn)
+
+
+@app.route("/api/poll/<root>")
+def api_poll(root):
+    if root not in ONTO.tree:
+        return jsonify({"ok": False, "reason": "unknown root"}), 404
+    m = _poll().load_manifest(root)
+    if not m:
+        # building a set costs search + vision calls, so it is never triggered
+        # by a page load: `python agents/lead/poll.py build <root>`
+        return jsonify({"ok": False, "reason": "no poll set for this root yet"})
+    return jsonify({"ok": True, "version": m.get("version", 1),
+                    "images": _poll_images(root, m)})
+
+
+@app.route("/api/poll/<root>/answer", methods=["POST"])
+def api_poll_answer(root):
+    if root not in ONTO.tree:
+        return jsonify({"ok": False, "reason": "unknown root"}), 404
+    picked = [str(x) for x in ((request.get_json(silent=True) or {}).get("picked") or [])]
+    pl = _poll()
+    try:
+        if not picked:
+            m = pl.refresh(root)            # the user picked none: a new set
+            return jsonify({"ok": True, "refreshed": True,
+                            "version": m.get("version", 1),
+                            "images": _poll_images(root, m)})
+        r = pl.read(root, picked)
+    except Exception as e:
+        return jsonify({"ok": False, "reason": f"{type(e).__name__}: {str(e)[:160]}"}), 500
+    rid = r["id"]
+    job = _POLL_JOBS.get(rid)
+    if not job or job["state"] == "error":
+        job = _POLL_JOBS[rid] = {"state": "running", "results": {}}
+
+        def work():
+            try:
+                job["results"] = pl.fill_and_review(root, rid)
+                job["state"] = "done"
+            except Exception as e:
+                job.update(state="error", reason=f"{type(e).__name__}: {str(e)[:160]}")
+        threading.Thread(target=work, daemon=True).start()
+    return jsonify({"ok": True, "reading": rid, "state": job["state"]})
+
+
+@app.route("/api/poll/<root>/images/<rid>")
+def api_poll_images(root, rid):
+    found = {}
+    if os.path.exists(P.IMAGES_TSV):
+        with open(P.IMAGES_TSV, encoding="utf-8-sig") as f:
+            for r in csv.DictReader(f, delimiter="\t"):
+                if r["L1"] == root and r.get("Reading") == rid and r.get("Asset"):
+                    found[r["L2"]] = f"/asset/{r['Asset']}"
+    job = _POLL_JOBS.get(rid) or {"state": "done" if found else "unknown"}
+    return jsonify({"ok": True, "state": job["state"], "reason": job.get("reason"),
+                    "images": found})
+
+
 MESH_DIR = P.MESHES
 
 
@@ -457,6 +546,7 @@ def api_design():
         # outrank branch matches, because the leaf is what the user picked to
         # differentiate with.
         sel_l1 = d.get("l1") or (words[0] if words else None)
+        reading = d.get("reading") or ""
         sel_l2 = set(d.get("l2") or [])
         sel_l3 = set(d.get("l3") or [])
         if not sel_l2 and not sel_l3:          # flat `words` fallback
@@ -486,13 +576,16 @@ def api_design():
                         gm = float(r.get("Gate_Margin") or 0)
                     except ValueError:
                         gm = 0.0
-                    cand.append((rank, -(sd * max(gm, 0.1)), r))
-        cand.sort(key=lambda x: (x[0], x[1]))
+                    # an image found under THIS user's reading outranks a
+                    # generic one on the same path
+                    mine = 0 if reading and r.get("Reading") == reading else 1
+                    cand.append((rank, mine, -(sd * max(gm, 0.1)), r))
+        cand.sort(key=lambda x: (x[0], x[1], x[2]))
         # Every selected leaf contributes, weighted -- not first-wins. Merging
         # with setdefault let one exemplar decide every contested parameter, so
         # picking three leaves produced the same design as picking one.
         entries = []
-        for rank, _score, r in cand[:6]:
+        for rank, _mine, _score, r in cand[:6]:
             ap = os.path.join(P.ASSETS, r["Asset"])
             if not os.path.exists(ap):
                 continue
