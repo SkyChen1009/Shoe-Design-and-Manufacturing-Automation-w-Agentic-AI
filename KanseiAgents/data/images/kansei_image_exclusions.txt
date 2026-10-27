@@ -35,3 +35,9 @@ https://easyspirit.com/cdn/shop/files/006549789549951cc286be61d4d669a1d489a8f6.j
 
 # lead review 2026-10-28 retro/vintage: cut_off_at_left+right(aspect 1.29)
 https://simpleshoes.com/cdn/shop/files/SS05494101_5.jpg?v=1779397547&width=3840
+
+# lead review 2026-10-28 retro/chic: cut_off_at_right(aspect 1.12)
+https://m.media-amazon.com/images/I/612BG7p8vwL._AC_UY900_.jpg
+
+# lead review 2026-10-28 retro/chic: cut_off_at_right(aspect 0.96)
+https://m.media-amazon.com/images/I/61S5fNQUffL._AC_UY900_.jpg

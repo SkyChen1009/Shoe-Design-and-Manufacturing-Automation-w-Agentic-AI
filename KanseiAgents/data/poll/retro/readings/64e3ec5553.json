@@ -1,0 +1,54 @@
+{
+  "id": "64e3ec5553",
+  "root": "retro",
+  "poll_version": 1,
+  "positives": [
+    "p1",
+    "p4"
+  ],
+  "negatives": [
+    "p2",
+    "p3",
+    "p5"
+  ],
+  "means": [
+    "black leather construction",
+    "dark, muted classic colorway",
+    "solid, understated look",
+    "timeless leather sneaker style"
+  ],
+  "not_means": [
+    "bright or contrasting color accents like red, blue, pink",
+    "suede or mesh materials",
+    "light neutrals like beige and white",
+    "technical athletic materials"
+  ],
+  "queries": {
+    "chunky": [
+      "chunky black leather retro sneaker",
+      "chunky sole black leather shoe",
+      "black leather chunky high-top sneaker"
+    ],
+    "vintage": [
+      "vintage black leather sneaker",
+      "vintage style black leather shoe gum sole",
+      "black leather vintage high-top sneaker"
+    ],
+    "chic": [
+      "chic black leather retro sneaker",
+      "chic minimalist black leather shoe",
+      "chic black leather low-top sneaker"
+    ],
+    "slim": [
+      "slim black leather retro sneaker",
+      "slim profile black leather shoe",
+      "slim black leather low-top sneaker gum sole"
+    ],
+    "colorful": [
+      "colorful pattern black leather sneaker",
+      "black leather sneaker colorful subtle details",
+      "colorful lining black leather retro shoe"
+    ]
+  },
+  "created": "2026-10-28 00:55"
+}

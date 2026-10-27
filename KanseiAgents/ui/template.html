@@ -489,7 +489,7 @@ model-viewer{width:100%;height:100%;min-height:380px;background:#eceef0}
         <div id="resolvedBox"></div>
         <div class="sect-head">
           <h2 id="refineTitle"></h2>
-          <span class="hint">Select any number of features and leaves</span>
+          <span class="hint">Select any number of features</span>
         </div>
         <div id="groups"></div>
         <div class="bar">
@@ -572,6 +572,7 @@ model-viewer{width:100%;height:100%;min-height:380px;background:#eceef0}
 /*__KANSEI_DATA__*/
 
 const S = { l1:null, l2:new Set(), l3:new Set(), len:null, wid:null, hgt:null, banner:null,
+            pending:new Set(), pendingRoot:null, reading:null,
             view:'entry', resolved:null, placed:null };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -605,6 +606,9 @@ function imgForNode(l1,l2,l3){
   const up = imgL2(l1,l2);                    // any image under the same L2
   if (up) return Object.assign({}, up, {inherited:l2});
   return null;
+}
+function isPending(l1, l2){
+  return S.pendingRoot === l1 && S.pending && S.pending.has(l2);
 }
 function thumb(im, alt, path){
   if (!im) return `<div class="node-ph"><span>no image<br>yet</span></div>`;
@@ -872,20 +876,37 @@ async function answerPoll(picked){
     S.poll = { root: P_.root, images: j.images, picked: new Set() };
     renderPoll('Here are five different ones.'); return;
   }
-  // a new answer starts clean: drop every image a previous answer put in
+  // A NEW ANSWER STARTS CLEAN. Until this answer's search has finished, no
+  // image from an earlier answer -- and no general image -- is shown on the
+  // features page: every feature shows a "searching" placeholder instead, and
+  // Continue waits, so a design is never built from the wrong exemplars.
   for (const l2 of Object.keys(TREE[P_.root] || {})){
     const k = key(P_.root, l2, '');
-    if (IMAGES[k] && IMAGES[k][0].mine) {
-      if (GENERIC[k]) IMAGES[k] = GENERIC[k]; else delete IMAGES[k];
-    }
+    if (IMAGES[k] && !IMAGES[k][0].mine) GENERIC[k] = IMAGES[k];
+    delete IMAGES[k];
   }
+  S.pending = new Set(Object.keys(TREE[P_.root] || {}));
+  S.pendingRoot = P_.root;
   S.reading = j.reading;
-  S.banner = 'Finding images that match your take on <b>' + esc(P_.root) + '</b>…';
+  S.banner = readingBanner(j.state, P_.root, 0);
   renderRefine(); show('refine');
   watchReading(P_.root, j.reading);
 }
 /* images found under the user's reading replace the generic ones as they arrive */
 const GENERIC = {};
+function readingBanner(state, root, n, reason){
+  const total = Object.keys(TREE[root] || {}).length;
+  const r = '<b>' + esc(root) + '</b>';
+  if (state === 'queued')
+    return `Your new take on ${r} is queued behind an earlier search. Its images will appear here as they are found.`;
+  if (state === 'running')
+    return `Finding images that match your take on ${r}… ${n} of ${total} found so far.`;
+  if (state === 'error')
+    return `The search for your take on ${r} stopped (${esc(reason || 'unknown error')}). Features without an image of your take show a general one.`;
+  if (n < total)
+    return `Found images for your take on ${n} of ${total} features. The others show a general image.`;
+  return null;
+}
 async function watchReading(root, rid){
   for (let i = 0; i < 120 && S.reading === rid; i++){
     let j = null;
@@ -893,25 +914,35 @@ async function watchReading(root, rid){
     catch (e) { j = null; }
     if (j && j.ok){
       for (const [l2, url] of Object.entries(j.images || {})){
-        const k = key(root, l2, '');
-        if (!GENERIC[k] && IMAGES[k]) GENERIC[k] = IMAGES[k];
-        IMAGES[k] = [{u:url, t:'', s:'', url:url, mine:true}];
+        IMAGES[key(root, l2, '')] = [{u:url, t:'', s:'', url:url, mine:true}];
+        S.pending.delete(l2);
       }
-      if (j.state === 'queued')
-        S.banner = 'Waiting for an earlier search to finish, then finding images for your take…';
+      const n = Object.keys(j.images || {}).length;
+      S.banner = readingBanner(j.state, root, n, j.reason);
       if (j.state !== 'running' && j.state !== 'queued'){
-        const n = Object.keys(j.images || {}).length;
-        S.banner = j.state === 'error'
-          ? 'The search for your take stopped: ' + esc(j.reason || 'unknown error')
-          : (n < Object.keys(TREE[root] || {}).length
-              ? `Found images for your take on ${n} feature(s); the rest show general images.`
-              : null);
+        // the search is over: a feature it found nothing for gets its general
+        // image back, labelled as such
+        for (const l2 of S.pending){
+          const k = key(root, l2, '');
+          if (GENERIC[k]) IMAGES[k] = GENERIC[k];
+        }
+        S.pending = new Set();
         if (S.l1 === root) renderRefine();
         return;
       }
       if (S.l1 === root) renderRefine();
     }
     await new Promise(r => setTimeout(r, 5000));
+  }
+  // ten minutes without an answer: stop waiting rather than lock Continue
+  if (S.reading === rid && S.pending.size){
+    for (const l2 of S.pending){
+      const k = key(root, l2, '');
+      if (GENERIC[k]) IMAGES[k] = GENERIC[k];
+    }
+    S.pending = new Set();
+    S.banner = `The search for your take on <b>${esc(root)}</b> is taking too long. Features without an image of your take show a general one.`;
+    if (S.l1 === root) renderRefine();
   }
 }
 
@@ -921,7 +952,7 @@ function renderRefine(){
   $('refineTitle').innerHTML = `Refine <span style="color:var(--accent)">${esc(l1)}</span>`;
 
   const banner = S.banner
-    ? `<div class="newbranch"><span class="ic">New</span><span class="tx">${S.banner}</span></div>`
+    ? `<div class="newbranch"><span class="ic">Your take</span><span class="tx">${S.banner}</span></div>`
     : '';
 
   // parent context for a word the user typed at L2/L3 level
@@ -951,7 +982,9 @@ function renderRefine(){
     $('groups').innerHTML = `<div class="grid">${Object.keys(branch).map(l2 => `
       <button class="node l2node ${S.l2.has(l2)?'sel':''}" data-l2="${esc(l2)}" type="button">
         <span class="node-tick">✓</span>
-        ${thumb(imgL2(l1,l2), l2+' '+l1+' sneaker', [l1,l2,''])}
+        ${isPending(l1, l2)
+            ? `<div class="node-ph"><span>finding images<br>for your take…</span></div>`
+            : thumb(imgL2(l1,l2), l2+' '+l1+' sneaker', [l1,l2,''])}
         <span class="node-word">${esc(l2)}</span>
       </button>`).join('')}</div>`;
   } else
@@ -1006,7 +1039,9 @@ function renderRefine(){
       renderRefine();
     }));
 
-  $('toFit').disabled = S.l2.size === 0 && S.l3.size === 0;
+  const searching = S.pendingRoot === S.l1 && S.pending && S.pending.size > 0;
+  $('toFit').disabled = searching || (S.l2.size === 0 && S.l3.size === 0);
+  $('toFit').textContent = searching ? 'Finding images…' : 'Continue →';
   renderRail();
 }
 function toggle(set, k, cascade){
