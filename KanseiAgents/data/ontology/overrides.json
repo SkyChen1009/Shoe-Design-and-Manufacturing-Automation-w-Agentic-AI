@@ -1,0 +1,46 @@
+{
+  "banned": {
+    "retro": [
+      "flat",
+      "puffy",
+      "thin"
+    ]
+  },
+  "pinned": {
+    "classic": [
+      "clean",
+      "elegant",
+      "everyday",
+      "versatile",
+      "basic"
+    ],
+    "fashionable": [
+      "futuristic",
+      "classy",
+      "cool",
+      "athletic",
+      "narrow"
+    ],
+    "minimal": [
+      "flexible",
+      "smooth",
+      "sleek",
+      "streamlined",
+      "light"
+    ],
+    "retro": [
+      "chunky",
+      "vintage",
+      "colorful",
+      "slim",
+      "chic"
+    ],
+    "supportive": [
+      "stable",
+      "padded",
+      "stiff",
+      "firm",
+      "sturdy"
+    ]
+  }
+}

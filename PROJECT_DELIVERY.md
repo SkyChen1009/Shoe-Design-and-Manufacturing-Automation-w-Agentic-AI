@@ -29,6 +29,8 @@ from that.
 | 2026-10-27 | Poll images are the **same for every user**; refreshed only if a user picks none | one shared poll set per root |
 | 2026-10-27 | Images found through a user's reading go to the **shared** table, tagged with that reading | |
 | 2026-10-27 | The user does not see how the system read their choice; no CLIP pre-filter by default | |
+| 2026-10-27 | Feature words must be impressions, not measurements; retro: thin→vintage, puffy→colorful, flat→chic | R13 + overrides.json |
+| 2026-10-27 | Image detail stays high; brand logos are not removed (save cost) | |
 
 ---
 
@@ -74,6 +76,15 @@ Each folder has an `agent.md` with its tools, inputs/outputs and boundaries.
 | R9 | names a design dimension, not sentiment (Claude) |
 | R11 | is a facet of its root (Claude) |
 | R12 | an ordinary shopper understands it, ≥ 4 on a 1–5 scale (Claude) |
+| R13 | *advisory*: an impression, not a bare measurement, ≥ 4 on a 1–5 scale (Claude); flags only |
+
+**The user can swap any feature word of any branch at any time.**
+`ontology.py --candidates <root>` lists options (corpus words, plus Claude
+suggestions checked by the same rules, each with its corpus evidence);
+`--swap <root> old=new` applies the choice. Swaps are recorded in
+`data/ontology/overrides.json`: the old word is banned for that root, and every
+branch is pinned so a swap never changes a neighbouring branch. Rebuilds keep
+both. The Lead agent must read this file and never re-propose a banned word.
 
 Ranked by PMI(root, word) × log2(frequency) over the cached corpus. All Claude
 judgements are cached in `data/cache/rules/`, so a rebuild repeats no calls.
@@ -86,7 +97,7 @@ judgements are cached in `data/cache/rules/`, so a rebuild repeats no calls.
 | fashionable | futuristic, classy, cool, athletic, narrow |
 | minimal | flexible, smooth, sleek, streamlined, light |
 | supportive | stable, padded, stiff, firm, sturdy |
-| retro | chunky, thin, puffy, slim, flat |
+| retro | chunky, vintage, chic, slim, colorful |
 
 ---
 

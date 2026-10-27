@@ -2,8 +2,16 @@
 Build the TWO-LEVEL ontology: a fixed set of single kansei roots, five L2
 words each. No antonyms, no L3.
 
-    python agents/translator/ontology.py                    # the decided roots
-    python agents/translator/ontology.py classic retro ...  # any other set
+    python agents/translator/ontology.py                    # rebuild all 25 paths
+    python agents/translator/ontology.py --audit            # R13 check of the current words
+    python agents/translator/ontology.py --candidates retro # replacement options for a root
+    python agents/translator/ontology.py --swap retro puffy=cozy thin=sporty
+
+USER OVERRIDES (data/ontology/overrides.json)
+The user may swap any feature word of any root at any time. A swap BANS the old
+word for that root and PINS the root's new five words; every later rebuild keeps
+both, so a user decision is never silently undone by the corpus. The Lead agent
+reads the same file: a banned word is never proposed again for that root.
 
 WHY THIS SHAPE
 Decision, 2026-10-22: the framework is for rapid prototyping, not exhaustive
@@ -33,6 +41,12 @@ WHAT IS KEPT FROM THE OLD RULES
        jargon (`rockered`) and literary words survived. Claude judges each
        candidate (cached in r12_plain_cache.json) BEFORE the R11 pool is cut,
        so a rejected word's slot goes to the next plain word the corpus ranks.
+  NEW R13  ADVISORY, never automatic: is the word a kansei word -- an impression
+       of the shoe's character -- rather than a bare measurement? The user
+       rejected `puffy`, `thin` and `flat` on 2026-10-27 for exactly this. R13
+       is scored 1-5 by Claude (cached in r13_kansei_cache.json) and used to
+       flag words (--audit) and rank replacements (--candidates); it never
+       changes a branch on its own -- only a user swap does.
   NEW R10  no L2 word is shared between two roots. With 25 nodes every L2 is a
        path of its own, gets its own images and its own design exemplars; a
        word under two roots would make "which root did the user mean" ambiguous
@@ -219,6 +233,94 @@ def r11_facets(root, words):
     return set(cache[key])
 
 
+R13_CACHE = os.path.join(P.RULES, "r13_kansei_cache.json")
+R13_OK = 4                  # 4-5: recommended as a kansei word
+OVERRIDES = os.path.join(P.ONTOLOGY_DIR, "overrides.json")
+
+R13_PROMPT = """You are rating words for a Kansei Engineering shoe-design app.
+A kansei word expresses the IMPRESSION a shoe gives a person -- its character,
+mood or style -- in words ordinary shoppers use. A bare measurement (how thick,
+how flat, how wide) is a geometry parameter, not a kansei word.
+
+Rate each word, as a description of a shoe, on this fixed scale:
+  5  a clear impression of the shoe's character or style   sporty, elegant, vintage
+  4  an impression with a clear design reading             chunky, sleek
+  3  mostly a physical property, with some impression      (borderline)
+  2  a bare size or shape, little impression               thin, flat, puffy
+  1  not a description of how the shoe looks or feels
+The user rejected "puffy", "thin" and "flat": they read as literal
+measurements, not impressions. Apply the same judgement.
+
+Words:
+{block}
+
+Respond with ONLY JSON, no markdown: {{"scores": {{"word": n, ...}}}}"""
+
+
+def r13_scores(words):
+    """{word: 1..5} kansei-ness, cached per word."""
+    cache = {}
+    if os.path.exists(R13_CACHE):
+        with open(R13_CACHE, encoding="utf-8") as f:
+            cache = json.load(f)
+    todo = [w for w in words if w not in cache]
+    for i in range(0, len(todo), 60):
+        batch = todo[i:i + 60]
+        import semantic_compat as _sc
+        out = _sc.llm.ask_json(R13_PROMPT.format(
+            block="\n".join(f"- {w}" for w in batch)))
+        got = out.get("scores") or {}
+        for w in batch:
+            try:
+                cache[w] = int(got.get(w, 0))
+            except (TypeError, ValueError):
+                cache[w] = 0
+        with open(R13_CACHE, "w", encoding="utf-8") as f:
+            json.dump(cache, f, indent=1, sort_keys=True)
+    return {w: cache.get(w, 0) for w in words}
+
+
+def load_overrides():
+    """{"banned": {root: [words]}, "pinned": {root: [five words]}}"""
+    if os.path.exists(OVERRIDES):
+        with open(OVERRIDES, encoding="utf-8") as f:
+            d = json.load(f)
+    else:
+        d = {}
+    d.setdefault("banned", {})
+    d.setdefault("pinned", {})
+    return d
+
+
+def save_overrides(d):
+    with open(OVERRIDES, "w", encoding="utf-8") as f:
+        json.dump(d, f, indent=2, sort_keys=True)
+
+
+def admissible(root, root_set, open_co, base_freq, n_sents, exclude=()):
+    """Phase A for one root: corpus candidates through R4/R7/R8/R9/R12/R11.
+    `exclude` words never enter the pool (user bans, words taken elsewhere)."""
+    exclude = set(exclude)
+    cands = []
+    for word, cooc in open_co[root].items():
+        if word in root_set or word in exclude or not is_groundable(word):  # R4, R7
+            continue
+        cands.append((word, cooc,
+                      balanced_score(cooc, base_freq[root], base_freq[word], n_sents)))
+    cands.sort(key=lambda x: -x[2])
+    # R8/R9 default to checking only the top 40 and DROPPING the rest (their
+    # fail-safe). With R12 and R11 rejecting most of that window, plain words
+    # ranked below 40 never got a chance, so the window is widened here. Each
+    # judgement is cached, so this costs only the first build.
+    cands = filter_dimension(filter_compatible(root, cands, top_k=R8_WINDOW),
+                             top_k=R8_WINDOW)                            # R8, R9
+    screened = cands[:R12_POOL]
+    plain = r12_plain([c[0] for c in screened])                         # R12
+    pool = [c for c in screened if c[0] in plain][:R11_POOL]
+    keep = r11_facets(root, [c[0] for c in pool])                       # R11
+    return [c for c in pool if c[0] in keep]
+
+
 def build(roots, open_co, base_freq, n_sents):
     root_set = set(roots)
     # THREE PHASES, so no root wins a word just by being processed first.
@@ -226,31 +328,25 @@ def build(roots, open_co, base_freq, n_sents):
     # `chunky` before `retro` -- whose strongest word it is (35 co-occurrences,
     # the highest score in the tree) -- was even considered.
 
-    # A. every root's admissible candidates, through R4/R7/R8/R9/R12/R11
-    accepted = {}
-    for root in roots:
-        cands = []
-        for word, cooc in open_co[root].items():
-            if word in root_set or not is_groundable(word):           # R4, R7
-                continue
-            cands.append((word, cooc,
-                          balanced_score(cooc, base_freq[root], base_freq[word], n_sents)))
-        cands.sort(key=lambda x: -x[2])
-        # R8/R9 default to checking only the top 40 and DROPPING the rest
-        # (their fail-safe). With R12 and R11 now rejecting most of that
-        # window, plain words ranked below 40 never got a chance and three
-        # roots ran short, so the window is widened here. Each judgement is
-        # cached, so this costs only the first build.
-        cands = filter_dimension(filter_compatible(root, cands, top_k=R8_WINDOW),
-                                 top_k=R8_WINDOW)                        # R8, R9
-        screened = cands[:R12_POOL]
-        plain = r12_plain([c[0] for c in screened])                     # R12
-        pool = [c for c in screened if c[0] in plain][:R11_POOL]
-        keep = r11_facets(root, [c[0] for c in pool])                   # R11
-        accepted[root] = [c for c in pool if c[0] in keep]
+    ov = load_overrides()
+    # A. every root's admissible candidates, through R4/R7/R8/R9/R12/R11,
+    #    minus the words the user banned for that root
+    accepted = {root: admissible(root, root_set, open_co, base_freq, n_sents,
+                                 exclude=ov["banned"].get(root, []))
+                for root in roots}
+
+    # A2. a root the user curated keeps exactly the user's five words
+    claimed, picked = set(), {r: [] for r in roots}
+    for root, words in ov["pinned"].items():
+        if root not in picked:
+            continue
+        for w in words:
+            c = open_co[root].get(w, 0)
+            picked[root].append((w, c, balanced_score(c, base_freq[root],
+                                                       base_freq[w], n_sents)))
+            claimed.add(w)
 
     # B. contested words go to the root they score highest under (R10)
-    claimed, picked = set(), {r: [] for r in roots}
     offers = sorted(((score, root, word, cooc)
                      for root in roots for word, cooc, score in accepted[root]),
                     key=lambda x: -x[0])
@@ -293,7 +389,10 @@ def build(roots, open_co, base_freq, n_sents):
 
 
 def main(roots):
-    adj = load_adjectives() | set(roots)
+    # pinned words may be user choices outside the discovered vocabulary; scan
+    # them too, so their co-occurrence evidence is real rather than 0
+    pinned = {w for ws in load_overrides()["pinned"].values() for w in ws}
+    adj = load_adjectives() | set(roots) | pinned
     total, open_co, base_freq, n_sents, nfiles = scan(roots, adj)
     print(f"scanned {nfiles} cached pages, {n_sents} sentences")
     rows, short = build(roots, open_co, base_freq, n_sents)
@@ -342,5 +441,154 @@ def main(roots):
         print("  SHORT: " + "; ".join(short))
 
 
+def current_tree():
+    """{root: [L2 words]} from the ontology CSV, in file order."""
+    tree = {}
+    with open(P.ONTOLOGY_CSV, encoding="utf-8-sig") as f:
+        for r in csv.DictReader(f):
+            tree.setdefault(r["L1"], []).append(r["L2"])
+    return tree
+
+
+def audit():
+    """R13 over the current words: which ones read as measurements."""
+    tree = current_tree()
+    sc = r13_scores([w for ws in tree.values() for w in ws])
+    print("R13 kansei score (5 = clear impression, 1-2 = bare measurement)\n")
+    for root, ws in tree.items():
+        print(f"  {root:12} " + "  ".join(
+            f"{w}={sc[w]}{'' if sc[w] >= R13_OK else '!'}" for w in ws))
+    flagged = [(r, w) for r, ws in tree.items() for w in ws if sc[w] < R13_OK]
+    print(f"\n{len(flagged)} word(s) below {R13_OK}: "
+          + (", ".join(f"{r}/{w}" for r, w in flagged) or "none"))
+    return flagged
+
+
+PROPOSE_PROMPT = """You help curate a Kansei Engineering vocabulary for a shoe
+design app used by ordinary shoppers.
+
+ROOT: "{root}"
+
+List {n} everyday words a shopper would use for a shoe that is "{root}" --
+words for the IMPRESSION the shoe gives (its character, mood or style), each a
+distinct facet of "{root}" that a designer could make stronger or weaker
+through shape, material, colour or detailing.
+
+Do NOT list: bare measurements (thin, flat, wide, thick), price or durability
+words, technical jargon, the root itself, or any of these: {avoid}.
+
+Respond with ONLY JSON, no markdown: {{"words": ["word", ...]}}"""
+
+
+def propose(root, avoid, n=15):
+    """Claude's suggestions for a root: used where the corpus is thin on style
+    vocabulary (it is mostly performance reviews). Every suggestion is still
+    checked by the rules and shown with its corpus evidence."""
+    import semantic_compat as _sc
+    out = _sc.llm.ask_json(PROPOSE_PROMPT.format(
+        root=root, n=n, avoid=", ".join(sorted(avoid)) or "-"))
+    return [str(w).strip().lower() for w in (out.get("words") or [])
+            if str(w).strip()]
+
+
+def candidates(root, n=12):
+    """Replacement options for one root, from two sources:
+      corpus    co-occurs with the root and passes R4-R12 incl. the R11 facet
+                judge -- strongest evidence
+      proposed  suggested by Claude, then checked by R7/R8/R9/R12/R13; shown
+                with how often the corpus mentions it (0 = no corpus evidence)
+    The user chooses; nothing is changed here."""
+    tree = current_tree()
+    ov = load_overrides()
+    roots = list(tree)
+    used = {w for ws in tree.values() for w in ws}
+    banned = set(ov["banned"].get(root, []))
+    exclude = used | banned
+
+    proposed = [w for w in propose(root, exclude | set(roots)) if w not in exclude
+                and w not in roots and re.fullmatch(r"[a-z][a-z\-]+", w)]
+    _total, open_co, base_freq, n_sents, _n = scan(
+        roots, load_adjectives() | set(roots) | set(proposed))
+
+    corpus = admissible(root, set(roots), open_co, base_freq, n_sents, exclude=exclude)
+    corpus_words = {c[0] for c in corpus}
+    # R7 is a WordNet heuristic built to strip corpus noise; on Claude's style
+    # suggestions it misfires (it rejects `vintage`, `old-school`). For these it
+    # is reported, not enforced -- R8, R9 and R13 still apply.
+    prop = [w for w in proposed if w not in corpus_words]
+    prop_rows = [(w, open_co[root].get(w, 0), float(base_freq[w])) for w in prop]
+    prop_rows = filter_dimension(filter_compatible(root, prop_rows, top_k=R8_WINDOW),
+                                 top_k=R8_WINDOW)                        # R8, R9
+
+    words = [c[0] for c in corpus] + [c[0] for c in prop_rows]
+    k12, k13 = r12_scores(words), r13_scores(words)
+    corpus = sorted([c for c in corpus if k12[c[0]] >= R12_MIN and k13[c[0]] >= R13_OK],
+                    key=lambda c: -c[2])
+    # proposals: R13 must hold; R12 is shown so the user can judge plainness
+    prop_rows = sorted([c for c in prop_rows if k13[c[0]] >= R13_OK],
+                       key=lambda c: (-k12[c[0]], -c[2]))
+
+    print(f"replacement options for {root}")
+    print(f"  current: {', '.join(tree.get(root, []))}")
+    print(f"  banned:  {', '.join(sorted(banned)) or '-'}\n")
+    print("source\tword\tcooccur_with_root\tcorpus_mentions\tplain(R12)\tkansei(R13)\tR7")
+    for w, c, _sc in corpus[:n]:
+        print(f"corpus\t{w}\t{c}\t{base_freq[w]}\t{k12[w]}\t{k13[w]}\tpass")
+    for w, c, _f in prop_rows[:n]:
+        print(f"proposed\t{w}\t{c}\t{base_freq[w]}\t{k12[w]}\t{k13[w]}\t"
+              f"{'pass' if is_groundable(w) else 'fail (shown only)'}")
+    return corpus[:n], prop_rows[:n]
+
+
+def swap(root, pairs):
+    """Replace feature words of one root: pairs = [(old, new), ...]."""
+    tree = current_tree()
+    words = list(tree[root])
+    for old, new in pairs:
+        if old not in words:
+            raise SystemExit(f"{old!r} is not a feature word of {root}")
+        if any(new in ws for ws in tree.values()):
+            raise SystemExit(f"{new!r} is already used in the tree (R10)")
+        words[words.index(old)] = new
+    ov = load_overrides()
+    # Freeze every OTHER branch as it stands. Without this the rebuild below
+    # re-derives them, and a swap leaks: on 2026-10-27 freeing `thin` from retro
+    # let minimal take it, and the extra vocabulary shifted fashionable's
+    # ranking. A swap changes one branch, never its neighbours.
+    for r, ws in tree.items():
+        ov["pinned"].setdefault(r, ws)
+    banned = set(ov["banned"].get(root, [])) | {o for o, _ in pairs}
+    ov["banned"][root] = sorted(banned - set(words))
+    ov["pinned"][root] = words
+    save_overrides(ov)
+
+    # images on the removed paths no longer illustrate anything
+    import image_vetting as T
+    removed = {o for o, _ in pairs}
+    with T.image_table_lock("ontology.swap"):
+        if os.path.exists(P.IMAGES_TSV):
+            with open(P.IMAGES_TSV, encoding="utf-8-sig") as f:
+                rd = csv.DictReader(f, delimiter="\t")
+                fields, rows = rd.fieldnames, list(rd)
+            keep = [r for r in rows if not (r["L1"] == root and r["L2"] in removed)]
+            if len(keep) != len(rows):
+                with open(P.IMAGES_TSV, "w", newline="", encoding="utf-8-sig") as f:
+                    w = csv.DictWriter(f, fieldnames=fields, delimiter="\t",
+                                       extrasaction="ignore")
+                    w.writeheader()
+                    w.writerows(keep)
+            print(f"image rows removed for {root}/{sorted(removed)}: {len(rows) - len(keep)}")
+    print(f"{root}: banned {ov['banned'][root]}, pinned {words}; rebuilding...")
+    main(list(tree))
+
+
 if __name__ == "__main__":
-    main([w.lower() for w in sys.argv[1:]] or ROOTS)
+    args = sys.argv[1:]
+    if args[:1] == ["--audit"]:
+        audit()
+    elif args[:1] == ["--candidates"] and len(args) == 2:
+        candidates(args[1].lower())
+    elif args[:1] == ["--swap"] and len(args) >= 3:
+        swap(args[1].lower(), [tuple(a.lower().split("=", 1)) for a in args[2:]])
+    else:
+        main([w.lower() for w in args] or ROOTS)

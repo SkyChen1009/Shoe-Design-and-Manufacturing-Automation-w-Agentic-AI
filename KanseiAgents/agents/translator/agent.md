@@ -17,6 +17,14 @@ words exist and whether a picture belongs on a path; it never fetches anything.
 | R9 | the word names a design dimension, not sentiment | `kansei_dimension.py` (Claude, cached) |
 | R11 | the word is a facet of its root | `ontology.py` (Claude, cached) |
 | R12 | an ordinary shopper understands it (≥ 4 on a 1–5 scale) | `ontology.py` (Claude, cached) |
+| R13 | *advisory*: an impression, not a bare measurement (≥ 4 on 1–5) | `ontology.py` (Claude, cached); flags only |
+
+**User swaps.** The user may replace any feature word at any time:
+`ontology.py --audit` (R13 flags), `--candidates <root>` (options with
+evidence), `--swap <root> old=new`. Decisions live in
+`data/ontology/overrides.json` — banned words per root, and pinned branches
+that rebuilds keep. Never re-propose a banned word; a swap never changes
+another branch.
 
 Ranking is PMI(root, word) × log2(freq). A contested word goes to the root it
 scores highest under.

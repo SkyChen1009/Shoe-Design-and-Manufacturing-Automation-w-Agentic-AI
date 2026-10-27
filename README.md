@@ -20,7 +20,7 @@ This pipeline connects those words to geometry:
   poll: 5 contrasting images  →  the user shows what the word means to THEM   (planned)
         │
         ▼
-  5 feature words per root    →  e.g. retro → chunky, thin, puffy, slim, flat
+  5 feature words per root    →  e.g. retro → chunky, vintage, chic, slim, colorful
         │
         ▼
   vetted reference images     →  one per path, judged and background-removed
