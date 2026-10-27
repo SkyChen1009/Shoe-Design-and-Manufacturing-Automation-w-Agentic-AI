@@ -9,9 +9,10 @@ FLOW, PER PATH (root, L2)
           URL already used anywhere?   skip      (global uniqueness, free)
           ONE vision call answers
               the photo checks           v_verdict()   product photo, no person,
-                                                       no overlay, clean, legible,
-                                                       has a side profile
-              the word checks            word_gate()   L2 shown, root not denied
+                                                       legible whole shoe, side
+                                                       profile, not a lineup
+              the style check            word_gate()   search title or model shows
+                                                       a word; not both denied
           prune to one clean shoe        local
           perceptual-hash duplicate?     local
       the FIRST candidate that passes is attached; the path is done
@@ -203,7 +204,6 @@ VLM_MODEL = "gpt-4o-mini"
 VET_VERSION = 5        # in the cache key; bump when the prompt or a rule changes
 CLOSENESS_MIN = 4      # with a user reading: 1-5 closeness to the chosen poll
                        # images that a candidate needs to pass
-MIN_CONFIDENCE = 0.6
 VET_WORKERS = 4        # candidates judged in parallel. The first pass wins, so a
                        # bigger batch mostly buys calls whose answer is not needed
 PHASH_THRESHOLD = 6  # max Hamming distance (of 64 bits) to count as "same image"
@@ -412,41 +412,46 @@ def build_prompt(words=None, refs=None, root=None, style=False):
     return body
 
 
-def word_gate(vlm, root, feature):
-    """The word rule, as ONE PURE FUNCTION over the model's answer.
+def _in_title(word, title):
+    """`word` appears in the search result's title (old-school ~ old school)."""
+    t = " " + re.sub(r"[^a-z]+", " ", (title or "").lower()) + " "
+    return (" " + re.sub(r"[^a-z]+", " ", word.lower()).strip() + " ") in t
 
-    Paths are (root, L2) since 2026-10-22. The L2 word is what tells the five
-    paths of a root apart, so it must be confirmed; the root only has to not be
-    denied -- the image was searched for under it, and "n/a" on a style word is
-    common and honest.
+
+def word_gate(vlm, root, feature, title=""):
+    """The style rule, as ONE PURE FUNCTION. RELAXED 2026-10-28 (user decision).
+
+    The search already asked for these exact words, and a result that carries
+    them almost always shows them; a vision model's reading of a STYLE word
+    ("vintage", "retro") is the weaker evidence -- it rejected plain retro
+    product shots as "not retro" and new vintage-style shoes as "not vintage".
+    So the model is a sanity check, not the judge:
+
+      reject  when the model says BOTH words clearly do not apply
+      pass    when the model confirms at least one word, OR the result's
+              title contains at least one (the search's own evidence)
+      reject  otherwise -- no evidence of the style at all
+
+    With no `feature` (a poll set, root only) the same logic runs on the root.
     """
     got = {str(k).lower(): str(v).strip().lower()
            for k, v in ((vlm or {}).get("words") or {}).items()}
-    if not feature:
-        # a root-only path (a poll set): the root itself must be shown
-        v_root = got.get(root.lower(), "n/a")
-        return {"words": {root: v_root},
-                "words_confirmed": [root] if v_root == "yes" else [],
-                "words_unconfirmed": [] if v_root == "yes" else [root],
-                "words_na": [root] if v_root == "n/a" else [],
-                "gate_margin": 1.0 if v_root == "yes" else 0.0,
-                "reject_reason": None if v_root == "yes" else f"root_not_shown:{root}={v_root}"}
-    v_root = got.get(root.lower(), "n/a")
-    v_feat = got.get(feature.lower(), "n/a")
-    words = [root, feature]
-    verdict = {root: v_root, feature: v_feat}
+    words = [w for w in (root, feature) if w]
+    verdict = {w: got.get(w.lower(), "n/a") for w in words}
     confirmed = [w for w in words if verdict[w] == "yes"]
-    determinable = [w for w in words if verdict[w] in ("yes", "no")]
-    if v_root == "no":
-        reason = f"root_denied:{root}"
-    elif v_feat != "yes":
-        reason = f"feature_not_shown:{feature}={v_feat}"
-    else:
+    in_title = [w for w in words if _in_title(w, title)]
+    if all(verdict[w] == "no" for w in words):
+        reason = "style_denied:" + "+".join(words)
+    elif confirmed or in_title:
         reason = None
+    else:
+        reason = "no_style_evidence"
+    determinable = [w for w in words if verdict[w] in ("yes", "no")]
     return {"words": verdict,
             "words_confirmed": confirmed,
             "words_unconfirmed": [w for w in words if w not in confirmed],
             "words_na": [w for w in words if verdict[w] == "n/a"],
+            "words_in_title": in_title,
             "gate_margin": (round(len(confirmed) / len(determinable), 2)
                             if determinable else 0.0),
             "reject_reason": reason}
@@ -547,12 +552,12 @@ def v_verdict(vlm):
         r = "not_product_photo"
     elif f["has_human"]:
         r = "worn_or_human_present"
-    elif f["has_overlay"]:
-        r = "text_or_graphic_overlay"
+    # RELAXED 2026-10-28 (user decision): a rule rejects only if it breaks
+    # extracting the shoe's parameters. A busy background or a caption does
+    # not -- prune() isolates the shoe, and if it cannot, prune itself rejects.
+    # Overlay, background and the model's confidence are recorded, not gated.
     elif not f["structure_clear"]:
         r = "structure_unclear"
-    elif not f["background_clean"]:
-        r = "background_not_clean"
     elif view not in VIEW_ACCEPT:
         r = f"view:{view}"
     elif SINGLE_SHOE_REQUIRED and shoe_count < 1:
@@ -572,8 +577,6 @@ def v_verdict(vlm):
         r = f"lineup:{shoe_count}_shoes"
     elif not f["shoe_dominates"]:
         r = "shoe_not_dominant"
-    elif f["confidence"] < MIN_CONFIDENCE:
-        r = f"low_confidence:{f['confidence']:.2f}"
     else:
         r = None
 
@@ -612,70 +615,125 @@ def classify_image(image_bytes, mime, client, words=None, reading=None, style=Fa
     return json.loads(text)
 
 
+_RAW_FIELDS = ("shoe_count", "has_human", "has_overlay", "is_product_photo",
+               "structure_clear", "background_clean", "view_quality",
+               "shoe_dominates", "has_logo", "confidence", "words",
+               "closeness", "style")
+
+
+def _cached_raw(entry):
+    """The model's raw answer from a cache entry. Entries written before
+    2026-10-28 stored only the decision, so the answer is rebuilt from the
+    normalised fields they kept (same names)."""
+    if "raw" in entry:
+        return entry["raw"]
+    if "view_quality" not in entry:
+        return None                       # an error entry: never judged
+    return {k: entry[k] for k in _RAW_FIELDS if k in entry}
+
+
 def vet_candidate(cand, vlm_client, row=None, reading=None, style=False):
     """Judge ONE downloaded candidate with ONE vision call. Cached.
 
-    `cand` comes from `acquire.fetch_batch`: {url, bytes, mime, reachable, ...}.
-    With `row` ({L1, L2}) the same call also checks the path's words, and the
-    cache key includes the path -- one image can pass for one path and not
-    another. Without `row` only the photo checks run (used for generated
-    design images).
+    The cache keeps the model's RAW answer; the decision is re-derived from it
+    with the current rules every time, so relaxing or tightening a rule never
+    pays for the same judgement twice. A call is made only when there is no
+    answer yet, or the cached one lacks something this call needs (word
+    verdicts, closeness, style).
+
+    `cand` comes from `acquire.fetch_batch`: {url, bytes, mime, title, ...}.
+    `row` ({L1, L2}) adds the style words; `reading` adds closeness to a user's
+    poll picks; `style` asks for a one-line style description.
     """
     url = cand["url"]
     words = [w for w in (row["L1"], row.get("L2", "")) if w] if row else None
+    # Key format: url::words[::r=<reading>][::style]::v<n>. The optional parts
+    # appear only when used, so a plain path judgement keeps the key it had
+    # before readings existed and its paid-for answer stays reachable.
     key = _hash(url + "::" + ("|".join(words) if words else "-")
-                + "::" + ((reading or {}).get("id") or "-")
+                + (f"::r={reading['id']}" if reading else "")
                 + ("::style" if style else "") + f"::v{VET_VERSION}")
     cache_path = os.path.join(CACHE_VLM, f"{key}.json")
+
+    entry = None
     if os.path.exists(cache_path):
         with open(cache_path, encoding="utf-8") as f:
-            return json.load(f)
+            entry = json.load(f)
+        if entry.get("reason") and "view_quality" not in entry and "raw" not in entry:
+            return entry                  # unreachable / unsupported / corrupt
+    raw = _cached_raw(entry) if entry else None
+    need = (raw is None
+            or (words and "words" not in raw)
+            or (reading and "closeness" not in raw)
+            or (style and "style" not in raw))
 
-    def done(result):
-        with open(cache_path, "w", encoding="utf-8") as f:
-            json.dump(result, f)
-        return result
+    if need:
+        if not cand.get("reachable"):
+            out = {"url": url, "reachable": False,
+                   "reason": cand.get("reason", "unreachable")}
+            _write(cache_path, out)
+            return out
+        img_bytes, mime = cand["bytes"], cand["mime"]
+        if mime not in VLM_SUPPORTED_MIME:
+            out = {"url": url, "reachable": True, "reason": f"unsupported_format: {mime}"}
+            _write(cache_path, out)
+            return out
+        try:
+            raw = classify_image(img_bytes, mime, vlm_client, words, reading, style)
+        except Exception as e:
+            # not cached: a failed call says nothing about the image
+            return {"url": url, "reachable": True, "reason": f"vlm_failed: {e}"}
+        # a field the model left out is stored empty, so the next read does
+        # not mistake "answered without it" for "never asked" and pay again
+        if words:
+            raw.setdefault("words", {})
+        if reading:
+            raw.setdefault("closeness", 0)
+        if style:
+            raw.setdefault("style", "")
+        try:
+            phash = str(imagehash.phash(Image.open(BytesIO(img_bytes))))
+        except Exception as e:
+            out = {"url": url, "reachable": True, "reason": f"corrupt_image: {e}"}
+            _write(cache_path, out)
+            return out
+        _write(cache_path, {"url": url, "raw": raw, "phash": phash})
+    else:
+        phash = entry.get("phash")
+    return decide(cand, raw, phash, row, reading, style)
 
-    result = {"url": url}
-    if not cand.get("reachable"):
-        return done(dict(result, reachable=False,
-                         reason=cand.get("reason", "unreachable")))
-    img_bytes, mime = cand["bytes"], cand["mime"]
-    if mime not in VLM_SUPPORTED_MIME:
-        return done(dict(result, reachable=True, reason=f"unsupported_format: {mime}"))
 
-    try:
-        vlm = classify_image(img_bytes, mime, vlm_client, words, reading, style)
-    except Exception as e:
-        # not cached: a failed call says nothing about the image
-        return dict(result, reachable=True, reason=f"vlm_failed: {e}")
+def _write(path, obj):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f)
 
-    try:
-        phash = str(imagehash.phash(Image.open(BytesIO(img_bytes))))
-    except Exception as e:
-        return done(dict(result, reachable=True, reason=f"corrupt_image: {e}"))
 
-    result.update(reachable=True, phash=phash)
-    result.update(v_verdict(vlm))
+def decide(cand, raw, phash, row=None, reading=None, style=False):
+    """Apply today's rules to a model answer. Pure apart from prune()."""
+    result = {"url": cand["url"], "reachable": True, "phash": phash}
+    result.update(v_verdict(raw))
     if result["reject_reason"] is None and row:
-        g = word_gate(vlm, row["L1"], row.get("L2", ""))
+        g = word_gate(raw, row["L1"], row.get("L2", ""), cand.get("title", ""))
         result.update({k: v for k, v in g.items() if k != "reject_reason"})
         result["reject_reason"] = g["reject_reason"]
     if reading:
         try:
-            result["closeness"] = int(vlm.get("closeness"))
+            result["closeness"] = int(raw.get("closeness"))
         except (TypeError, ValueError):
             result["closeness"] = 0
         if result["reject_reason"] is None and result["closeness"] < CLOSENESS_MIN:
             result["reject_reason"] = f"not_this_users_reading:{result['closeness']}"
     if style:
-        result["style"] = str(vlm.get("style") or "")[:120]
+        result["style"] = str(raw.get("style") or "")[:120]
     result["accept"] = result["reject_reason"] is None
 
-    # prune to a single centred subject; a shoe that cannot be framed cleanly
-    # would mislead Meshy about scale, so a prune failure rejects
+    # prune to a single centred subject; a shoe that cannot be isolated would
+    # mislead the parameter extraction and Meshy, so a prune failure rejects
     if result["accept"]:
-        png, pinfo = prune(img_bytes,
+        if not cand.get("bytes"):
+            result.update(accept=False, reject_reason="prune:no_bytes")
+            return result
+        png, pinfo = prune(cand["bytes"],
                            background_uniform=result.get("background_uniform", True),
                            expect_shoes=result["shoe_count"])
         result["prune"] = pinfo
@@ -683,13 +741,13 @@ def vet_candidate(cand, vlm_client, row=None, reading=None, style=False):
             result["accept"] = False
             result["reject_reason"] = "prune:" + str(pinfo.get("reason"))
         else:
-            name = hashlib.sha1(url.encode()).hexdigest() + ".png"
+            name = hashlib.sha1(cand["url"].encode()).hexdigest() + ".png"
             with open(os.path.join(ASSETS, name), "wb") as af:
                 af.write(png)
             result["asset"] = name
             result["trimmed"] = pinfo.get("trimmed", False)
             result["fused"] = pinfo.get("fused", False)
-    return done(result)
+    return result
 
 
 def phash_is_duplicate(phash_hex, used_phashes):

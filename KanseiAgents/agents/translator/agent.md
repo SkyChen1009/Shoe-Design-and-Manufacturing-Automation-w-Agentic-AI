@@ -47,9 +47,19 @@ scores highest under.
 
 ## The image rule
 
-A candidate passes when the photo checks pass (real product photo, no person,
-no overlay, legible structure, clean background, has a side profile) **and**
-the L2 word is confirmed **and** the root is not denied (`word_gate()`).
+Only what breaks parameter extraction rejects (relaxed 2026-10-28): a candidate
+passes when it is a real product photo, with no person, the whole shoe legible,
+a side profile, not a lineup, the shoe the main subject, **and** it can be
+pruned to one clean shoe. Background, overlays and model confidence are
+recorded only.
+
+Style (`word_gate()`): the search asked for these exact words, so the search is
+the main evidence and the vision model a sanity check — pass when the model
+confirms at least one of root / L2 **or** the result title contains one; reject
+only when the model denies both, or there is no evidence at all.
+
+The cache keeps the model's raw answer and re-applies the current rules on
+every read, so changing a rule never pays for the same judgement twice.
 
 ## Boundaries
 

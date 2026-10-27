@@ -31,6 +31,7 @@ from that.
 | 2026-10-27 | The user does not see how the system read their choice; no CLIP pre-filter by default | |
 | 2026-10-27 | Feature words must be impressions, not measurements; retro: thin→vintage, puffy→colorful, flat→chic | R13 + overrides.json |
 | 2026-10-27 | Image detail stays high; brand logos are not removed (save cost) | |
+| 2026-10-28 | Rely less on the LLM's reading of style words; drop rules that do not affect parameter extraction | style passes on search-title or model evidence; background/overlay/confidence recorded only |
 
 ---
 

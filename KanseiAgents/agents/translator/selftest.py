@@ -26,30 +26,26 @@ def eq(label, got, want):
     if not ok:
         fails.append((label, got, want))
 
-print("--- word_gate: L2 must be shown, root must not be denied ---")
+print("--- word_gate (relaxed): search evidence first, model as a sanity check ---")
 def V(**kw):
     return {"words": kw}
 
-g = T.word_gate(V(retro="yes", chunky="yes"), "retro", "chunky")
-eq("both confirmed -> PASS", g["reject_reason"], None)
-eq("  margin", g["gate_margin"], 1.0)
-g = T.word_gate(V(retro="n/a", chunky="yes"), "retro", "chunky")
-eq("root n/a, L2 yes -> PASS (a style word is often not settleable)", g["reject_reason"], None)
-eq("  n/a counts as unconfirmed", g["words_unconfirmed"], ["retro"])
-g = T.word_gate(V(retro="no", chunky="yes"), "retro", "chunky")
-eq("root DENIED -> FAIL", g["reject_reason"], "root_denied:retro")
-g = T.word_gate(V(retro="yes", chunky="n/a"), "retro", "chunky")
-eq("L2 not settleable -> FAIL", g["reject_reason"], "feature_not_shown:chunky=n/a")
-g = T.word_gate(V(retro="yes", chunky="no"), "retro", "chunky")
-eq("L2 denied -> FAIL", g["reject_reason"], "feature_not_shown:chunky=no")
-g = T.word_gate({}, "retro", "chunky")
-eq("no word answers at all -> FAIL, never a free pass", g["reject_reason"] is not None, True)
-g = T.word_gate(V(Retro="YES", Chunky=" Yes "), "retro", "chunky")
-eq("case and whitespace in the answer are tolerated", g["reject_reason"], None)
-g = T.word_gate(V(retro="yes"), "retro", "")
-eq("root-only path (poll set): root shown -> PASS", g["reject_reason"], None)
-g = T.word_gate(V(retro="n/a"), "retro", "")
-eq("root-only path: root not shown -> FAIL", g["reject_reason"], "root_not_shown:retro=n/a")
+G = lambda v, t="": T.word_gate(v, "retro", "vintage", t)["reject_reason"]
+eq("model confirms both -> PASS", G(V(retro="yes", vintage="yes")), None)
+eq("model confirms one -> PASS", G(V(retro="yes", vintage="no")), None)
+eq("model n/a on both, title has a word -> PASS",
+   G(V(retro="n/a", vintage="n/a"), "Barefoot Sneakers Retro Run"), None)
+eq("model denies both -> FAIL, even if the title has them",
+   G(V(retro="no", vintage="no"), "Vintage Retro Sneaker"), "style_denied:retro+vintage")
+eq("no evidence anywhere -> FAIL",
+   G(V(retro="n/a", vintage="no"), "Classic Leather Shoe"), "no_style_evidence")
+eq("hyphenated words match spaced titles",
+   T.word_gate(V(), "retro", "old-school", "Old School Runner")["words_in_title"], ["old-school"])
+eq("no word answers, no title -> FAIL", G({}), "no_style_evidence")
+eq("root-only (poll set): title has the root -> PASS",
+   T.word_gate(V(retro="n/a"), "retro", "", "OS Retro Sneaker")["reject_reason"], None)
+eq("root-only: model denies the root -> FAIL",
+   T.word_gate(V(retro="no"), "retro", "", "Retro")["reject_reason"], "style_denied:retro")
 
 print("\n--- build_prompt: one call carries both checks ---")
 p2 = T.build_prompt(["retro", "chunky"])
@@ -148,10 +144,12 @@ eq("outsole/top-down still rejected",
 # the three images the v2 trace wrongly attached
 eq("`plush`  worn pair on feet -> reject",
    V(shoe_count=2, has_human=True)["reject_reason"], "worn_or_human_present")
-eq("`responsive`  banner with headline -> reject",
-   V(shoe_count=2, has_overlay=True)["reject_reason"], "text_or_graphic_overlay")
-eq("`serious`  shoe on box + wallpaper -> reject",
-   V(background_clean=False)["reject_reason"], "background_not_clean")
+# relaxed 2026-10-28: these do not affect parameter extraction -- recorded only
+eq("overlay -> ACCEPTED, recorded (relaxed)",
+   (V(has_overlay=True)["reject_reason"], V(has_overlay=True)["has_overlay"]), (None, True))
+eq("busy background -> ACCEPTED, recorded (prune decides)",
+   (V(background_clean=False)["reject_reason"], V(background_clean=False)["background_clean"]),
+   (None, False))
 
 # v2.3: the count no longer gates -- recorded, never rejecting
 eq("pair -> ACCEPTED (count relaxed)", V(shoe_count=2)["reject_reason"], None)
@@ -170,8 +168,7 @@ eq("worn pair still rejected (occlusion, not count)",
 
 eq("blurred / cut-off shoe -> reject",
    V(structure_clear=False)["reject_reason"], "structure_unclear")
-eq("low confidence -> reject",
-   V(confidence=0.4)["reject_reason"], "low_confidence:0.40")
+eq("low model confidence -> ACCEPTED (relaxed)", V(confidence=0.4)["reject_reason"], None)
 
 # legacy cache entries must not crash
 eq("legacy bool view maps to 'full'",
