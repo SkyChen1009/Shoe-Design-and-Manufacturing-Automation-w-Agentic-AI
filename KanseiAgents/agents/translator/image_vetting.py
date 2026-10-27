@@ -201,6 +201,8 @@ MAX_GATE_ERRORS = 5    # consecutive failed vision calls before the run gives up
                        # search on every remaining path to commit nothing
 VLM_MODEL = "gpt-4o-mini"
 VET_VERSION = 5        # in the cache key; bump when the prompt or a rule changes
+CLOSENESS_MIN = 4      # with a user reading: 1-5 closeness to the chosen poll
+                       # images that a candidate needs to pass
 MIN_CONFIDENCE = 0.6
 VET_WORKERS = 4        # candidates judged in parallel. The first pass wins, so a
                        # bigger batch mostly buys calls whose answer is not needed
@@ -290,6 +292,9 @@ OUT_FIELDS = [
                           # the absolute rater, so it can carry no regression.
                           # Ordinal and WITHIN-BRANCH: comparable down a branch,
                           # never across two branches
+    # ── v5 (2026-10-27): the poll ─────────────────────────────────────────
+    "Reading",            # id of the user reading (poll answer) this image was
+                          # found under; empty = the generic, poll-free search
 ]
 
 VLM_PROMPT = """You are vetting a candidate image for a footwear design ontology.
@@ -364,15 +369,47 @@ WORD_QUESTION = """
 """
 
 
-def build_prompt(words=None):
-    """The vetting prompt; with `words`, the word question is folded in so one
-    call answers both the photo checks and the word checks."""
-    if not words:
-        return VLM_PROMPT.format(word_question="", word_json="")
-    keys = ", ".join(f'"{w}": "yes|no|n/a"' for w in words)
-    return VLM_PROMPT.format(
-        word_question=WORD_QUESTION.format(words=", ".join(f'"{w}"' for w in words)),
-        word_json=f', "words": {{{keys}}}')
+REFS_PREAMBLE = """You will see {total} images. The FIRST {n_pos} show shoes this
+user chose as what "{root}" means to them; the next {n_neg} were shown to the
+user and NOT chosen. The LAST image is the candidate, and every question below
+is about the LAST image.
+
+"""
+
+CLOSENESS_QUESTION = """
+11. CLOSENESS: how close is the candidate's style to the CHOSEN reference
+    shoes rather than the not-chosen ones? 5 = clearly like the chosen ones,
+    3 = in between, 1 = clearly like the not-chosen ones.
+"""
+
+STYLE_QUESTION = """
+12. STYLE: describe the shoe's style in at most 12 plain words (era, silhouette,
+    materials, colour) -- no brand or model names.
+"""
+
+
+def build_prompt(words=None, refs=None, root=None, style=False):
+    """The vetting prompt. One call answers every question asked of it:
+    the photo checks always; the word checks with `words`; closeness to a
+    user's poll picks with `refs` = (n_positive, n_negative); a short style
+    line with `style` (used when building poll sets)."""
+    extra_q, extra_j = "", ""
+    if words:
+        keys = ", ".join(f'"{w}": "yes|no|n/a"' for w in words)
+        extra_q += WORD_QUESTION.format(words=", ".join(f'"{w}"' for w in words))
+        extra_j += f', "words": {{{keys}}}'
+    if refs:
+        extra_q += CLOSENESS_QUESTION
+        extra_j += ', "closeness": <1-5>'
+    if style:
+        extra_q += STYLE_QUESTION
+        extra_j += ', "style": "<at most 12 words>"'
+    body = VLM_PROMPT.format(word_question=extra_q, word_json=extra_j)
+    if refs:
+        n_pos, n_neg = refs
+        body = REFS_PREAMBLE.format(total=n_pos + n_neg + 1, n_pos=n_pos,
+                                    n_neg=n_neg, root=root or "this word") + body
+    return body
 
 
 def word_gate(vlm, root, feature):
@@ -385,6 +422,15 @@ def word_gate(vlm, root, feature):
     """
     got = {str(k).lower(): str(v).strip().lower()
            for k, v in ((vlm or {}).get("words") or {}).items()}
+    if not feature:
+        # a root-only path (a poll set): the root itself must be shown
+        v_root = got.get(root.lower(), "n/a")
+        return {"words": {root: v_root},
+                "words_confirmed": [root] if v_root == "yes" else [],
+                "words_unconfirmed": [] if v_root == "yes" else [root],
+                "words_na": [root] if v_root == "n/a" else [],
+                "gate_margin": 1.0 if v_root == "yes" else 0.0,
+                "reject_reason": None if v_root == "yes" else f"root_not_shown:{root}={v_root}"}
     v_root = got.get(root.lower(), "n/a")
     v_feat = got.get(feature.lower(), "n/a")
     words = [root, feature]
@@ -535,19 +581,30 @@ def v_verdict(vlm):
     return f
 
 
-def classify_image(image_bytes, mime, client, words=None):
-    """One vision call. Temperature 0, so the same image gets the same answer."""
+def classify_image(image_bytes, mime, client, words=None, reading=None, style=False):
+    """One vision call. Temperature 0, so the same image gets the same answer.
+
+    With `reading` ({"root", "positives", "negatives"}: lists of (bytes, mime))
+    the user's poll picks go in first as LOW-detail thumbnails (~2,800 tokens
+    each on gpt-4o-mini), then the candidate at full detail.
+    """
     b64 = base64.b64encode(image_bytes).decode()
+    content, refs = [], None
+    if reading:
+        pos, neg = reading["positives"], reading["negatives"]
+        refs = (len(pos), len(neg))
+        for rb, rm in list(pos) + list(neg):
+            content.append({"type": "image_url", "image_url": {
+                "url": f"data:{rm};base64,{base64.b64encode(rb).decode()}",
+                "detail": "low"}})
+    prompt = build_prompt(words, refs=refs,
+                          root=(reading or {}).get("root"), style=style)
+    content = ([{"type": "text", "text": prompt}] + content
+               + [{"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}}])
     resp = client.chat.completions.create(
         model=VLM_MODEL, temperature=0,
-        messages=[{
-            "role": "user",
-            "content": [
-                {"type": "text", "text": build_prompt(words)},
-                {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}},
-            ],
-        }],
-        max_tokens=320,
+        messages=[{"role": "user", "content": content}],
+        max_tokens=380,
     )
     text = resp.choices[0].message.content.strip()
     text = re.sub(r"^```(?:json)?\s*", "", text)
@@ -555,7 +612,7 @@ def classify_image(image_bytes, mime, client, words=None):
     return json.loads(text)
 
 
-def vet_candidate(cand, vlm_client, row=None):
+def vet_candidate(cand, vlm_client, row=None, reading=None, style=False):
     """Judge ONE downloaded candidate with ONE vision call. Cached.
 
     `cand` comes from `acquire.fetch_batch`: {url, bytes, mime, reachable, ...}.
@@ -565,8 +622,10 @@ def vet_candidate(cand, vlm_client, row=None):
     design images).
     """
     url = cand["url"]
-    words = [row["L1"], row["L2"]] if row else None
-    key = _hash(url + "::" + ("|".join(words) if words else "-") + f"::v{VET_VERSION}")
+    words = [w for w in (row["L1"], row.get("L2", "")) if w] if row else None
+    key = _hash(url + "::" + ("|".join(words) if words else "-")
+                + "::" + ((reading or {}).get("id") or "-")
+                + ("::style" if style else "") + f"::v{VET_VERSION}")
     cache_path = os.path.join(CACHE_VLM, f"{key}.json")
     if os.path.exists(cache_path):
         with open(cache_path, encoding="utf-8") as f:
@@ -586,7 +645,7 @@ def vet_candidate(cand, vlm_client, row=None):
         return done(dict(result, reachable=True, reason=f"unsupported_format: {mime}"))
 
     try:
-        vlm = classify_image(img_bytes, mime, vlm_client, words)
+        vlm = classify_image(img_bytes, mime, vlm_client, words, reading, style)
     except Exception as e:
         # not cached: a failed call says nothing about the image
         return dict(result, reachable=True, reason=f"vlm_failed: {e}")
@@ -599,9 +658,18 @@ def vet_candidate(cand, vlm_client, row=None):
     result.update(reachable=True, phash=phash)
     result.update(v_verdict(vlm))
     if result["reject_reason"] is None and row:
-        g = word_gate(vlm, row["L1"], row["L2"])
+        g = word_gate(vlm, row["L1"], row.get("L2", ""))
         result.update({k: v for k, v in g.items() if k != "reject_reason"})
         result["reject_reason"] = g["reject_reason"]
+    if reading:
+        try:
+            result["closeness"] = int(vlm.get("closeness"))
+        except (TypeError, ValueError):
+            result["closeness"] = 0
+        if result["reject_reason"] is None and result["closeness"] < CLOSENESS_MIN:
+            result["reject_reason"] = f"not_this_users_reading:{result['closeness']}"
+    if style:
+        result["style"] = str(vlm.get("style") or "")[:120]
     result["accept"] = result["reject_reason"] is None
 
     # prune to a single centred subject; a shoe that cannot be framed cleanly
@@ -695,18 +763,21 @@ def table_row(row, acc):
         "Shoe_Count": acc.get("shoe_count", ""),
         "Trimmed": 1 if acc.get("trimmed") else 0,
         "Fused": 1 if acc.get("fused") else 0,
+        "Reading": acc.get("reading", ""),
     }
     return [v.get(k, "") for k in OUT_FIELDS]
 
 
 def fill_path(row, client, used_urls, used_hashes, ring=None, want=TARGET_PER_PATH,
-              log=None, errors=None):
+              log=None, errors=None, reading=None, queries=None, style=False):
     """Find up to `want` images for one path. Returns the accepted candidates.
 
     `used_urls` / `used_hashes` are updated in place, so a caller filling many
     paths keeps every image globally unique. `log(path, url, round, reason)`
     receives each rejection; `errors` is a one-item list counting consecutive
-    failed vision calls across paths.
+    failed vision calls across paths. `reading` (a user's poll answer, see
+    agents/lead/poll.py) adds the closeness check; `queries` replaces the
+    template search ladder.
     """
     errors = errors if errors is not None else [0]
     path = (row["L1"], row["L2"])
@@ -714,7 +785,7 @@ def fill_path(row, client, used_urls, used_hashes, ring=None, want=TARGET_PER_PA
     for rnd in range(1, MAX_ATTACH_ROUNDS + 1):
         if len(out) >= want:
             break
-        query, metas = acquire.search_round(row, rnd, ring=ring)
+        query, metas = acquire.search_round(row, rnd, ring=ring, queries=queries)
         if query is None:
             break                                   # ladder exhausted
         pos = 0
@@ -726,7 +797,8 @@ def fill_path(row, client, used_urls, used_hashes, ring=None, want=TARGET_PER_PA
             if not batch:
                 continue
             with ThreadPoolExecutor(max_workers=VET_WORKERS) as pool:
-                results = list(pool.map(lambda c: vet_candidate(c, client, row), batch))
+                results = list(pool.map(
+                    lambda c: vet_candidate(c, client, row, reading, style), batch))
             for cand, res in zip(batch, results):
                 url = cand["url"]
                 reason = res.get("reason") or ""
@@ -754,7 +826,8 @@ def fill_path(row, client, used_urls, used_hashes, ring=None, want=TARGET_PER_PA
                 used_hashes.append((res.get("phash"), url))
                 out.append(dict(res, query=query, round=rnd,
                                 title=cand.get("title", "")[:90],
-                                source=cand.get("source", "")))
+                                source=cand.get("source", ""),
+                                reading=(reading or {}).get("id", "")))
                 if len(out) >= want:
                     break
     return out
@@ -788,6 +861,8 @@ def _run(limit=None, start=0):
             used_urls.add(r["Image_URL"])
             if r.get("Phash"):
                 used_hashes.append((r["Phash"], r["Image_URL"]))
+            if r.get("Reading"):
+                continue          # a reading's image does not fill the generic path
             counts[(r["L1"], r["L2"])] = counts.get((r["L1"], r["L2"]), 0) + 1
         done = {k for k, c in counts.items() if c >= TARGET_PER_PATH}
 

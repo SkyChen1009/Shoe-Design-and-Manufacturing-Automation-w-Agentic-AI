@@ -15,6 +15,7 @@ ENV_DIR = ROOT                                        # .env lives here
 
 # ── agents (code) ──────────────────────────────────────────────────────
 AGENTS = os.path.join(ROOT, "agents")
+LEAD = os.path.join(AGENTS, "lead")
 TREND = os.path.join(AGENTS, "trend")
 TRANSLATOR = os.path.join(AGENTS, "translator")
 VISUAL = os.path.join(AGENTS, "visual")
@@ -40,6 +41,8 @@ FAILED_LOG = os.path.join(IMAGES_DIR, "kansei_target_search_failed.jsonl")
 ASSETS = os.path.join(IMAGES_DIR, "assets")           # pruned, Meshy-ready PNGs
 
 CORPUS = os.path.join(DATA, "corpus")                 # cached review pages (HTML)
+POLL = os.path.join(DATA, "poll")                     # one folder per root: the shared
+                                                      # poll set, its history, readings
 
 CACHE = os.path.join(DATA, "cache")                   # paid-for API results
 CACHE_SERPER = os.path.join(CACHE, "serper")
@@ -54,6 +57,6 @@ DESIGNS = os.path.join(GENERATED, "designs")          # design images + index
 MESHES = os.path.join(GENERATED, "meshes")
 OVERLAYS = os.path.join(GENERATED, "overlays")
 
-for _d in (TREND, TRANSLATOR, VISUAL, MESH, RUNTIME):
+for _d in (LEAD, TREND, TRANSLATOR, VISUAL, MESH, RUNTIME):
     if _d not in sys.path:
         sys.path.insert(0, _d)

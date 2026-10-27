@@ -46,12 +46,21 @@ g = T.word_gate({}, "retro", "chunky")
 eq("no word answers at all -> FAIL, never a free pass", g["reject_reason"] is not None, True)
 g = T.word_gate(V(Retro="YES", Chunky=" Yes "), "retro", "chunky")
 eq("case and whitespace in the answer are tolerated", g["reject_reason"], None)
+g = T.word_gate(V(retro="yes"), "retro", "")
+eq("root-only path (poll set): root shown -> PASS", g["reject_reason"], None)
+g = T.word_gate(V(retro="n/a"), "retro", "")
+eq("root-only path: root not shown -> FAIL", g["reject_reason"], "root_not_shown:retro=n/a")
 
 print("\n--- build_prompt: one call carries both checks ---")
 p2 = T.build_prompt(["retro", "chunky"])
 eq("word question present with words", '"chunky"' in p2 and "10. WORDS" in p2, True)
 eq("JSON asks for the words", '"words": {"retro": "yes|no|n/a"' in p2, True)
 eq("no word question without words", "10. WORDS" in T.build_prompt(), False)
+p3 = T.build_prompt(["retro", "vintage"], refs=(2, 3), root="retro", style=True)
+eq("with a reading: preamble names the reference counts",
+   p3.startswith("You will see 6 images. The FIRST 2"), True)
+eq("  closeness and style are asked", '"closeness": <1-5>' in p3 and '"style"' in p3, True)
+eq("closeness threshold", T.CLOSENESS_MIN, 4)
 
 print("\n--- build_queries (3 rounds, both words every round) ---")
 qs = T.build_queries({"L1": "retro", "L2": "chunky", "L3": ""})
@@ -74,9 +83,12 @@ for u, want in [
     eq(f"{u[:44]}", T.is_blocked(u), want)
 
 print("\n--- schema ---")
-eq("OUT_FIELDS count (schema kept for readers)", len(T.OUT_FIELDS), 28)
+eq("OUT_FIELDS count (v5 adds Reading)", len(T.OUT_FIELDS), 29)
+eq("  Reading is the last column", T.OUT_FIELDS[-1], "Reading")
 eq("  table_row fills every column", len(T.table_row(
-    {"L1": "retro", "L2": "chunky"}, {"url": "u"})), 28)
+    {"L1": "retro", "L2": "chunky"}, {"url": "u"})), 29)
+eq("  and carries the reading id", T.table_row(
+    {"L1": "retro", "L2": "chunky"}, {"url": "u", "reading": "abc"})[-1], "abc")
 
 print("\n--- comparative S: block stitching (no API) ---")
 eq("SD prompt version bumped for the comparative rater", S.SD_PROMPT_VERSION, 4)

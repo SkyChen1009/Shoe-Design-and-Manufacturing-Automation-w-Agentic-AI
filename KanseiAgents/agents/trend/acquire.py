@@ -262,13 +262,16 @@ def serper_search(query, api_key, sess=None, ring=None, num=None):
     raise RuntimeError(last_err)
 
 
-def search_round(row, round_n, ring=None, api_key=None, want=None):
+def search_round(row, round_n, ring=None, api_key=None, want=None, queries=None):
     """ONE round of the ladder. Returns (query, [candidate_meta]) -- NO download.
 
     Separated from fetch_batch so the caller can decide, after vetting, whether
     the next round is worth paying for. That laziness is the contract.
+
+    `queries` replaces the template ladder, for an agent that has written its
+    own (the Lead agent writes them from a user's poll answers).
     """
-    queries = build_queries(row)
+    queries = list(queries) if queries else build_queries(row)
     if round_n < 1 or round_n > len(queries):
         return None, []
     query = queries[round_n - 1]
