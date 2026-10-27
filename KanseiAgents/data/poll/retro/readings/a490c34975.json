@@ -1,0 +1,55 @@
+{
+  "id": "a490c34975",
+  "root": "retro",
+  "poll_version": 1,
+  "positives": [
+    "p5"
+  ],
+  "negatives": [
+    "p1",
+    "p2",
+    "p3",
+    "p4"
+  ],
+  "means": [
+    "suede and mesh mix",
+    "soft neutral beige and white tones",
+    "low-top casual-athletic runner",
+    "70s jogger-style trainer"
+  ],
+  "not_means": [
+    "black leather",
+    "high-top or basketball silhouettes",
+    "bold red/blue or pink accent colors",
+    "patterned or dark designs",
+    "gum sole lace-up court shoes"
+  ],
+  "queries": {
+    "chunky": [
+      "chunky beige suede mesh sneaker",
+      "chunky retro runner sneaker white beige",
+      "chunky sole suede jogger sneaker neutral"
+    ],
+    "vintage": [
+      "vintage beige suede running sneaker",
+      "vintage low-top suede mesh shoe",
+      "vintage 70s jogger sneaker cream"
+    ],
+    "chic": [
+      "chic beige suede retro sneaker",
+      "chic neutral low-top suede shoe",
+      "chic cream mesh runner sneaker"
+    ],
+    "slim": [
+      "slim beige suede retro sneaker",
+      "slim low-profile suede mesh shoe",
+      "slim vintage runner sneaker cream"
+    ],
+    "colorful": [
+      "colorful suede mesh retro runner sneaker",
+      "colorful pastel suede jogger sneaker",
+      "colorful panels beige suede sneaker"
+    ]
+  },
+  "created": "2026-10-28 00:46"
+}

@@ -1,0 +1,56 @@
+{
+  "id": "c5988804ae",
+  "root": "retro",
+  "poll_version": 1,
+  "positives": [
+    "p2",
+    "p4"
+  ],
+  "negatives": [
+    "p1",
+    "p3",
+    "p5"
+  ],
+  "means": [
+    "athletic heritage silhouette",
+    "bold contrasting colors like red with blue",
+    "high-top sporty profile",
+    "graphic or patterned uppers",
+    "performance-inspired athletic materials"
+  ],
+  "not_means": [
+    "low-top casual lace-ups",
+    "muted neutrals like beige or white",
+    "suede or gum-sole lifestyle styling",
+    "soft pastel accents like pink",
+    "plain everyday casual sneakers"
+  ],
+  "queries": {
+    "chunky": [
+      "chunky retro high-top athletic sneaker",
+      "chunky red blue retro sneaker",
+      "chunky patterned high-top sneaker"
+    ],
+    "vintage": [
+      "vintage athletic high-top sneaker",
+      "vintage red blue running sneaker",
+      "vintage patterned leather high-top sneaker"
+    ],
+    "chic": [
+      "chic black grey high-top sneaker",
+      "chic retro athletic leather sneaker",
+      "chic patterned high-top sneaker"
+    ],
+    "slim": [
+      "slim retro athletic sneaker red",
+      "slim high-top leather sneaker black",
+      "slim retro running shoe blue accents"
+    ],
+    "colorful": [
+      "colorful retro athletic high-top sneaker",
+      "colorful red blue retro sneaker",
+      "colorful patterned retro running shoe"
+    ]
+  },
+  "created": "2026-10-28 00:47"
+}

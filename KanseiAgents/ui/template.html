@@ -609,7 +609,8 @@ function imgForNode(l1,l2,l3){
 function thumb(im, alt, path){
   if (!im) return `<div class="node-ph"><span>no image<br>yet</span></div>`;
   const tag = im.inherited
-    ? `<span class="inh">shows ${esc(im.inherited)}</span>` : '';
+    ? `<span class="inh">shows ${esc(im.inherited)}</span>`
+    : (S.reading && !im.mine ? `<span class="inh">general</span>` : '');
   // Offered only on an image this node actually OWNS. An inherited image
   // belongs to a sibling leaf, and replacing it from here would silently
   // change a path the user is not looking at.
@@ -871,24 +872,40 @@ async function answerPoll(picked){
     S.poll = { root: P_.root, images: j.images, picked: new Set() };
     renderPoll('Here are five different ones.'); return;
   }
+  // a new answer starts clean: drop every image a previous answer put in
+  for (const l2 of Object.keys(TREE[P_.root] || {})){
+    const k = key(P_.root, l2, '');
+    if (IMAGES[k] && IMAGES[k][0].mine) {
+      if (GENERIC[k]) IMAGES[k] = GENERIC[k]; else delete IMAGES[k];
+    }
+  }
   S.reading = j.reading;
   S.banner = 'Finding images that match your take on <b>' + esc(P_.root) + '</b>…';
   renderRefine(); show('refine');
   watchReading(P_.root, j.reading);
 }
 /* images found under the user's reading replace the generic ones as they arrive */
+const GENERIC = {};
 async function watchReading(root, rid){
   for (let i = 0; i < 120 && S.reading === rid; i++){
     let j = null;
     try { j = await (await fetch(`/api/poll/${encodeURIComponent(root)}/images/${rid}`)).json(); }
     catch (e) { j = null; }
     if (j && j.ok){
-      for (const [l2, url] of Object.entries(j.images || {}))
-        IMAGES[key(root, l2, '')] = [{u:url, t:'', s:'', url:url}];
-      if (j.state !== 'running'){
+      for (const [l2, url] of Object.entries(j.images || {})){
+        const k = key(root, l2, '');
+        if (!GENERIC[k] && IMAGES[k]) GENERIC[k] = IMAGES[k];
+        IMAGES[k] = [{u:url, t:'', s:'', url:url, mine:true}];
+      }
+      if (j.state === 'queued')
+        S.banner = 'Waiting for an earlier search to finish, then finding images for your take…';
+      if (j.state !== 'running' && j.state !== 'queued'){
+        const n = Object.keys(j.images || {}).length;
         S.banner = j.state === 'error'
-          ? 'Some images could not be found for your take; showing the general ones.'
-          : null;
+          ? 'The search for your take stopped: ' + esc(j.reason || 'unknown error')
+          : (n < Object.keys(TREE[root] || {}).length
+              ? `Found images for your take on ${n} feature(s); the rest show general images.`
+              : null);
         if (S.l1 === root) renderRefine();
         return;
       }

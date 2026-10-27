@@ -259,6 +259,11 @@ def api_refetch():
 import threading                                      # noqa: E402
 
 _POLL_JOBS = {}
+# Fills run ONE AT A TIME. Each takes the image-table lock for its whole run;
+# two answers in quick succession used to start two fills in parallel, and the
+# second died on "locked by PID ..." (2026-10-28: the user's real answer was the
+# one that failed). Now a later answer waits its turn instead.
+_FILL_TURN = threading.Lock()
 
 
 def _poll():
@@ -312,14 +317,17 @@ def api_poll_answer(root):
     rid = r["id"]
     job = _POLL_JOBS.get(rid)
     if not job or job["state"] == "error":
-        job = _POLL_JOBS[rid] = {"state": "running", "results": {}}
+        job = _POLL_JOBS[rid] = {"state": "queued", "results": {}}
 
         def work():
-            try:
-                job["results"] = pl.fill_and_review(root, rid)
-                job["state"] = "done"
-            except Exception as e:
-                job.update(state="error", reason=f"{type(e).__name__}: {str(e)[:160]}")
+            with _FILL_TURN:
+                job["state"] = "running"
+                try:
+                    job["results"] = pl.fill_and_review(root, rid)
+                    job["state"] = "done"
+                except Exception as e:
+                    job.update(state="error",
+                               reason=f"{type(e).__name__}: {str(e)[:160]}")
         threading.Thread(target=work, daemon=True).start()
     return jsonify({"ok": True, "reading": rid, "state": job["state"]})
 

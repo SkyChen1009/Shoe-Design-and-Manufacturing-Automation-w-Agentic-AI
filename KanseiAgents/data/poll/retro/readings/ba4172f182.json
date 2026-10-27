@@ -1,0 +1,56 @@
+{
+  "id": "ba4172f182",
+  "root": "retro",
+  "poll_version": 1,
+  "positives": [
+    "p2",
+    "p3",
+    "p5"
+  ],
+  "negatives": [
+    "p1",
+    "p4"
+  ],
+  "means": [
+    "vintage athletic or court sneaker look",
+    "low-top sporty silhouettes",
+    "mixed materials like mesh, suede and leather",
+    "light or bright base colors (grey, beige, white, red)",
+    "playful contrasting color accents like pink or blue"
+  ],
+  "not_means": [
+    "all-black or dark colorways",
+    "high-top styles",
+    "plain minimalist leather lace-ups",
+    "gum-sole casual dress-sneaker look",
+    "patterned or busy dark designs"
+  ],
+  "queries": {
+    "chunky": [
+      "chunky retro running sneaker pastel accents",
+      "chunky low-top mesh suede sneaker grey",
+      "chunky 90s athletic shoe white pink"
+    ],
+    "vintage": [
+      "vintage low-top runner sneaker suede mesh",
+      "vintage basketball sneaker grey pink accents",
+      "vintage court shoe red blue accents"
+    ],
+    "chic": [
+      "chic retro suede sneaker beige white",
+      "chic low-top athletic sneaker pastel accents",
+      "chic vintage runner shoe neutral colorway"
+    ],
+    "slim": [
+      "slim retro running sneaker suede mesh",
+      "slim low-top court shoe colorful accents",
+      "slim vintage trainer sneaker grey pink"
+    ],
+    "colorful": [
+      "colorful retro runner sneaker mesh suede",
+      "colorful 80s low-top athletic shoe",
+      "colorful vintage court sneaker white base"
+    ]
+  },
+  "created": "2026-10-28 00:47"
+}
