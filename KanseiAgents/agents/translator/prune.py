@@ -262,6 +262,14 @@ def prune(image_bytes, background_uniform=True, expect_shoes=1):
     ys, xs = np.where(mask)
     y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
     h, w = mask.shape
+    # Which frame edges the shoe's own outline reaches. Measured, not asked: a
+    # vision model called a heel close-up "whole shoe in frame" (retro/vintage,
+    # 2026-10-28). Left/right contact means the toe or heel is cut off.
+    # The mask's closing step erodes ~3 px at the frame, hence the tolerance.
+    tx, ty = max(4, int(w * 0.005)), max(4, int(h * 0.005))
+    info["edges_touched"] = [e for e, hit in (("left", x0 <= tx), ("right", x1 >= w - 1 - tx),
+                                              ("top", y0 <= ty), ("bottom", y1 >= h - 1 - ty)) if hit]
+    info["outline_aspect"] = round((x1 - x0 + 1) / max(1, y1 - y0 + 1), 2)
     my, mx = int((y1 - y0) * MARGIN) + 2, int((x1 - x0) * MARGIN) + 2
     y0, y1 = max(0, y0 - my), min(h, y1 + my + 1)
     x0, x1 = max(0, x0 - mx), min(w, x1 + mx + 1)

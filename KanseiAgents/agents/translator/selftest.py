@@ -269,6 +269,15 @@ eq("translator keeps no serper cache",
 eq("both sides resolve the same data root",
    _acq.ROOT_DIR, T.ROOT_DIR)
 
+print("\n--- Lead review L1: whole shoe in frame (measured, not asked) ---")
+import review as _rv
+W1 = lambda e, a: _rv.whole_shoe_in_frame({"edges_touched": e, "outline_aspect": a})
+eq("heel close-up (retro/vintage) -> flagged", W1(["left", "right"], 1.29) is not None, True)
+eq("shoe on a full-width colour band (retro/chunky) -> ok", W1(["left", "right"], 2.18), None)
+eq("mask leaked to all four edges -> not judged", W1(["left", "right", "top", "bottom"], 1.56), None)
+eq("touches the top only -> ok", W1(["top"], 1.13), None)
+eq("no edge contact -> ok", W1([], 1.0), None)
+
 print("\n" + ("ALL PASS" if not fails else f"{len(fails)} FAILURES: {fails}"))
 sys.exit(1 if fails else 0)
 

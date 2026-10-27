@@ -287,6 +287,18 @@ def fill(root, rid, client=None):
     return results
 
 
+def fill_and_review(root, rid, client=None, rounds=3):
+    """fill, then the Lead's review (lessons.md); anything it rejects is banned
+    and dropped, and the emptied paths are filled again -- up to `rounds`."""
+    import review
+    res = {}
+    for _ in range(rounds):
+        res = fill(root, rid, client)
+        if not review.review(root, fix=True):
+            break
+    return res
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if len(a) >= 2 and a[0] in ("build", "show", "refresh"):
@@ -297,6 +309,6 @@ if __name__ == "__main__":
         r = read(a[1], a[2:])
         print(json.dumps(r, indent=2))
     elif len(a) == 3 and a[0] == "fill":
-        print(fill(a[1], a[2]))
+        print(fill_and_review(a[1], a[2]))
     else:
         print(__doc__)

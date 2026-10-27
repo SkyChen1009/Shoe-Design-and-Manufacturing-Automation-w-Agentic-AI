@@ -32,3 +32,6 @@ https://www.ryka.com/blob/product-images/20022/81/47/4/81474_float_feed351.jpg
 
 # rejected in the UI 2026-08-07 on light/airy/comfy
 https://easyspirit.com/cdn/shop/files/006549789549951cc286be61d4d669a1d489a8f6.jpg?v=1772639367&width=800
+
+# lead review 2026-10-28 retro/vintage: cut_off_at_left+right(aspect 1.29)
+https://simpleshoes.com/cdn/shop/files/SS05494101_5.jpg?v=1779397547&width=3840
