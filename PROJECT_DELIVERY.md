@@ -19,19 +19,28 @@ from that.
 |---|---|---|
 | 2026-10-22 | Keep **5 roots**: classic, fashionable, minimal, supportive, retro | 41 roots with opposite poles were dropped |
 | 2026-10-22 | **One feature level** (L2), no antonyms | 5 × 5 = 25 paths; a path is `(root, L2)` |
-| 2026-10-22 | Feature words must be **plain** for ordinary shoppers | rule R12; `rugged`, `rockered` and 6 others replaced |
+| 2026-10-22 | Feature words must be **plain** for ordinary shoppers | rule R8; `rugged`, `rockered` and 6 others replaced |
 | 2026-10-22 | LLM judgements on the **Claude Pro** login; images stay on OpenAI | `runtime/llm.py` calls `claude -p` |
 | 2026-10-22 | **Every agent gets its own loop** (agentic orchestration) | planned, §6 step 5 |
 | 2026-10-22 | The Lead agent **polls the user** with 5 contrasting images per root | planned, §6 step 4 |
 | 2026-10-22 | **No feedback after printing** | the Printing agent ends at G-code |
 | 2026-10-22 | Designs must not converge on one silhouette | contrast aggregation, collar caps, diversity check |
 | 2026-10-27 | One vision call per candidate; first pass wins; no SD while filling | vetting ~130 → est. 15–20 judgments per image |
-| 2026-10-27 | Poll images are the **same for every user**; refreshed only if a user picks none | one shared poll set per root |
+| 2026-10-27 | Poll images are the **same for every user**; refreshed only if a user picks none | superseded 2026-10-28 by fixed-order sets |
 | 2026-10-27 | Images found through a user's reading go to the **shared** table, tagged with that reading | |
 | 2026-10-27 | The user does not see how the system read their choice; no CLIP pre-filter by default | |
-| 2026-10-27 | Feature words must be impressions, not measurements; retro: thin→vintage, puffy→colorful, flat→chic | R13 + overrides.json |
+| 2026-10-27 | Feature words must be impressions, not measurements; retro: thin→vintage, puffy→colorful, flat→chic | R9 + overrides.json |
 | 2026-10-27 | Image detail stays high; brand logos are not removed (save cost) | |
 | 2026-10-28 | Rely less on the LLM's reading of style words; drop rules that do not affect parameter extraction | style passes on search-title or model evidence; background/overlay/confidence recorded only |
+| 2026-10-28 | Rules renumbered R1–R10 with no gap; new **R10**: no opposite or near-synonym words in one branch | rebuild skips, swap refuses (`--force` = admin override), audit reports |
+| 2026-10-28 | Words the **admin chose** are the admin's decision: rules advise, never replace them | `overrides.json → chosen` (retro: vintage, chic, colorful) |
+| 2026-10-28 | Two roles: **admin** (owner) and **user** (end user). Fills, repairs, poll sets and SD spend without asking | `cost-and-consent` |
+| 2026-10-28 | Several poll sets per root, **one fixed order** for every user, clearly different from each other; a user who picks none sees the next | `set<n>/`, up to 5; set 1 approved by the admin |
+| 2026-10-28 | A root never fills with one shoe model (e.g. all Air Jordans); "Retro" in a model name is not style evidence | `acquire.model_line`, lesson L4 |
+| 2026-10-28 | Three-quarter views first, for exemplars and extraction | `extract_2d` v6 |
+| 2026-10-28 | SD scored after the search, as a reference for the Mesh agent only | `sd_rank.score_scope` |
+| 2026-10-28 | Earlier designs and their diversity history cleared; the admin will set a new approach | moved to `_removed_20261022/designs_20261028/` |
+| 2026-10-28 | Agents ask each other for help directly; the Lead dispatches and reviews | `agents/lead/agent.md` |
 
 ---
 
@@ -83,16 +92,21 @@ every file it cites exists, and that the numbers it states match the code.
 
 | rule | check |
 |---|---|
-| R4 | a root is never a feature word |
-| R6 / R10 | no repeats within a branch or across roots |
-| R7 | depictable (WordNet + lists) |
-| R8 | does not contradict its root (Claude) |
-| R9 | names a design dimension, not sentiment (Claude) |
-| R11 | is a facet of its root (Claude) |
-| R12 | an ordinary shopper understands it, ≥ 4 on a 1–5 scale (Claude) |
-| R13 | *advisory*: an impression, not a bare measurement, ≥ 4 on a 1–5 scale (Claude); flags only |
+| R1 | a root is never a feature word |
+| R2 | no repeats within a branch |
+| R3 | depictable (WordNet + lists) |
+| R4 | does not contradict its root (Claude) |
+| R5 | names a design dimension, not sentiment (lists + Claude) |
+| R6 | no word under two roots |
+| R7 | is a facet of its root (Claude) |
+| R8 | an ordinary shopper understands it, ≥ 4 on a 1–5 scale (Claude) |
+| R9 | *advisory*: an impression, not a bare measurement, ≥ 4 on a 1–5 scale (Claude); flags only |
+| R10 | no two words of one branch are opposite or the same design change (Claude per pair; fail-closed) |
 
-**The user can swap any feature word of any branch at any time.**
+Words the admin chose (`overrides.json → chosen`) are never flagged for
+replacement: the rules advise, the admin decides.
+
+**The admin can swap any feature word of any branch at any time.**
 `ontology.py --candidates <root>` lists options (corpus words, plus Claude
 suggestions checked by the same rules, each with its corpus evidence);
 `--swap <root> old=new` applies the choice. Swaps are recorded in
@@ -147,7 +161,7 @@ All locations are defined in `runtime/paths.py`; nothing else hard-codes a path.
 | Gap | What it means |
 |---|---|
 | **No images on the new paths yet** | the image table was reset; the simplified vetting is ready but has not been run against the live APIs |
-| **`fashionable` has thin evidence** | 24 corpus mentions; its feature words lean on the R11 judge more than on co-occurrence |
+| **`fashionable` has thin evidence** | 24 corpus mentions; its feature words lean on the R7 judge more than on co-occurrence |
 | **Flow is still rule-based** | `orchestrator/graph.py` routes by thresholds; the agent loops replace it (§6 step 5) |
 | **Extracted heights read high** | three-quarter views vs. a side-view extractor; collar caps limit the damage |
 | **Docker has no Claude login** | Claude-backed steps must run on a logged-in host |
@@ -169,11 +183,13 @@ All locations are defined in `runtime/paths.py`; nothing else hard-codes a path.
 
 ### Step 4 — the poll and few-shot search
 
-1. **Poll set, per root, shared by every user.** A broad search for the root,
-   vetted as usual; each image gets a one-line style description; 5 images
-   from 5 different style groups form the poll. The same 5 are shown to every
-   new user. Only when a user picks **none** is the set refreshed with new
-   images (in the same folder).
+1. **Poll sets, per root, in one order for every user.** A broad search for
+   the root, vetted as usual; each image gets a one-line style description; 5
+   images from 5 different style groups form a set. Every user starts at set
+   1 (approved by the admin); a user who picks **none** is shown set 2, and so
+   on, up to 5 sets — each built automatically, in the background, to look
+   clearly different from the sets before it. After the last set the features
+   show general images.
 2. **Reading.** The picked images are positives, the rest negatives. Claude
    turns the difference into a short internal profile (what this user means by
    the root, and what they do not). It is not shown to the user.

@@ -2,8 +2,12 @@
 
 Run:  python agents/translator/sd_rank.py retro [--commit]
 
-Run ON DEMAND only -- for the Lead agent's poll and for choosing design
-exemplars -- never while filling paths (decision, 2026-10-27).
+Never while filling (decision, 2026-10-27): SD does not decide which image a
+path gets. `score_scope` runs AFTER a fill (admin, 2026-10-28) and writes each
+image's link to its own path as a reference for the Mesh agent:
+
+    python agents/translator/sd_rank.py retro --scope              # generic five
+    python agents/translator/sd_rank.py retro --scope <reading id> # one take
 
 Shown several shoes side by side, the model orders them from "not <root>" to
 "<root>"; blocks are stitched onto one scale through shared anchor images
@@ -143,8 +147,76 @@ def rank(branch="light", commit=False, client=None):
             "ranked": ranked, "meta": meta}
 
 
+def score_scope(root, reading="", client=None):
+    """SD for the images ONE design draws on -- a root's generic five, or one
+    reading's five -- run after they are found (admin, 2026-10-28).
+
+    Each image is ranked, among the scope's images, on its OWN path's axis
+    ("not <L2>" <-> "<L2>"): the chunky path's image should come out the most
+    chunky of the five. Its percentile is written as SD_Score (SD_Rank the
+    place). It measures how strongly the image carries its path's word,
+    relative to its siblings. REFERENCE ONLY: nothing is dropped, filtered or
+    re-ordered by it -- the Mesh agent reads it beside each exemplar. The
+    experts' SD ratings join later. One block per axis: 5 axes x 3 rating
+    calls (+1 cached anchor call per new axis).
+    Returns {asset: {"rank", "percentile"}}."""
+    if client is None:
+        from openai import OpenAI
+        client = OpenAI(api_key=acquire.load_key("OPENAI_API_KEY"))
+    with open(T.OUT_TSV, encoding="utf-8-sig") as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    scope = [r for r in rows if r["L1"] == root and r.get("Asset")
+             and (r.get("Reading") or "") == (reading or "")]
+    items = []
+    for r in scope:
+        p = os.path.join(T.ASSETS, r["Asset"])
+        if os.path.exists(p):
+            with open(p, "rb") as f:
+                items.append((r["Asset"], f.read(), "image/png"))
+    if len(items) < 2:
+        return {}
+    out = {}
+    for r in scope:
+        if r["Asset"] in out:
+            continue
+        if len(items) > S.SET_MAX + S.N_ANCHOR:              # more than one block
+            ranked, _meta = S.rank_branch(items, f"not {r['L2']}", r["L2"], client)
+            if r["Asset"] in ranked:
+                out[r["Asset"]] = ranked[r["Asset"]]
+            continue
+        res = S.rank_axis_set(items, f"not {r['L2']}", r["L2"], client)
+        ranks = res.get("ranks") or {}
+        if r["Asset"] not in ranks:
+            continue
+        order = sorted(ranks, key=lambda k: ranks[k])        # 0 = most "not"
+        out[r["Asset"]] = {"rank": order.index(r["Asset"]) + 1,
+                           "percentile": round(ranks[r["Asset"]] / (len(items) - 1), 3)}
+    with T.image_table_lock("sd_rank.scope"):
+        with open(T.OUT_TSV, encoding="utf-8-sig") as f:
+            rd = csv.DictReader(f, delimiter="\t")
+            fields, rows = rd.fieldnames, list(rd)
+        T.ensure_schema(rows, fields)
+        for r in rows:
+            v = out.get(r.get("Asset") or "")
+            if v and r["L1"] == root and (r.get("Reading") or "") == (reading or ""):
+                r["SD_Score"] = f"{v['percentile']:.3f}"
+                r["SD_Rank"] = v["rank"]
+        with open(T.OUT_TSV, "w", newline="", encoding="utf-8-sig") as f:
+            w = csv.DictWriter(f, fieldnames=T.OUT_FIELDS, delimiter="\t",
+                               extrasaction="ignore")
+            w.writeheader()
+            for r in rows:
+                w.writerow({k: r.get(k, "") for k in T.OUT_FIELDS})
+    return out
+
+
 def main():
-    branch = sys.argv[1] if len(sys.argv) > 1 else "light"
+    a = [x for x in sys.argv[1:] if not x.startswith("--")]
+    if "--scope" in sys.argv and a:
+        # python sd_rank.py retro --scope [<reading id>]
+        print(score_scope(a[0], a[1] if len(a) > 1 else ""))
+        return
+    branch = a[0] if a else "light"
     rank(branch, commit="--commit" in sys.argv)
 
 

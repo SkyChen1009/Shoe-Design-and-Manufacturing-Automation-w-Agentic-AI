@@ -1,0 +1,56 @@
+{
+  "id": "936218fe20",
+  "root": "retro",
+  "poll_version": 1,
+  "positives": [
+    "p1",
+    "p5"
+  ],
+  "negatives": [
+    "p2",
+    "p3",
+    "p4"
+  ],
+  "means": [
+    "low-top casual sneaker",
+    "muted neutral or earthy tones (black, beige, white)",
+    "natural materials like suede and leather",
+    "gum sole or understated classic detailing",
+    "everyday lifestyle wear, not performance"
+  ],
+  "not_means": [
+    "high-top silhouettes",
+    "basketball or performance athletic styling",
+    "bright contrasting color accents (red, blue, pink)",
+    "busy patterns",
+    "sporty technical look"
+  ],
+  "queries": {
+    "chunky": [
+      "chunky low-top suede retro sneaker",
+      "chunky gum sole casual sneaker",
+      "chunky neutral leather low-top shoe"
+    ],
+    "vintage": [
+      "vintage low-top suede sneaker beige",
+      "vintage gum sole leather sneaker",
+      "vintage casual low-top shoe neutral"
+    ],
+    "chic": [
+      "chic black leather low-top sneaker",
+      "chic beige suede retro sneaker",
+      "chic minimal gum sole shoe"
+    ],
+    "slim": [
+      "slim low-top suede retro sneaker",
+      "slim profile leather gum sole sneaker",
+      "slim casual neutral low-top shoe"
+    ],
+    "colorful": [
+      "colorful suede panel low-top sneaker",
+      "colorful earthy tone retro casual sneaker",
+      "colorful muted suede gum sole shoe"
+    ]
+  },
+  "created": "2026-10-28 14:29"
+}

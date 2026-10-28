@@ -14,6 +14,11 @@ agent that opens network connections; it never judges what it finds.
 `acquire.py` — `search_round` (Serper, cached), `fetch_batch` (parallel
 download, blocklist, exclusions), `load_key` (`.env`).
 
+## Working with the other agents
+
+Answers the Translator (candidates for a path or pool) and the Lead
+(re-downloading an original for review). Asks no one.
+
 ## Boundaries
 
 - Judging belongs to the Translator (`image-vetting`).

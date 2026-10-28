@@ -94,7 +94,7 @@ python ui/server.py              # → http://127.0.0.1:5000
 
 | Key / login | Used for |
 |---|---|
-| `claude` CLI login | word rules R8/R9/R11/R12 and agent planning |
+| `claude` CLI login | word rules R4/R5/R7–R10, poll readings and agent planning |
 | `OPENAI_API_KEY` | image judging and design-image generation |
 | `SERPER_API_KEY` | image search |
 | `MESHY_API_KEY` | image-to-3D reconstruction (30 credits each, click-only) |

@@ -27,9 +27,11 @@ Three things follow from that:
 WHAT ONE LATERAL VIEW CANNOT GIVE
 Width lives on the other axis. `toe_box_width`, `tongue_width`,
 `rocker_curvature_width`, `wrap_angle` and `shoe_width` need a top or front
-view and are returned as null rather than guessed. `light` branch assets are
-lateral or near-lateral by construction (VIEW_ACCEPT), so this is the normal
-case, not an edge case.
+view and are returned as null rather than guessed: a three-quarter view shows
+the width foreshortened, by an angle nobody measured. Three-quarter views are
+the preferred exemplars (admin, 2026-10-28; most catalogue photos are `near`),
+so the landmark prompt names the view and reads heights on the near-side
+profile (VIEW_LINES, THREE_QUARTER_RULE).
 """
 import os
 import re
@@ -72,7 +74,30 @@ MODEL = DESCRIPTOR_MODEL          # back-compat for _call's default
 # extractions read 2 or 3 pairs -- two distinct values across 23 different
 # shoes -- so every design brief asked for a short-laced shoe. Bumping the
 # version makes the old readings miss the cache and be re-extracted.
-EXTRACT_VERSION = 5
+# 6 (2026-10-28): three-quarter views come FIRST (admin decision) -- the landmark
+# prompt now names the view and, for a 3/4 shot, has every height read on the
+# near-side profile edge. Under v5 the prompt assumed a pure side view and
+# heights read high on 3/4 shots (the top of the upper sits above the profile).
+EXTRACT_VERSION = 6
+
+# The view the vetting call graded (image_vetting.VIEW_ACCEPT). A 3/4 view
+# shows the toe and the top of the upper as well as the side profile; the
+# landmarks are positions on the side profile, so the model is told which
+# outline to read.
+VIEW_LINES = {
+    "lateral": "photographed squarely from the side.",
+    "near": ("photographed from a shallow three-quarter angle: mostly the side "
+             "profile, with a little of the top of the upper visible."),
+    "full": ("photographed from a three-quarter angle: the side profile, the toe "
+             "and the top of the upper are all visible."),
+}
+THREE_QUARTER_RULE = """
+THREE-QUARTER VIEW. Read every landmark on the NEAR-SIDE PROFILE -- the outline
+of the side facing the camera, where the upper meets the sole on that side.
+The top surface of the upper and the far side sit higher in the picture than
+the profile does; a height read on them comes out too tall. The ground line is
+the bottom of the near-side sole.
+"""
 
 COMPONENTS = ("sole", "toe_box", "eyelet", "counter", "upper", "vamp")
 
@@ -155,8 +180,8 @@ Respond with ONLY JSON, no markdown:
   "sole_top_v_heel":,"sole_top_v_ball":,"outsole_top_v":}}"""
 
 
-LANDMARK_PROMPT = """You are measuring a single shoe photographed from the side.
-The shoe is facing {facing} ??its toe is at x={toe_x}, its heel at x={heel_x}.
+LANDMARK_PROMPT = """You are measuring a single shoe {view_line}
+{view_rule}The shoe is facing {facing} ??its toe is at x={toe_x}, its heel at x={heel_x}.
 
 The shoe fills the image. Report POSITIONS ONLY ??do not compute any ratios,
 proportions or measurements. Another program does the arithmetic.
@@ -652,9 +677,12 @@ def overlay(im, box, g, path):
 
 
 # ?? orchestration ??????????????????????????????????????????????????????
-def extract(asset_path, client, use_cache=True):
+def extract(asset_path, client, use_cache=True, view="near"):
+    """`view` is the vetting grade (full | near | lateral); most catalogue
+    photos are `near`, the default."""
+    view = view if view in VIEW_LINES else "near"
     key = hashlib.sha1(
-        (os.path.basename(asset_path) + f"::v{EXTRACT_VERSION}").encode()).hexdigest()
+        (os.path.basename(asset_path) + f"::{view}::v{EXTRACT_VERSION}").encode()).hexdigest()
     cpath = os.path.join(CACHE, key + ".json")
     if use_cache and os.path.exists(cpath):
         with open(cpath, encoding="utf-8") as f:
@@ -665,7 +693,9 @@ def extract(asset_path, client, use_cache=True):
     im, mask, box = silhouette(data)
     sil = from_silhouette(mask, box)
 
-    prompt = LANDMARK_PROMPT.format(facing=sil["facing"],
+    prompt = LANDMARK_PROMPT.format(view_line=VIEW_LINES[view],
+                                    view_rule=THREE_QUARTER_RULE if view != "lateral" else "",
+                                    facing=sil["facing"],
                                     toe_x=sil["toe_x"], heel_x=sil["heel_x"])
     runs, rejected = [], []
     for _ in range(3):
@@ -758,6 +788,7 @@ def extract(asset_path, client, use_cache=True):
 
     out = {
         "asset": os.path.basename(asset_path),
+        "view": view,
         "bbox": box, "facing": sil["facing"],
         "landmarks": lm, "landmark_spread": lm_spread,
         "readings_accepted": len(runs), "readings_rejected": rejected, "box_rejected": box_rejected,

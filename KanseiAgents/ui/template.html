@@ -841,7 +841,7 @@ async function openPoll(w){
   try { j = await (await fetch('/api/poll/' + encodeURIComponent(w))).json(); }
   catch (e) { j = null; }
   if (!j || !j.ok){ show('refine'); return; }
-  S.poll = { root: w, images: j.images, picked: new Set() };
+  S.poll = { root: w, set: j.set || 1, images: j.images, picked: new Set() };
   renderPoll(''); show('poll');
 }
 function renderPoll(note){
@@ -868,13 +868,22 @@ async function answerPoll(picked){
   try {
     j = await (await fetch('/api/poll/' + encodeURIComponent(P_.root) + '/answer', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({picked})})).json();
+      body: JSON.stringify({picked, set: P_.set})})).json();
   } catch (e) { j = {ok:false, reason:e.message}; }
   $('pollNone').disabled = false;
   if (!j.ok){ renderPoll('Could not continue: ' + (j.reason || 'unknown')); return; }
-  if (j.refreshed){                       // the user picked none: a new set
-    S.poll = { root: P_.root, images: j.images, picked: new Set() };
+  if (j.refreshed){                       // the user picked none: the next set
+    S.poll = { root: P_.root, set: j.set, images: j.images, picked: new Set() };
     renderPoll('Here are five different ones.'); return;
+  }
+  if (j.exhausted){                       // none of the sets fit: general images
+    S.reading = null; S.pending = new Set();
+    for (const l2 of Object.keys(TREE[P_.root] || {})){   // drop an earlier take's images
+      const k = key(P_.root, l2, '');
+      if (IMAGES[k] && IMAGES[k][0].mine){ if (GENERIC[k]) IMAGES[k] = GENERIC[k]; else delete IMAGES[k]; }
+    }
+    S.banner = `None of the shoes matched what <b>${esc(P_.root)}</b> means to you, so the features show general images.`;
+    renderRefine(); show('refine'); return;
   }
   // A NEW ANSWER STARTS CLEAN. Until this answer's search has finished, no
   // image from an earlier answer -- and no general image -- is shown on the

@@ -62,10 +62,33 @@ def is_a_shoe_shape(info):
 CHECKS = [whole_shoe_in_frame, is_a_shoe_shape]
 
 
+def one_model_per_root(rows, root=None):
+    """L4 (lessons.md): a root's images -- its generic five, or one reading's
+    five -- show at most one shoe of any model line (acquire.model_line). The
+    first stays; later ones are returned as [(row, [problem])]. Read from the
+    titles: nothing is downloaded."""
+    seen, dups = {}, []
+    for r in rows:
+        if root and r["L1"] != root:
+            continue
+        line = acquire.model_line(r.get("Title"))
+        if not line:
+            continue
+        k = (r["L1"], r.get("Reading") or "", line)
+        if k in seen:
+            dups.append((r, [f"same_model_line:{line}(also on {seen[k]})"]))
+        else:
+            seen[k] = r["L2"]
+    return dups
+
+
 def review(root=None, fix=False):
     with open(P.IMAGES_TSV, encoding="utf-8-sig") as f:
         rd = csv.DictReader(f, delimiter="\t")
         fields, rows = rd.fieldnames, list(rd)
+    dups = one_model_per_root(rows, root)
+    for r, problems in dups:
+        print(f"  BAD {r['L1']}/{r['L2']:10} {', '.join(problems)}")
     bad = []
     for r in rows:
         if root and r["L1"] != root:
@@ -84,13 +107,15 @@ def review(root=None, fix=False):
               f"  {', '.join(problems)}")
         if problems:
             bad.append((r, problems))
-    if fix and bad:
+    if fix and (bad or dups):
         with T.image_table_lock("lead.review"):
+            # a bad PHOTO is banned for good; a duplicate model is a fine photo
+            # on the wrong root, so it is only dropped (the cap keeps it out)
             with open(P.EXCLUSIONS, "a", encoding="utf-8") as f:
                 for r, problems in bad:
                     f.write(f"\n# lead review {time.strftime('%Y-%m-%d')} "
                             f"{r['L1']}/{r['L2']}: {', '.join(problems)}\n{r['Image_URL']}\n")
-            drop = {r["Image_URL"] for r, _ in bad}
+            drop = {r["Image_URL"] for r, _ in bad + dups}
             with open(P.IMAGES_TSV, encoding="utf-8-sig") as f:
                 rd = csv.DictReader(f, delimiter="\t")
                 fields, rows = rd.fieldnames, list(rd)
@@ -98,8 +123,9 @@ def review(root=None, fix=False):
                 w = csv.DictWriter(f, fieldnames=fields, delimiter="\t", extrasaction="ignore")
                 w.writeheader()
                 w.writerows(r for r in rows if r["Image_URL"] not in drop)
-        print(f"\nbanned and removed {len(bad)} image(s); refill those paths")
-    return bad
+        print(f"\nbanned and removed {len(bad)} image(s), dropped {len(dups)} "
+              f"duplicate model(s); refill those paths")
+    return bad + dups
 
 
 MAX_REPAIR_ROUNDS = 3
@@ -119,6 +145,9 @@ def repair(root):
         bad = review(root, fix=True)
         if not bad:
             print("clean")
+            if n > 1:                      # something was refilled: score again
+                import poll
+                poll.score_after_fill(root)
             return True
         T.run(limit=len(idx), start=idx[0])     # done paths are skipped
     print(f"still failing after {MAX_REPAIR_ROUNDS} rounds -- needs a person")

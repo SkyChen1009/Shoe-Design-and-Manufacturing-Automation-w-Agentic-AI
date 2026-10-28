@@ -13,6 +13,11 @@ the shoe and its design parameters as proportions — and, on request, a 3D mesh
 
 `extract_2d.py`, `meshy_client.py`, `feature_schema.csv`.
 
+## Working with the other agents
+
+Answers the Mesh agent (parameters of exemplars; a mesh when someone clicks).
+Asks no one.
+
 ## Boundaries
 
 - Does not judge whether an image is usable, and does not scale to a foot.

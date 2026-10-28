@@ -54,3 +54,23 @@ title as well as its style line, with hard rules: never two of one model line,
 at most one shoe per silhouette family, judge by the look and not the name. The
 set is still shown to the user before anyone answers it; this one is judgement,
 not measurement, so it stays a manual check.
+
+## L4 · A root must not fill up with one shoe model (2026-10-28)
+
+**What happened.** Retro's generic paths ended up with an Air Jordan 5 Retro
+(chic) and a Jordan 7 Retro (colorful). Vetting had been relaxed so the title
+counts as style evidence — and "Retro" in "Air Jordan 4 Retro" names a
+re-release, not a look. The admin: candidates must never all be Air Jordans or
+one model that happens to carry the word.
+
+**What is checked now** — measured from the result's title, nothing downloaded:
+- `acquire.model_line(title)`: a family-level list of known lines (every Jordan
+  is one line). `fill_path(used_lines=)` skips a second shoe of a line already
+  on the root, before it is downloaded or judged.
+- Release words (`retro`, `classic`, `og`, `original`, `vintage`) in a title
+  that names a model line are no longer style evidence (`_in_title`).
+- `review.one_model_per_root`: the Lead's check over what is committed —
+  generic rows and each reading's rows separately. A duplicate is dropped (not
+  banned: the photo is fine) and refilled by the repair loop.
+
+A model missing from `MODEL_LINES` is not caught: when one floods a root, add it.

@@ -17,7 +17,7 @@ used.
 
 COST
 Pro usage is rate-limited per 5-hour window, not billed per token. Callers
-should batch (many words per call) and cache results on disk, as the R8/R9
+should batch (many words per call) and cache results on disk, as the R4/R5
 gates already do.
 """
 import json

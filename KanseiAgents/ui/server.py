@@ -130,16 +130,19 @@ def acquire_images(l1, l2, want=1, extra_exclude=()):
         if not ring.current or not oa:
             return [], "SERPER_API_KEY / OPENAI_API_KEY not configured"
         used_urls = set(ts.load_exclusions()) | set(extra_exclude)
-        used_hashes = []
+        used_hashes, rows0 = [], []
         if os.path.exists(P.IMAGES_TSV):
             with open(P.IMAGES_TSV, encoding="utf-8-sig") as f:
-                for r0 in csv.DictReader(f, delimiter="\t"):
-                    used_urls.add(r0["Image_URL"])
-                    if r0.get("Phash"):
-                        used_hashes.append((r0["Phash"], r0["Image_URL"]))
+                rows0 = list(csv.DictReader(f, delimiter="\t"))
+            for r0 in rows0:
+                used_urls.add(r0["Image_URL"])
+                if r0.get("Phash"):
+                    used_hashes.append((r0["Phash"], r0["Image_URL"]))
+        # one shoe model per root: the path being replaced does not count
+        lines = ts.root_lines([r0 for r0 in rows0 if r0["L2"] != l2], l1)
         row = {"L1": l1, "L2": l2, "L3": ""}
         return ts.fill_path(row, OpenAI(api_key=oa), used_urls, used_hashes,
-                            ring=ring, want=want), None
+                            ring=ring, want=want, used_lines=lines), None
     except Exception as e:
         return [], f"{type(e).__name__}: {str(e)[:120]}"
 
@@ -271,9 +274,31 @@ def _poll():
     return poll
 
 
-def _poll_images(root, m):
-    return [{"id": im["id"], "url": f"/poll/{root}/{im['file']}?v={m.get('version', 1)}"}
-            for im in m["images"]]
+def _poll_images(root, s):
+    return [{"id": im["id"], "url": f"/poll/{root}/{s['dir']}/{im['file']}"}
+            for im in s["images"]]
+
+
+def _prefetch(root, n):
+    """Build set n+1 in the background while set n is on screen, so a user who
+    picks none does not wait minutes (admin, 2026-10-28: later sets may be
+    built and paid for automatically). One build per root at a time."""
+    pl = _poll()
+    if n >= pl.MAX_SETS or pl.get_set(root, n + 1) or _PREFETCH.get(root):
+        return
+    _PREFETCH[root] = True
+
+    def work():
+        try:
+            pl.next_set(root, n)
+        except Exception as e:
+            print(f"poll prefetch {root} set {n + 1} failed: {type(e).__name__}: {e}")
+        finally:
+            _PREFETCH.pop(root, None)
+    threading.Thread(target=work, daemon=True).start()
+
+
+_PREFETCH = {}
 
 
 @app.route("/poll/<root>/<path:fn>")
@@ -290,28 +315,35 @@ def asset_file(fn):
 def api_poll(root):
     if root not in ONTO.tree:
         return jsonify({"ok": False, "reason": "unknown root"}), 404
-    m = _poll().load_manifest(root)
-    if not m:
-        # building a set costs search + vision calls, so it is never triggered
-        # by a page load: `python agents/lead/poll.py build <root>`
+    n = request.args.get("set", default=1, type=int)
+    s = _poll().get_set(root, n)
+    if not s:
+        # set 1 is built by the admin (`python agents/lead/poll.py build <root>`)
+        # and approved before users see it; a page load never builds it
         return jsonify({"ok": False, "reason": "no poll set for this root yet"})
-    return jsonify({"ok": True, "version": m.get("version", 1),
-                    "images": _poll_images(root, m)})
+    _prefetch(root, n)
+    return jsonify({"ok": True, "set": n, "images": _poll_images(root, s)})
 
 
 @app.route("/api/poll/<root>/answer", methods=["POST"])
 def api_poll_answer(root):
     if root not in ONTO.tree:
         return jsonify({"ok": False, "reason": "unknown root"}), 404
-    picked = [str(x) for x in ((request.get_json(silent=True) or {}).get("picked") or [])]
+    body = request.get_json(silent=True) or {}
+    picked = [str(x) for x in (body.get("picked") or [])]
+    n = int(body.get("set") or 1)
     pl = _poll()
     try:
         if not picked:
-            m = pl.refresh(root)            # the user picked none: a new set
-            return jsonify({"ok": True, "refreshed": True,
-                            "version": m.get("version", 1),
-                            "images": _poll_images(root, m)})
-        r = pl.read(root, picked)
+            # the user picked none: the NEXT set in the fixed order -- every
+            # user pages through the same sets in the same order
+            s = pl.next_set(root, n)
+            if s is None:
+                return jsonify({"ok": True, "exhausted": True})
+            _prefetch(root, s["n"])
+            return jsonify({"ok": True, "refreshed": True, "set": s["n"],
+                            "images": _poll_images(root, s)})
+        r = pl.read(root, picked, n)
     except Exception as e:
         return jsonify({"ok": False, "reason": f"{type(e).__name__}: {str(e)[:160]}"}), 500
     rid = r["id"]
@@ -576,40 +608,38 @@ def api_design():
                         rank = 2                       # sibling of a chosen leaf
                     else:
                         continue                       # not on a selected path
-                    try:
-                        sd = float(r.get("SD_Score") or 0)
-                    except ValueError:
-                        sd = 0.0
-                    try:
-                        gm = float(r.get("Gate_Margin") or 0)
-                    except ValueError:
-                        gm = 0.0
                     # an image found under THIS user's reading outranks a
-                    # generic one on the same path
+                    # generic one on the same path; then three-quarter views
+                    # first (admin, 2026-10-28): full, near, lateral. SD is NOT
+                    # a sort key -- it is reported beside each exemplar only.
                     mine = 0 if reading and r.get("Reading") == reading else 1
-                    cand.append((rank, mine, -(sd * max(gm, 0.1)), r))
+                    view = {"full": 0, "near": 1, "lateral": 2}.get(
+                        (r.get("View_Quality") or "").lower(), 3)
+                    cand.append((rank, mine, view, r))
         cand.sort(key=lambda x: (x[0], x[1], x[2]))
         # Every selected leaf contributes, weighted -- not first-wins. Merging
         # with setdefault let one exemplar decide every contested parameter, so
         # picking three leaves produced the same design as picking one.
-        entries = []
-        for rank, _mine, _score, r in cand[:6]:
+        entries, exemplars = [], []
+        for rank, _mine, _view, r in cand[:6]:
             ap = os.path.join(P.ASSETS, r["Asset"])
             if not os.path.exists(ap):
                 continue
             try:
-                ex = EX.extract(ap, client)
+                ex = EX.extract(ap, client, view=(r.get("View_Quality") or "near").lower())
             except Exception:
                 continue
             label = f'{r["L2"]}/{r["L3"]}'
             weight = {0: 1.0, 1: 0.6, 2: 0.25}.get(rank, 0.15)
-            try:
-                weight *= max(float(r.get("SD_Score") or 1), 0.5)
-            except ValueError:
-                pass
             entries.append((label, weight, ex.get("parameters") or {}))
             sources.append(label)
             weights.append(round(weight, 3))
+            # SD is a REFERENCE for the Mesh agent: how strongly this image
+            # carries its path's word among its siblings (sd_rank.score_scope)
+            exemplars.append({"path": r["L2"], "asset": r["Asset"],
+                              "view": r.get("View_Quality", ""),
+                              "reading": r.get("Reading", ""),
+                              "sd": r.get("SD_Score", ""), "sd_rank": r.get("SD_Rank", "")})
 
         import aggregate as AG
         params, agg_report = AG.aggregate(entries, corpus=AG.corpus_stats())
@@ -641,6 +671,7 @@ def api_design():
         "prompt": res["prompt"],
         "words": words,
         "parameter_sources": sources,
+        "exemplars": exemplars,
         "parameters_used": res.get("parameters") or {
             k: v for k, v in params.items() if isinstance(v, (int, float))},
         "repairs": res.get("repairs") or [],

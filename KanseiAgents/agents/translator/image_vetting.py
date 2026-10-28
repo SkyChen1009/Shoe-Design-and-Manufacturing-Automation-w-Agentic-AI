@@ -413,7 +413,12 @@ def build_prompt(words=None, refs=None, root=None, style=False):
 
 
 def _in_title(word, title):
-    """`word` appears in the search result's title (old-school ~ old school)."""
+    """`word` appears in the search result's title (old-school ~ old school) --
+    and not merely as part of a model's name: in "Air Jordan 4 Retro" or
+    "Reebok Classic Leather" the word names a release, not a look
+    (acquire.RELEASE_WORDS; admin, 2026-10-28)."""
+    if word.lower() in acquire.RELEASE_WORDS and acquire.model_line(title):
+        return False
     t = " " + re.sub(r"[^a-z]+", " ", (title or "").lower()) + " "
     return (" " + re.sub(r"[^a-z]+", " ", word.lower()).strip() + " ") in t
 
@@ -827,7 +832,8 @@ def table_row(row, acc):
 
 
 def fill_path(row, client, used_urls, used_hashes, ring=None, want=TARGET_PER_PATH,
-              log=None, errors=None, reading=None, queries=None, style=False):
+              log=None, errors=None, reading=None, queries=None, style=False,
+              used_lines=None):
     """Find up to `want` images for one path. Returns the accepted candidates.
 
     `used_urls` / `used_hashes` are updated in place, so a caller filling many
@@ -835,7 +841,9 @@ def fill_path(row, client, used_urls, used_hashes, ring=None, want=TARGET_PER_PA
     receives each rejection; `errors` is a one-item list counting consecutive
     failed vision calls across paths. `reading` (a user's poll answer, see
     agents/lead/poll.py) adds the closeness check; `queries` replaces the
-    template search ladder.
+    template search ladder. `used_lines` is the set of model lines already on
+    this ROOT (acquire.model_line), updated in place: a second shoe of one line
+    is skipped before it is downloaded, so a root never fills with one model.
     """
     errors = errors if errors is not None else [0]
     path = (row["L1"], row["L2"])
@@ -846,6 +854,16 @@ def fill_path(row, client, used_urls, used_hashes, ring=None, want=TARGET_PER_PA
         query, metas = acquire.search_round(row, rnd, ring=ring, queries=queries)
         if query is None:
             break                                   # ladder exhausted
+        if used_lines is not None:
+            keep = []
+            for m in metas:
+                line = acquire.model_line(m.get("title"))
+                if line and line in used_lines:
+                    if log:
+                        log(path, m.get("url", ""), rnd, f"same_model_line:{line}")
+                    continue
+                keep.append(m)
+            metas = keep
         pos = 0
         while len(out) < want and pos < len(metas):
             batch = acquire.fetch_batch(
@@ -875,6 +893,9 @@ def fill_path(row, client, used_urls, used_hashes, ring=None, want=TARGET_PER_PA
                     continue
                 if url in used_urls:
                     continue
+                line = acquire.model_line(cand.get("title"))
+                if used_lines is not None and line and line in used_lines:
+                    continue                   # one of this batch already took it
                 dup = phash_is_duplicate(res.get("phash"), used_hashes)
                 if dup:
                     if log:
@@ -882,6 +903,8 @@ def fill_path(row, client, used_urls, used_hashes, ring=None, want=TARGET_PER_PA
                     continue
                 used_urls.add(url)
                 used_hashes.append((res.get("phash"), url))
+                if used_lines is not None and line:
+                    used_lines.add(line)
                 out.append(dict(res, query=query, round=rnd,
                                 title=cand.get("title", "")[:90],
                                 source=cand.get("source", ""),
@@ -889,6 +912,14 @@ def fill_path(row, client, used_urls, used_hashes, ring=None, want=TARGET_PER_PA
                 if len(out) >= want:
                     break
     return out
+
+
+def root_lines(rows, root, reading=""):
+    """Model lines already committed on one root, for `fill_path(used_lines=)`.
+    Generic rows and each reading's rows are separate sets: a user's take is
+    its own five images."""
+    return {acquire.model_line(r.get("Title")) for r in rows
+            if r["L1"] == root and (r.get("Reading") or "") == (reading or "")} - {""}
 
 
 def _run(limit=None, start=0):
@@ -907,7 +938,7 @@ def _run(limit=None, start=0):
         rows = rows[:limit]
 
     used_urls = load_exclusions()
-    used_hashes, done = [], set()
+    used_hashes, done, existing = [], set(), []
     exists = os.path.exists(OUT_TSV)
     if exists:
         with open(OUT_TSV, encoding="utf-8-sig") as f:
@@ -926,6 +957,7 @@ def _run(limit=None, start=0):
 
     tally = {"filled": 0, "empty": 0, "skipped": 0}
     errors = [0]
+    lines = {}                          # root -> model lines on its generic paths
     with open(OUT_TSV, "a" if exists else "w", newline="", encoding="utf-8-sig") as out_f, \
          open(REJECT_LOG, "a", encoding="utf-8") as rej_f, \
          open(FAILED_LOG, "a", encoding="utf-8") as fail_f:
@@ -942,8 +974,10 @@ def _run(limit=None, start=0):
                 tally["skipped"] += 1
                 continue
             try:
+                if row["L1"] not in lines:
+                    lines[row["L1"]] = root_lines(existing, row["L1"])
                 got = fill_path(row, client, used_urls, used_hashes, ring=ring,
-                                log=log, errors=errors)
+                                log=log, errors=errors, used_lines=lines[row["L1"]])
             except RuntimeError as e:
                 if "vision calls failed" in str(e):
                     raise

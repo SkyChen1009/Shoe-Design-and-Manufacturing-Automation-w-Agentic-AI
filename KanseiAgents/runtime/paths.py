@@ -50,7 +50,7 @@ CACHE_VLM = os.path.join(CACHE, "vlm")
 CACHE_SD = os.path.join(CACHE, "sd")
 CACHE_ANCHOR = os.path.join(CACHE, "anchor")
 CACHE_2D = os.path.join(CACHE, "extract_2d")
-RULES = os.path.join(CACHE, "rules")                  # R8/R9/R11/R12 judgements
+RULES = os.path.join(CACHE, "rules")                  # R4/R5/R7/R8 judgements
 
 GENERATED = os.path.join(DATA, "generated")
 DESIGNS = os.path.join(GENERATED, "designs")          # design images + index

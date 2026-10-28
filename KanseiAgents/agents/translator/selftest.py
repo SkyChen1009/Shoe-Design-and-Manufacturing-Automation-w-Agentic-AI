@@ -278,6 +278,158 @@ eq("mask leaked to all four edges -> not judged", W1(["left", "right", "top", "b
 eq("touches the top only -> ok", W1(["top"], 1.13), None)
 eq("no edge contact -> ok", W1([], 1.0), None)
 
+print("\n--- R10 siblings: simulated cases, a fake judge, a scratch cache ---")
+import re as _re10, tempfile as _tf10
+import ontology as O
+_JUDGE = {frozenset(p): l for p, l in [
+    (("chunky", "slim"), "opposite"), (("stiff", "firm"), "same"),
+    (("rigid", "firm"), "same"), (("flexible", "stiff"), "opposite"),
+    (("chunky", "colorful"), "distinct"), (("sturdy", "rigid"), "same")]}
+_calls = []
+def _fake(prompt, omit=False):
+    pairs = _re10.findall(r'^\d+\. "([^"]+)" \+ "([^"]+)"', prompt, _re10.M)
+    _calls.append(len(pairs))
+    labs = [_JUDGE.get(frozenset(p), "distinct") for p in pairs]
+    return {"labels": labs[:-1] if omit else labs}
+O.R10_CACHE = os.path.join(_tf10.mkdtemp(), "r10.json")
+_lab = O.r10_labels("retro", [("chunky", "slim"), ("chunky", "colorful")], ask=_fake)
+eq("opposite siblings are flagged (chunky + slim)", _lab[("chunky", "slim")], "opposite")
+eq("distinct siblings pass (chunky + colorful)", _lab[("chunky", "colorful")], "distinct")
+_n0 = len(_calls)
+eq("the key is order-free: (slim, chunky) is a cache hit",
+   O.r10_labels("retro", [("slim", "chunky")], ask=_fake)[("slim", "chunky")], "opposite")
+eq("  ...and costs no call", len(_calls), _n0)
+eq("near-synonyms are flagged (stiff + firm)",
+   O.r10_conflicts("supportive", "stiff", ["firm", "padded"], ask=_fake), [("firm", "same")])
+_n0 = len(_calls)
+O.r10_labels("minimal", [("chunky", "slim")], ask=_fake)
+eq("the same pair under another root is judged afresh (context matters)",
+   len(_calls), _n0 + 1)
+_l = O.r10_labels("classic", [("clean", "basic"), ("clean", "elegant")],
+                  ask=lambda p: _fake(p, omit=True))
+eq("a short answer leaves BOTH unjudged (order unknown), not guessed",
+   sorted(_l.values()), ["unjudged", "unjudged"])
+eq("  unjudged counts as a conflict (fail-closed)",
+   O.r10_conflicts("classic", "clean", ["basic"], ask=lambda p: {"labels": "x"}),
+   [("basic", "unjudged")])
+_n0 = len(_calls)
+O.r10_labels("classic", [("clean", "basic")], ask=_fake)
+eq("  and is not cached: the next run asks again", len(_calls), _n0 + 1)
+eq("swap check: a new word that duplicates a sibling is caught",
+   O.swap_check("supportive", ["stable", "padded", "rigid", "firm", "sturdy"], ["rigid"],
+                ask=_fake), [("rigid", "firm", "same"), ("rigid", "sturdy", "same")])
+eq("swap check: two new words that duplicate EACH OTHER are caught",
+   O.swap_check("supportive", ["stiff", "firm", "a", "b", "c"], ["stiff", "firm"],
+                ask=_fake), [("stiff", "firm", "same")])
+eq("swap check: a new opposite of a sibling is caught",
+   O.swap_check("minimal", ["flexible", "stiff"], ["stiff"], ask=_fake),
+   [("stiff", "flexible", "opposite")])
+eq("rebuild: a candidate that clashes with a picked sibling is skipped",
+   bool(O.r10_conflicts("retro", "slim", ["chunky"], ask=_fake)), True)
+_ovp = O.OVERRIDES
+_mt = os.path.getmtime(_ovp)
+_tree = O.current_tree()
+_sup = _tree["supportive"]
+try:
+    O.swap("supportive", [(_sup[0], "rigid")], ask=lambda p: {"labels": ["same"] * 40})
+    eq("swap is REFUSED when R10 flags it", "applied", "refused")
+except SystemExit as e:
+    eq("swap is REFUSED when R10 flags it", "R10 refuses" in str(e), True)
+eq("  and nothing was written", os.path.getmtime(_ovp), _mt)
+# the admin's own picks are advice-only
+_r9, _lo = O.r9_scores, O.load_overrides
+O.r9_scores = lambda ws: {w: 1 for w in ws}
+O.load_overrides = lambda: {"banned": {}, "pinned": {}, "forced": {},
+                            "chosen": {"retro": _tree["retro"]}}
+import io as _io10, contextlib as _cl10
+with _cl10.redirect_stdout(_io10.StringIO()):
+    _flag, _pairs = O.audit(ask=_fake)
+O.r9_scores, O.load_overrides = _r9, _lo
+eq("audit never flags a word the admin chose",
+   [w for r, w in _flag if r == "retro"], [])
+eq("  but still flags the others", len([1 for r, _w in _flag if r == "classic"]), 5)
+eq("rule numbers have no gap: R1..R10 documented",
+   all(f"R{i} " in O.__doc__ for i in range(1, 11)), True)
+
+print("\n--- one shoe model per root (L4): titles, the fill cap, the Lead's check ---")
+import acquire as _aq
+eq("every Jordan is one line", [_aq.model_line(t) for t in (
+    "Air Jordan 4 Retro Comic Off White", '"Miami Vice" Jordan 7 Retro Shoes',
+    "AJ1 Mid Grey")], ["jordan"] * 3)
+eq("other known lines", [_aq.model_line(t) for t in (
+    "Reebok Classic Leather Vintage", "Converse Chuck 70 Hi", "OS Retro Sneaker - Black")],
+   ["classic leather", "chuck taylor", ""])
+eq("'Retro' in a model name is not style evidence",
+   T._in_title("retro", "Air Jordan 5 Retro Soft Pink"), False)
+eq("  but a plain 'Retro' product still is", T._in_title("retro", "OS Retro Sneaker"), True)
+eq("  and a non-release word in a model title still counts",
+   T._in_title("pink", "Air Jordan 5 Retro Soft Pink"), True)
+_fetched = []
+_sr, _fb, _vc = _aq.search_round, _aq.fetch_batch, T.vet_candidate
+_aq.search_round = lambda row, rnd, ring=None, queries=None: (
+    ("q", [{"url": "u1", "title": "Air Jordan 5 Retro"},
+           {"url": "u2", "title": "Jordan 7 Retro"},
+           {"url": "u3", "title": "Saucony Jazz Retro"}]) if rnd == 1 else (None, []))
+_aq.fetch_batch = lambda metas, exclude=(), on_skip=None: (
+    _fetched.extend(m["url"] for m in metas) or
+    [dict(m, asset=m["url"]) for m in metas if m["url"] not in exclude])
+T.vet_candidate = lambda c, *a, **k: {"accept": True, "phash": "ffffffffffffffff"}
+_lines = {"jordan"}
+_got = T.fill_path({"L1": "retro", "L2": "chic"}, None, set(), [], want=1, used_lines=_lines)
+_aq.search_round, _aq.fetch_batch, T.vet_candidate = _sr, _fb, _vc
+eq("a root that has a Jordan never downloads another", _fetched, ["u3"])
+eq("  the other shoe fills the path", [g["title"] for g in _got], ["Saucony Jazz Retro"])
+import review as _rv
+_rows = [{"L1": "retro", "L2": "chic", "Title": "Air Jordan 5 Retro", "Reading": ""},
+         {"L1": "retro", "L2": "colorful", "Title": "Jordan 7 Retro", "Reading": ""},
+         {"L1": "retro", "L2": "slim", "Title": "Air Jordan 1 Low", "Reading": "abc"},
+         {"L1": "classic", "L2": "clean", "Title": "Air Jordan 1", "Reading": ""}]
+eq("Lead review: the second Jordan on a root's generic five is caught",
+   [(r["L2"], p) for r, p in _rv.one_model_per_root(_rows)],
+   [("colorful", ["same_model_line:jordan(also on chic)"])])
+eq("  a reading's five and another root are separate scopes",
+   len(_rv.one_model_per_root(_rows, "classic")), 0)
+eq("root_lines reads one scope", T.root_lines(_rows, "retro"), {"jordan"})
+
+print("\n--- poll sets: fixed order, migration from the one-set layout ---")
+import poll as _pl, shutil as _sh, json as _js
+_tmp = _tf10.mkdtemp()
+_oldpoll = KP.POLL
+KP.POLL = _tmp
+_d = os.path.join(_tmp, "retro")
+os.makedirs(os.path.join(_d, "history", "1"))
+_ims = [{"id": f"p{i}", "file": f"p{i}.png", "url": f"u{i}", "style": "s", "title": "t"}
+        for i in range(1, 6)]
+for _im in _ims:
+    open(os.path.join(_d, "history", "1", _im["file"]), "wb").write(b"x")
+_js.dump({"root": "retro", "version": 1, "images": _ims, "history":
+          [{"version": 1, "images": _ims}],
+          "approved": {"by": "admin", "version": 1}},
+         open(os.path.join(_d, "manifest.json"), "w"))
+_m = _pl.load_manifest("retro")
+eq("an interrupted refresh migrates to set 1, approval kept",
+   [(s["n"], s["dir"], bool(s["approved"])) for s in _m["sets"]], [(1, "set1", True)])
+eq("  its images moved into set1/", sorted(os.listdir(os.path.join(_d, "set1"))),
+   [f"p{i}.png" for i in range(1, 6)])
+eq("  history/ is gone", os.path.exists(os.path.join(_d, "history")), False)
+eq("set 2 does not exist until built", _pl.get_set("retro", 2), None)
+eq("after the last set the poll stops (general images)",
+   _pl.next_set("retro", _pl.MAX_SETS), None)
+eq("a reading id depends on the set, so set 1's old readings stay valid",
+   _pl.reading_id("retro", 1, ["p2", "p4"]) != _pl.reading_id("retro", 2, ["p2", "p4"]), True)
+KP.POLL = _oldpoll
+_sh.rmtree(_tmp, ignore_errors=True)
+
+print("\n--- three-quarter views first (exemplars and extraction) ---")
+import extract_2d as _ex
+_p = _ex.LANDMARK_PROMPT.format(view_line=_ex.VIEW_LINES["near"],
+                                view_rule=_ex.THREE_QUARTER_RULE, facing="left",
+                                toe_x=0.0, heel_x=1.0)
+eq("a 3/4 view is named and heights are read on the near-side profile",
+   ("three-quarter" in _p.splitlines()[0], "NEAR-SIDE PROFILE" in _p), (True, True))
+eq("vetting ranks 3/4 views first", sorted(T.VIEW_RANK, key=T.VIEW_RANK.get)[:3],
+   ["full", "near", "lateral"])
+
 print("\n--- agent skills: well-formed, and every file they cite exists ---")
 import re as _re2, glob as _gl
 import skills as _sk
@@ -301,9 +453,11 @@ eq("eight skills across five agents", (_n, len(_sk.all_agents())), (8, 5))
 import aggregate as _ag_m, diversity as _dv_m, review as _rv_m, poll as _pl_m
 eq("skill numbers match code",
    (_ag_m.CONTRAST, _dv_m.MIN_DISTANCE, _rv_m.CUT_ASPECT, _rv_m.PANEL_FILL,
-    _rv_m.MAX_REPAIR_ROUNDS, _pl_m.POLL_SIZE, _pl_m.POOL_TARGET,
-    T.CLOSENESS_MIN, T.MAX_ATTACH_ROUNDS, T.VET_WORKERS),
-   (0.6, 0.08, 1.8, 0.88, 3, 5, 20, 4, 3, 4))
+    _rv_m.MAX_REPAIR_ROUNDS, _pl_m.POLL_SIZE, _pl_m.POOL_TARGET, _pl_m.MAX_SETS,
+    T.CLOSENESS_MIN, T.MAX_ATTACH_ROUNDS, T.VET_WORKERS, O.R8_MIN, O.R9_OK,
+    _aq.RELEASE_WORDS, _ex.EXTRACT_VERSION),
+   (0.6, 0.08, 1.8, 0.88, 3, 5, 20, 5, 4, 3, 4, 4, 4,
+    ("retro", "classic", "og", "original", "vintage"), 6))
 
 print("\n" + ("ALL PASS" if not fails else f"{len(fails)} FAILURES: {fails}"))
 sys.exit(1 if fails else 0)

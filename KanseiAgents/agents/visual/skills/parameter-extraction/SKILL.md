@@ -22,13 +22,24 @@ description: Turn one vetted shoe image into the design parameters of its six co
 - Do not judge whether an image is usable (that is `image-vetting` and
   `work-review`), and do not scale anything to a foot.
 
+## Three-quarter views first (admin decision, 2026-10-28)
+
+Exemplars are chosen in the order `full` → `near` → `lateral` (vetting's view
+grade, after the user's reading). `extract(asset, client, view=...)` names the
+view in the landmark prompt and, for a 3/4 shot, has every height read on the
+**near-side profile** — the top of the upper sits higher than the profile and
+read high under the old side-view prompt (`EXTRACT_VERSION` 6; the view is in
+the cache key). Widths stay null: a 3/4 view shows them foreshortened by an
+angle nobody measured.
+
 ## Meshy
 
 Image → 3D mesh costs 30 credits per reconstruction. It runs **only on an
-explicit user click**, never from a loop. The task id is recorded before
+explicit click** (a user's or the admin's), never from a loop. The task id is recorded before
 waiting, so a crash never pays twice.
 
 ## Known issue
 
-Heights read high on three-quarter views (the extractor assumes a side view).
-`agents/mesh/repair_params.py` caps what is impossible for the chosen collar.
+Heights read high on three-quarter views under v5 (the prompt assumed a side
+view); v6 addresses it, and `agents/mesh/repair_params.py` still caps what is
+impossible for the chosen collar. Check the overlays of the first v6 designs.

@@ -15,6 +15,11 @@ image and a mesh scaled to that foot.
 `resolve_size.py` + `last_grading.csv`, `scale_mesh.py`, `segment_mesh.py`,
 `verify_mesh.py`.
 
+## Working with the other agents
+
+Asks Visual for exemplar parameters; reads the Translator's SD scores beside
+each exemplar as a reference; answers the Lead's design requests.
+
 ## Boundaries
 
 - Millimetres come only from the user's foot (`resolve_size.py`).

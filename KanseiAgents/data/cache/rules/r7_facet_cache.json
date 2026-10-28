@@ -170,6 +170,12 @@
  "retro|affordable,all-day,breathable,budget-friendly,chic,comfortable,comfy,durable,grippy,heavy,high-quality,indestructible,long-lasting,modern,narrow,pointed,roomy,slippery,stylish,summer-ready,wide": [
   "pointed"
  ],
+ "supportive|affordable,airy,all-day,bold,breathable,breezy,budget-friendly,cheap,comfortable,comfy,cushioned,cushiony,cushy,day-to-day,durable,expensive,flashy,flat,grippy,hard,heavy,high-quality,indestructible,loud,oversized,plush,protective,rigid,roomy,secure,slip-resistant,snug,soft,springy,squishy,steady,stylish,thin,unattractive,wide": [
+  "secure",
+  "rigid",
+  "steady",
+  "protective"
+ ],
  "supportive|affordable,airy,all-day,bold,breathable,breezy,budget-friendly,cheap,comfortable,comfy,cushioned,cushy,day-to-day,durable,everyday,expensive,firm,flashy,flat,grippy,hard,heavy,high-quality,light,narrow,padded,plush,protective,rigid,roomy,slip-resistant,snug,soft,springy,stable,steady,stiff,sturdy,stylish,wide": [
   "stable",
   "steady",

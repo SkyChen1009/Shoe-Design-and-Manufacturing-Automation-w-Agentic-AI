@@ -212,6 +212,56 @@ def is_blocked(url):
     return any(host == d or host.endswith("." + d) for d in DOMAIN_BLOCKLIST)
 
 
+# ── model lines ────────────────────────────────────────────────────────
+# ONE SHOE MODEL PER ROOT (admin, 2026-10-28). `retro sneaker` returns a page of
+# Air Jordans -- in sneaker retail "Retro" means a re-release -- and the retro
+# paths had ended up with Air Jordan 5 Retro (chic) and Jordan 7 Retro
+# (colorful). A model line is read from the result's TITLE, so a second shoe of
+# a line already on the root is skipped before it is downloaded or judged:
+# it costs nothing. Family level on purpose: every Jordan is one line.
+MODEL_LINES = (
+    ("jordan", r"\b(air )?jordan\b|\baj ?\d{1,2}\b"),
+    ("air max", r"\bair ?max\b"),
+    ("air force 1", r"\b(air )?force ?1\b|\baf ?1\b"),
+    ("dunk", r"\bdunk\b"),
+    ("cortez", r"\bcortez\b"),
+    ("blazer", r"\bblazer\b"),
+    ("huarache", r"\bhuarache\b"),
+    ("samba", r"\bsamba\b"),
+    ("gazelle", r"\bgazelle\b"),
+    ("stan smith", r"\bstan smith\b"),
+    ("superstar", r"\bsuperstar\b"),
+    ("campus", r"\badidas\b.*\bcampus\b|\bcampus 00s\b"),
+    ("forum", r"\badidas\b.*\bforum\b"),
+    ("ultraboost", r"\bultra ?boost\b"),
+    ("chuck taylor", r"\bchuck taylor\b|\bchuck 70\b|\ball[ -]?star\b"),
+    ("old skool", r"\bold skool\b"),
+    ("sk8-hi", r"\bsk8[ -]?hi\b"),
+    ("club c", r"\bclub c\b"),
+    ("classic leather", r"\bclassic leather\b"),
+    ("new balance", r"\bnew balance\b|\bnb ?\d{3,4}\b"),
+    ("gel-lyte", r"\bgel[ -]?lyte\b"),
+    ("mexico 66", r"\bmexico 66\b"),
+    ("puma suede", r"\bpuma\b.*\bsuede\b"),
+    ("speedcat", r"\bspeedcat\b"),
+    ("palermo", r"\bpalermo\b"),
+    ("yeezy", r"\byeezy\b"),
+)
+# Words a model NAME carries without describing the look ("Air Jordan 4 Retro",
+# "Reebok Classic Leather"): in a title with a model line they are not evidence
+# that the shoe shows the style.
+RELEASE_WORDS = ("retro", "classic", "og", "original", "vintage")
+
+
+def model_line(title):
+    """The known model line a result's title names, or ''."""
+    t = " " + re.sub(r"[^a-z0-9]+", " ", (title or "").lower()) + " "
+    for name, pat in MODEL_LINES:
+        if re.search(pat, t):
+            return name
+    return ""
+
+
 # ── tier 2 search ──────────────────────────────────────────────────────
 
 def serper_search(query, api_key, sess=None, ring=None, num=None):

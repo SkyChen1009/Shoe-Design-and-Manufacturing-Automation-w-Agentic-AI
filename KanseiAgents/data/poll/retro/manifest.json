@@ -1,53 +1,62 @@
 {
   "root": "retro",
-  "history": [],
-  "version": 1,
-  "created": "2026-10-28 00:37",
-  "images": [
+  "sets": [
     {
-      "id": "p1",
-      "file": "p1.png",
-      "url": "https://simpleshoes.com/cdn/shop/files/SS05494001_2.jpg?v=1779397517&width=3840",
-      "style": "low-top, leather, black, gum sole, casual, retro, lace-up",
-      "title": "OS Retro Sneaker - M10 / W12 / Black",
-      "phash": "afc4d03b2ec49333"
-    },
-    {
-      "id": "p2",
-      "file": "p2.png",
-      "url": "https://cdn.media.amplience.net/i/rb/RP6626S523N-600-D/Retro-Trainer-Sneakers-600?$large$&fmt=auto",
-      "style": "red, blue accents, retro silhouette, athletic materials",
-      "title": "Retro Trainer Sneakers - Red | rag & bone",
-      "phash": "bcc3c33cd2673c90"
-    },
-    {
-      "id": "p3",
-      "file": "p3.png",
-      "url": "https://media.finishline.com/s/finishline/IO2361_100?%24Main%24=&fmt=auto&w=320&h=320",
-      "style": "basketball, low-top, grey, pink accents, leather, mesh",
-      "title": "Air Jordan 4 Retro Comic Off White Fire Pink - 9.5",
-      "phash": "ec94936bc4361bd1"
-    },
-    {
-      "id": "p4",
-      "file": "p4.png",
-      "url": "https://academy.scene7.com/is/image/academy/21699600?$pdp-mobile-gallery-ng$",
-      "style": "high-top, black, grey, leather, retro, athletic, patterned",
-      "title": "Air Jordan 1 Flight | Grey | Men's Size 12",
-      "phash": "bf9cc0633799492c"
-    },
-    {
-      "id": "p5",
-      "file": "p5.png",
-      "url": "https://www.drschollsshoes.com/blob/product-images/20010/08/34/1/08341_pair_feed1000.jpg",
-      "style": "retro, low-top, suede, mesh, beige, white, casual, athletic",
-      "title": "Dr. Scholl's Throwback Retro Sneaker | Women's | White | Size 8 | Sneakers",
-      "phash": "ef9c906b0f94624b"
+      "n": 1,
+      "dir": "set1",
+      "created": "2026-10-28 00:37",
+      "queries": [
+        "retro sneaker",
+        "retro shoe",
+        "retro sneaker product photo"
+      ],
+      "approved": {
+        "by": "admin",
+        "date": "2026-10-28",
+        "version": 1
+      },
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://simpleshoes.com/cdn/shop/files/SS05494001_2.jpg?v=1779397517&width=3840",
+          "style": "low-top, leather, black, gum sole, casual, retro, lace-up",
+          "title": "OS Retro Sneaker - M10 / W12 / Black",
+          "phash": "afc4d03b2ec49333"
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://cdn.media.amplience.net/i/rb/RP6626S523N-600-D/Retro-Trainer-Sneakers-600?$large$&fmt=auto",
+          "style": "red, blue accents, retro silhouette, athletic materials",
+          "title": "Retro Trainer Sneakers - Red | rag & bone",
+          "phash": "bcc3c33cd2673c90"
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://media.finishline.com/s/finishline/IO2361_100?%24Main%24=&fmt=auto&w=320&h=320",
+          "style": "basketball, low-top, grey, pink accents, leather, mesh",
+          "title": "Air Jordan 4 Retro Comic Off White Fire Pink - 9.5",
+          "phash": "ec94936bc4361bd1"
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://academy.scene7.com/is/image/academy/21699600?$pdp-mobile-gallery-ng$",
+          "style": "high-top, black, grey, leather, retro, athletic, patterned",
+          "title": "Air Jordan 1 Flight | Grey | Men's Size 12",
+          "phash": "bf9cc0633799492c"
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://www.drschollsshoes.com/blob/product-images/20010/08/34/1/08341_pair_feed1000.jpg",
+          "style": "retro, low-top, suede, mesh, beige, white, casual, athletic",
+          "title": "Dr. Scholl's Throwback Retro Sneaker | Women's | White | Size 8 | Sneakers",
+          "phash": "ef9c906b0f94624b"
+        }
+      ]
     }
-  ],
-  "approved": {
-    "by": "user",
-    "date": "2026-10-28",
-    "version": 1
-  }
+  ]
 }

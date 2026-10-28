@@ -18,6 +18,12 @@ never fetches anything.
 (judging); `sd_score.py` + `sd_rank.py` (comparative SD, on demand only);
 `make_expert_sheet.py` (expert annotation); `selftest.py` (offline checks).
 
+## Working with the other agents
+
+Asks Trend for candidates (`fill_path`); answers the Lead's requests to fill,
+replace, score SD, audit words and propose replacements. Reports what it asked
+of others in its result.
+
 ## Boundaries
 
 - No `requests`, `urllib` or fetcher import anywhere in this folder —

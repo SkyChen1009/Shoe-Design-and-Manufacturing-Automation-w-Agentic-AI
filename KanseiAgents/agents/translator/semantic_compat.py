@@ -1,5 +1,5 @@
 """
-Rule R8: Semantic Compatibility.
+Rule R4: Semantic Compatibility.
 
 A child word (L2 under its L1 root, or L3 under its L2 parent) must not be
 semantically CONTRADICTORY to its immediate parent -- a single shoe cannot
@@ -22,7 +22,7 @@ that aren't in any dictionary as an "antonym pair" -- e.g. "non-gusseted"
 vs "semi-gusseted" are contradictory by construction-logic, not by being a
 recognized antonym pair. An LLM generalizes to any pair without the
 exclusion list needing to be extended by hand every time a new kind of
-contradiction is found (which is exactly the pattern R7's NON_GROUNDABLE_
+contradiction is found (which is exactly the pattern R3's NON_GROUNDABLE_
 DENY list fell into -- five manual audit batches to catch new cases).
 
 Every (parent, child) judgment is cached to disk (semantic_compat_cache.json)
@@ -150,14 +150,14 @@ def filter_compatible(parent, ranked_candidates, top_k=40):
     Candidates beyond top_k are DROPPED, not passed through unchecked. An
     earlier version passed them through on the theory that top_k was "a
     generous buffer over the 5 slots ever needed" -- but when several other
-    rules (R4/R5/R6/R7, or R8 itself rejecting some of the window) also
+    rules (R1/R2/R3, or R4 itself rejecting some of the window) also
     thin out the same window, the walk-down loop that picks the final 5 can
     reach past top_k into never-checked territory and silently accept a
     contradictory word (found via a post-build audit, 2026-07-24: 10 pairs
     like "restrictive"+"versatile" and "pointy"+"abundant" slipped through
     exactly this gap). Dropping unchecked candidates instead relies on the
     caller's existing tiered fallback (widen co-occurrence -> global
-    frequency fill) to find a verified-safe replacement, same as R7.
+    frequency fill) to find a verified-safe replacement, same as R3.
     """
     if not parent or not ranked_candidates:
         return ranked_candidates

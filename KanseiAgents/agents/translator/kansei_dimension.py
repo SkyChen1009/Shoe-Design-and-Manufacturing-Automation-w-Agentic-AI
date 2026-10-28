@@ -1,5 +1,5 @@
 """
-Rule R9: Kansei Dimension.
+Rule R5: Kansei Dimension.
 
 A word may enter the ontology only if it names an actual PERCEPTUAL or
 DESIGN-FEEL DIMENSION of a shoe -- a SPECIFIC, nameable aspect (how it
@@ -15,15 +15,15 @@ simple, or positive/negative the word is: "awful", "wonderful", "amazing",
 "reliable", and "sleek" pass it.
 
 This is a DIFFERENT check than the other rules:
-  - R7 (groundability.py) excludes words that aren't real usable
+  - R3 (groundability.py) excludes words that aren't real usable
     descriptors at all: adverbs, verbs, off-topic corpus noise.
-  - R8 (semantic_compat.py) checks whether TWO words (parent + child)
+  - R4 (semantic_compat.py) checks whether TWO words (parent + child)
     contradict each other.
-  - R9 (this module) checks a SINGLE word's own validity as a kansei
+  - R5 (this module) checks a SINGLE word's own validity as a kansei
     dimension, independent of how common, simple, or positive it is.
 
 Found necessary 2026-07-27 after a user flagged "awful" and "promising"
-as improper ontology nodes. R7's earlier loosening pass (restoring
+as improper ontology nodes. R3's earlier loosening pass (restoring
 "generic evaluative" words like attractive/beautiful/ugly after an
 over-filtering correction) conflated two different things: "simple word
 ordinary users say" and "word that names a describable aspect".
@@ -38,7 +38,7 @@ with individual words like "fluffy", "stacked", "reliable", and
 "attractive" flipping between dimension/valence across runs with no
 underlying change). That instability is disqualifying for a rule meant
 to be applied consistently every time the ontology is rebuilt. The fix
-mirrors how R7 (groundability.py) is actually built: the three LLM
+mirrors how R3 (groundability.py) is actually built: the three LLM
 passes' output was used as a DRAFT, then manually reviewed word-by-word
 against the "can you guess WHAT aspect they mean" test, and the reviewed
 result is committed here as a static, deterministic list. A live LLM
@@ -244,7 +244,7 @@ def filter_dimension(ranked_candidates, top_k=40):
     score (word is index 0). Static lists resolve most words instantly;
     only genuinely new words in the top_k window trigger an LLM call.
     Candidates beyond top_k are DROPPED, not passed through unchecked --
-    same fail-safe design as R8's filter_compatible().
+    same fail-safe design as R4's filter_compatible().
     """
     if not ranked_candidates:
         return ranked_candidates
@@ -265,11 +265,11 @@ if __name__ == "__main__":
     for r in rows:
         if r["L1"]:
             l1_words.add(r["L1"])
-        for col in ("L2", "L3"):  # L1 roots are axis anchors, not candidates -- R9 doesn't apply to them
+        for col in ("L2", "L3"):  # L1 roots are axis anchors, not candidates -- R5 doesn't apply to them
             if r[col]:
                 words.add(r[col])
     words = sorted(words)
-    print(f"auditing {len(words)} distinct L2/L3 ontology words for R9 (kansei dimension)...")
+    print(f"auditing {len(words)} distinct L2/L3 ontology words for R5 (kansei dimension)...")
     valence = sorted(w for w in words if not is_kansei_dimension(w))
     print(f"valence-only words found (not a design dimension): {len(valence)}")
     for w in valence:

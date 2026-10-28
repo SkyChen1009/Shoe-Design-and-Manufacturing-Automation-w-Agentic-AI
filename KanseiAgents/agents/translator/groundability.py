@@ -1,5 +1,5 @@
 """
-Rule R7: Groundability.
+Rule R3: Groundability.
 
 A word may enter the ontology as L2/L3 only if it is a real, usable
 descriptor a shoe shopper would actually reach for -- NOT necessarily a
