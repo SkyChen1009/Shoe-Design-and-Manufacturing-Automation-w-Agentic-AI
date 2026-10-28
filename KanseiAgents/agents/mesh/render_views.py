@@ -1,14 +1,17 @@
 """
-Render a mesh from six sides with its texture, headless, for a person to look
-at -- the cavity check measures the wall, this shows whether the outside
+Render a mesh ALL THE WAY ROUND with its texture, headless, for a person to
+look at -- the cavity check measures the wall, this shows whether the outside
 still looks whole.
 
     python agents/mesh/render_views.py <mesh.glb> [<out.png>]
 
-Blender (Workbench engine, texture colours) renders front, back, both sides,
-top and three-quarter views into one contact sheet.
+Blender (Workbench engine, texture colours) renders a turntable -- every 30
+degrees at a 20-degree elevation -- plus straight down and straight up, into
+one 4 x 4 contact sheet. (Admin, 2026-10-28: a few three-quarter views missed
+a deformed side; check the whole 360.)
 """
 import json
+import math
 import os
 import subprocess
 import sys
@@ -20,9 +23,10 @@ except ImportError:
     IN_BLENDER = False
 
 BLENDER = os.environ.get("BLENDER_EXE", r"D:\Blender\blender.exe")
-SIZE = 640
-VIEWS = (("lateral", (0, -1, 0)), ("medial", (0, 1, 0)), ("back", (-1, 0, 0.15)),
-         ("top", (0.001, 0, 1)), ("3/4 front", (1, -0.8, 0.6)), ("3/4 back", (-1, 0.8, 0.7)))
+SIZE = 480
+VIEWS = tuple((f"{az:03d}", (math.cos(math.radians(az)), math.sin(math.radians(az)), 0.36))
+              for az in range(0, 360, 30)) + (("top", (0.001, 0, 1)), ("bottom", (0.001, 0, -1)))
+COLS, ROWS = 4, 4
 
 
 def run(mesh, out=None):
@@ -63,23 +67,23 @@ if IN_BLENDER:
         for name, d in VIEWS:
             d = Vector(d).normalized()
             cam.location = centre + d * radius * 4
-            cam.rotation_euler = (-d).to_track_quat("-Z", "Z").to_euler()
+            cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
             cam.data.clip_end = radius * 10
             path = a["out"] + f".{len(tiles)}.png"
             sc.render.filepath = path
             bpy.ops.render.render(write_still=True)
             tiles.append((name, path))
-        # contact sheet, 3 x 2
+        # contact sheet, COLS x ROWS, first view top-left
         import numpy as np
-        sheet = np.ones((SIZE * 2, SIZE * 3, 4), dtype=np.float32)
+        sheet = np.ones((SIZE * ROWS, SIZE * COLS, 4), dtype=np.float32)
         for k, (_n, path) in enumerate(tiles):
             img = bpy.data.images.load(path)
             px = np.array(img.pixels[:], dtype=np.float32).reshape(SIZE, SIZE, 4)
-            r, c = 1 - k // 3, k % 3
+            r, c = ROWS - 1 - k // COLS, k % COLS
             sheet[r * SIZE:(r + 1) * SIZE, c * SIZE:(c + 1) * SIZE] = px
             bpy.data.images.remove(img)
             os.remove(path)
-        out = bpy.data.images.new("sheet", SIZE * 3, SIZE * 2)
+        out = bpy.data.images.new("sheet", SIZE * COLS, SIZE * ROWS)
         out.pixels = sheet.ravel()
         out.filepath_raw = a["out"]
         out.file_format = "PNG"

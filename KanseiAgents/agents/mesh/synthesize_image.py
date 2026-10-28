@@ -154,6 +154,17 @@ PRINTABLE = (
     "detail is moulded into the surface as a shallow relief."
 )
 
+# THE FOOT GOES IN THROUGH THE COLLAR (admin, 2026-10-28). A printed shoe has
+# no laces to open, and the cavity is cut with a real last: a Meshy shoe whose
+# collar was narrower than the last's ankle was destroyed by the cut and could
+# not be stretched cleanly. So the opening is designed wide from the start.
+FOOT_OPENING = (
+    "FOOT OPENING: a wide, generous collar opening -- it runs from the heel to "
+    "about the middle of the shoe and is wide enough for a foot to slide in "
+    "with no laces to open; a clearly visible, smooth, thick collar rim all "
+    "the way round."
+)
+
 
 def build_prompt(kansei_words, params, last, extra=""):
     """The design brief. Returned with the image so it can be audited.
@@ -196,6 +207,7 @@ def build_prompt(kansei_words, params, last, extra=""):
         + ("PROPORTIONS: " + "; ".join(geo) + ".\n\n" if geo else "")
         + ("MATERIALS AND COLOUR: " + "; ".join(mat) + ".\n\n" if mat else "")
         + PRINTABLE + "\n\n"
+        + FOOT_OPENING + "\n\n"
         + (extra + "\n\n" if extra else "")
         + "OUTPUT CONSTRAINTS (for downstream 3D reconstruction, not style): "
         "exactly ONE shoe, seen in side profile (lateral view), whole shoe in "
