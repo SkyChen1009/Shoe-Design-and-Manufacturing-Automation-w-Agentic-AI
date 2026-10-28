@@ -318,7 +318,6 @@ model-viewer{width:100%;height:100%;min-height:380px;background:#eceef0}
 .selwrap::after{content:"";position:absolute;right:15px;top:50%;width:7px;height:7px;
   border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);
   transform:translateY(-70%) rotate(45deg);pointer-events:none}
-.fit-full{grid-column:1/-1}
 
 /* ── rail ──────────────────────────────────────────────── */
 .rail{border:1px solid var(--line);border-radius:3px;background:var(--surface);
@@ -503,14 +502,10 @@ model-viewer{width:100%;height:100%;min-height:380px;background:#eceef0}
         <div class="sect-head"><h2>Fit</h2></div>
         <div class="fit">
           <div class="field">
-            <label for="fLen">Length</label>
+            <label for="fLen">Size — US men's</label>
             <div class="selwrap"><select id="fLen"></select></div>
           </div>
           <div class="field">
-            <label for="fWid">Width — forefoot max</label>
-            <div class="selwrap"><select id="fWid"></select></div>
-          </div>
-          <div class="field fit-full">
             <label for="fHgt">Height — collar</label>
             <div class="selwrap"><select id="fHgt"></select></div>
           </div>
@@ -638,13 +633,13 @@ function thumb(im, alt, path){
    own, and "physical and true" is the whole claim being made. */
 const MESHCACHE = {};
 
-/* The size selects are labelled in CENTIMETRES ("28.0 cm  ·  US 10  ·  EU 44").
-   Everything downstream — the last, the scaler, the printer constraints — is in
-   millimetres. Converting here, at the one boundary where the unit changes,
-   rather than in each caller. */
-function cmToMm(v){
-  const n = parseFloat((v || '').toString());
-  return isFinite(n) && n > 0 ? Math.round(n * 10 * 10) / 10 : 0;
+/* The size select reads "US M 9  ·  US W 10.5  ·  EU 43  ·  foot 270 mm". Only
+   the US men's size is sent: the server turns it into millimetres
+   (resolve_size.foot_for_size), the one place a size becomes a length. Width
+   is not asked -- it comes with the last set (admin, 2026-10-28). */
+function usSize(v){
+  const m = (v || '').toString().match(/US M ([\d.]+)/);
+  return m ? parseFloat(m[1]) : 0;
 }
 
 function meshClose(){ $('meshwrap').classList.remove('on'); }
@@ -658,14 +653,10 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function openMesh(l1, l2, l3, el){
-  // The selects read "28.0 cm  ·  US 10  ·  EU 44" — CENTIMETRES. The API works
-  // in millimetres, and passing the raw parseFloat sent 28 mm as a foot length:
-  // every mesh was then scaled to a 41 mm shoe. Convert at the boundary.
-  const len = cmToMm(S.len || ($('fLen') && $('fLen').value));
-  const wid = cmToMm(S.wid || ($('fWid') && $('fWid').value));
-  if (!len || !wid){
-    alert('Enter foot length and width first.\n\nThe mesh has no scale without '
-        + 'them — a photograph carries no size, so your foot is the only '
+  const size = usSize(S.len || ($('fLen') && $('fLen').value));
+  if (!size){
+    alert('Choose a size on the Fit step first.\n\nThe mesh has no scale without '
+        + 'it — a photograph carries no size, so your size is the only '
         + 'absolute measurement in the system.');
     return;
   }
@@ -684,7 +675,7 @@ async function openMesh(l1, l2, l3, el){
     try {
       const r = await fetch('/api/mesh', {method:'POST',
         headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({l1,l2,l3, foot_length_mm:len, foot_width_mm:wid,
+        body: JSON.stringify({l1,l2,l3, us_size:size,
                               collar: S.hgt || $('fHgt').value || 'low',
                               use: 'athletic'})});
       j = await r.json();
@@ -726,7 +717,7 @@ function renderMesh(j){
      </dl>
      <div class="mtitle">how the last was derived</div>
      <dl class="mrow">
-       <dt>your foot</dt><dd>${L.foot_length_mm} × ${L.foot_width_mm} mm</dd>
+       <dt>your size</dt><dd>US M ${L.us_men} — foot ${L.foot_length_mm} mm, medium width ${L.foot_width_mm} mm until the last set</dd>
        <dt>+ toe allowance</dt><dd>${L.toe_allowance_mm} mm (${L.use}) — functional, not slack</dd>
        <dt>= last length</dt><dd>${L.last_length_mm} mm</dd>
        <dt>ball girth</dt><dd>${L.ball_girth_mm} mm (estimated from width)</dd>
@@ -1083,7 +1074,7 @@ function specCode(){
     const kids = [...S.l3].filter(k => k.startsWith(l2+'|')).map(k => k.slice(l2.length+1));
     return l2.toUpperCase() + (kids.length ? '['+kids.map(k=>k.toUpperCase()).join(',')+']' : '');
   });
-  const bio = [S.len&&S.len.split(' ')[0], S.wid&&S.wid.split(' ')[0], S.hgt&&S.hgt.split(' ')[0].toUpperCase()]
+  const bio = [S.len&&'US'+usSize(S.len), S.hgt&&S.hgt.split(' ')[0].toUpperCase()]
     .filter(Boolean).join('/');
   return 'KE-'+S.l1.toUpperCase()+(g.length?'·'+g.join('+'):'')+(bio?' · '+bio:'');
 }
@@ -1101,8 +1092,8 @@ function renderRail(){
           `<div class="rl-path"><span class="ar">└</span><span>${esc(p[1])}${
             p[2]?` <span class="ar">→</span> <span class="lf">${esc(p[2])}</span>`:''}</span></div>`).join('')
       : `<p class="rail-empty" style="font-size:12.5px">No features selected.</p>`) +
-    ((S.len||S.wid||S.hgt) ? `<div class="rl-bio">${
-      [S.len&&'LEN '+S.len.split('  ·  ')[0], S.wid&&'WID '+S.wid.split('  ·  ')[0],
+    ((S.len||S.hgt) ? `<div class="rl-bio">${
+      [S.len&&'SIZE '+S.len.split('  ·  ')[0],
        S.hgt&&'HGT '+S.hgt.split('  ·  ')[0]].filter(Boolean).join('<br>')}</div>` : '');
 }
 
@@ -1151,10 +1142,8 @@ function fillSelects(){
   const opt = a => '<option value="">Select…</option>' +
     a.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
   $('fLen').innerHTML = opt(LENGTHS);
-  $('fWid').innerHTML = opt(WIDTHS);
   $('fHgt').innerHTML = opt(HEIGHTS);
   $('fLen').addEventListener('change', e => { S.len = e.target.value||null; renderRail(); });
-  $('fWid').addEventListener('change', e => { S.wid = e.target.value||null; renderRail(); });
   $('fHgt').addEventListener('change', e => { S.hgt = e.target.value||null; renderRail(); });
 }
 function renderSpec(){
@@ -1169,10 +1158,9 @@ function renderSpec(){
   if (S.l1) words.push(S.l1);
   S.l2.forEach(w => words.push(w));
   S.l3.forEach(k => words.push(k.split('|')[1]));
-  const lenMm = cmToMm(S.len || ($('fLen') && $('fLen').value));
-  const widMm = cmToMm(S.wid || ($('fWid') && $('fWid').value));
-  const fit = (lenMm && widMm)
-    ? `${lenMm} × ${widMm} mm · ${esc((S.hgt||'low').split('  ·  ')[0])}`
+  const sz = S.len || ($('fLen') && $('fLen').value);
+  const fit = usSize(sz)
+    ? `${esc(sz.split('  ·  ')[0])} · ${esc((S.hgt||'low').split('  ·  ')[0])}`
     : 'no size chosen — set it on the Fit step';
 
   $('sheet').innerHTML = `
@@ -1208,11 +1196,10 @@ async function runDesign(){
   S.l3.forEach(k => words.push(k.split('|')[1]));
   if (!words.length){ out.innerHTML = '<p class="genbad">Choose a word first.</p>'; return; }
 
-  const len = cmToMm($('fLen') && $('fLen').value);
-  const wid = cmToMm($('fWid') && $('fWid').value);
-  if (!len || !wid){
-    out.innerHTML = '<p class="genbad">Enter foot length and width on the Fit '
-      + 'step first — a design has no scale without them.</p>';
+  const size = usSize($('fLen') && $('fLen').value);
+  if (!size){
+    out.innerHTML = '<p class="genbad">Choose a size on the Fit step first — '
+      + 'a design has no scale without it.</p>';
     return;
   }
   btn.disabled = true;
@@ -1230,7 +1217,7 @@ async function runDesign(){
                             l2: Array.from(S.l2),
                             l3: Array.from(S.l3).map(k => k.split('|')[1]),
                             reading: S.reading || null,
-                            foot_length_mm: len, foot_width_mm: wid,
+                            us_size: size,
                             collar: ($('fHgt') && $('fHgt').value) || 'low',
                             mesh: true})});
     const j = await r.json();
@@ -1400,10 +1387,10 @@ $('backFit').addEventListener('click', () => show('fit'));
 $('toFit').addEventListener('click', () => show('fit'));
 $('toSpec').addEventListener('click', () => { renderSpec(); show('spec'); });
 $('restart').addEventListener('click', () => {
-  S.l1=null; S.l2.clear(); S.l3.clear(); S.len=S.wid=S.hgt=null;
+  S.l1=null; S.l2.clear(); S.l3.clear(); S.len=S.hgt=null;
   S.resolved=null; S.placed=null; S.banner=null;
   $('q').value=''; $('qNote').textContent=''; $('qNote').className='qnote';
-  $('fLen').value=''; $('fWid').value=''; $('fHgt').value='';
+  $('fLen').value=''; $('fHgt').value='';
   renderRoots(); show('entry');
 });
 $('copySpec').addEventListener('click', async () => {

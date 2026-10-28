@@ -435,6 +435,21 @@ eq("a reading id depends on the set, so set 1's old readings stay valid",
 KP.POLL = _oldpoll
 _sh.rmtree(_tmp, ignore_errors=True)
 
+print("\n--- fit: US men's 7-15 in half sizes, no width ---")
+import resolve_size as _rs
+eq("17 sizes from US M 7 to 15", (len(_rs.US_SIZES), _rs.US_SIZES[0], _rs.US_SIZES[-1]),
+   (17, 7.0, 15.0))
+eq("size -> foot length follows the grading table",
+   [_rs.foot_for_size(s) for s in (7, 9, 9.5, 14, 15)], [250.0, 270.0, 275.0, 320.0, 330.0])
+eq("width is the medium width until the last set", _rs.medium_width(270), 99.9)
+eq("the page labels carry US W, EU and foot length",
+   _rs.size_label(9), "US M 9  ·  US W 10.5  ·  EU 43  ·  foot 270 mm")
+sys.path.insert(0, KP.UI)
+import server as _sv
+eq("the server reads a size, refuses anything else",
+   [_sv._foot_from_size({"us_size": 9})[:2], bool(_sv._foot_from_size({"us_size": 6.5})[2]),
+    bool(_sv._foot_from_size({"foot_length_mm": 270})[2])], [(270.0, 99.9), True, True])
+
 print("\n--- three-quarter views first (exemplars and extraction) ---")
 import extract_2d as _ex
 _p = _ex.LANDMARK_PROMPT.format(view_line=_ex.VIEW_LINES["near"],

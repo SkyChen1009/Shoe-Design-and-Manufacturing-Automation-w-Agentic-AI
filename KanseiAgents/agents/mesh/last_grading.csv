@@ -17,3 +17,5 @@ foot_length_mm,us_men,us_women,eu,toe_allow_casual_mm,toe_allow_athletic_mm,heel
 300,12.0,13.5,47.5,13,17,215,265,
 310,13.0,14.5,48.5,14,17,222,273,
 320,14.0,15.5,50.0,14,18,229,281,
+325,14.5,16.0,50.5,14,18,232,285,extrapolated (table step 10 mm per size)
+330,15.0,16.5,51.0,14,18,236,289,extrapolated (table step 10 mm per size)

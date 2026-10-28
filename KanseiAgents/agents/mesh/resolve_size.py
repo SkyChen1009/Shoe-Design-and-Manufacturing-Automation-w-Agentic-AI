@@ -96,6 +96,41 @@ def width_letter(foot_length_mm, foot_width_mm):
     return WIDTH_LETTERS[idx], d_girth, medium_w
 
 
+# The Fit page offers SHOE SIZES, not foot measurements (admin, 2026-10-28):
+# US men's 7-15 in half sizes, 17 in all. Width is not asked -- it will come
+# with the last set (one last per size); until then the medium ("D") width.
+US_SIZES = [7.0 + 0.5 * i for i in range(17)]
+
+
+def foot_for_size(us_men):
+    """US men's size -> foot length (mm), the inverse of the grading table."""
+    global _T
+    if _T is None:
+        _T = _table()
+    pts = [(float(r["us_men"]), float(r["foot_length_mm"])) for r in _T]
+    s = float(us_men)
+    if not pts[0][0] <= s <= pts[-1][0]:
+        raise ValueError(f"US {s} is outside the grading table "
+                         f"({pts[0][0]}-{pts[-1][0]})")
+    for (s0, l0), (s1, l1) in zip(pts, pts[1:]):
+        if s0 <= s <= s1:
+            return round(_interp(s, s0, s1, l0, l1), 1)
+
+
+def medium_width(foot_length_mm):
+    """The medium ("D") forefoot width for a foot length, in mm."""
+    return round(MEDIUM_WIDTH_RATIO * float(foot_length_mm), 1)
+
+
+def size_label(us_men):
+    """'US M 9  ·  US W 10.5  ·  EU 43  ·  foot 270 mm' for the Fit page."""
+    L = foot_for_size(us_men)
+    g = grade(L)
+    f = lambda x: f"{x:g}"
+    return (f"US M {f(us_men)}  ·  US W {f(round(g['us_women'] * 2) / 2)}  ·  "
+            f"EU {f(round(g['eu'] * 2) / 2)}  ·  foot {L:g} mm")
+
+
 def resolve(foot_length_mm, foot_width_mm, collar="low", use=USE_ATHLETIC):
     """foot -> a complete last specification, in absolute millimetres."""
     if collar not in COLLAR_RATIO:

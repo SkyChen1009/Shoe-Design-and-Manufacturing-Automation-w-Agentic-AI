@@ -404,28 +404,9 @@ def api_mesh():
     l1, l2, l3 = d.get("l1"), d.get("l2"), d.get("l3") or ""
     if not (l1 and l2):
         return jsonify({"ok": False, "reason": "missing path"}), 400
-    try:
-        foot_len = float(d.get("foot_length_mm") or 0)
-        foot_wid = float(d.get("foot_width_mm") or 0)
-    except (TypeError, ValueError):
-        foot_len = foot_wid = 0
-    # A foot is 150-400 mm. Anything near 15-40 is CENTIMETRES sent as
-    # millimetres -- the exact bug that scaled every mesh to a 41 mm shoe and
-    # spent real credits doing it. Refuse loudly rather than convert silently:
-    # a wrong unit that gets quietly fixed here would hide the caller's fault.
-    if 0 < foot_len < 60:
-        return jsonify({"ok": False,
-                        "reason": f"foot length {foot_len} looks like CENTIMETRES. "
-                                  f"This API works in millimetres — send "
-                                  f"{foot_len * 10:.0f}."}), 400
-    if foot_len and not (150 <= foot_len <= 400):
-        return jsonify({"ok": False,
-                        "reason": f"foot length {foot_len} mm is outside the "
-                                  f"human range (150-400 mm)"}), 400
-    if foot_len <= 0 or foot_wid <= 0:
-        return jsonify({"ok": False,
-                        "reason": "enter foot length and width first ??the mesh "
-                                  "has no scale without them"}), 400
+    foot_len, foot_wid, bad = _foot_from_size(d)
+    if bad:
+        return jsonify({"ok": False, "reason": bad}), 400
     collar = _norm_collar(d.get("collar"))
     use = d.get("use") or "athletic"
 
@@ -498,6 +479,22 @@ def api_mesh():
     })
 
 
+def _foot_from_size(d):
+    """The Fit page sends a US men's size (admin, 2026-10-28) -> (foot length,
+    foot width) in mm, or an error. Width is the medium ("D") width until the
+    last set supplies one last per size."""
+    import resolve_size as R
+    try:
+        us = float(d.get("us_size") or 0)
+    except (TypeError, ValueError):
+        us = 0
+    if us not in R.US_SIZES:
+        return 0, 0, (f"choose a size from US M {R.US_SIZES[0]:g} to "
+                      f"{R.US_SIZES[-1]:g} in half sizes")
+    L = R.foot_for_size(us)
+    return L, R.medium_width(L), ""
+
+
 def _norm_collar(v):
     """Accept whatever the interface sends and return low|mid|high.
 
@@ -541,28 +538,9 @@ def api_design():
     words = [w for w in (d.get("words") or []) if w]
     if not words:
         return jsonify({"ok": False, "reason": "choose at least one word"}), 400
-    try:
-        foot_len = float(d.get("foot_length_mm") or 0)
-        foot_wid = float(d.get("foot_width_mm") or 0)
-    except (TypeError, ValueError):
-        foot_len = foot_wid = 0
-    # A foot is 150-400 mm. Anything near 15-40 is CENTIMETRES sent as
-    # millimetres -- the exact bug that scaled every mesh to a 41 mm shoe and
-    # spent real credits doing it. Refuse loudly rather than convert silently:
-    # a wrong unit that gets quietly fixed here would hide the caller's fault.
-    if 0 < foot_len < 60:
-        return jsonify({"ok": False,
-                        "reason": f"foot length {foot_len} looks like CENTIMETRES. "
-                                  f"This API works in millimetres — send "
-                                  f"{foot_len * 10:.0f}."}), 400
-    if foot_len and not (150 <= foot_len <= 400):
-        return jsonify({"ok": False,
-                        "reason": f"foot length {foot_len} mm is outside the "
-                                  f"human range (150-400 mm)"}), 400
-    if foot_len <= 0 or foot_wid <= 0:
-        return jsonify({"ok": False,
-                        "reason": "enter foot length and width ??the design has "
-                                  "no scale without them"}), 400
+    foot_len, foot_wid, bad = _foot_from_size(d)
+    if bad:
+        return jsonify({"ok": False, "reason": bad}), 400
     collar = _norm_collar(d.get("collar"))
     want_mesh = bool(d.get("mesh", True))
 

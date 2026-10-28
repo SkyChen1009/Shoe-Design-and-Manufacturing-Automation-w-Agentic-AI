@@ -143,34 +143,17 @@ def load_images(tree, embed):
 
 
 def size_options():
-    """Mondopoint cm with US/EU grading. US ≈ cm-18; EU ≈ 1.5·cm+2.5."""
-    lengths = []
-    cm = 22.0
-    while cm <= 32.0 + 1e-9:
-        us = cm - 18
-        eu = round((1.5 * cm + 2.5) * 2) / 2
-        us_s = f"{us:.0f}" if abs(us - round(us)) < 1e-9 else f"{us:.1f}"
-        eu_s = f"{eu:.0f}" if abs(eu - round(eu)) < 1e-9 else f"{eu:.1f}"
-        lengths.append(f"{cm:.1f} cm  ·  US {us_s}  ·  EU {eu_s}")
-        cm += 0.5
-
-    widths = []
-    w = 8.0
-    while w <= 12.5 + 1e-9:
-        if w <= 8.75:    g = "B — Narrow"
-        elif w <= 9.75:  g = "D — Standard"
-        elif w <= 10.75: g = "2E — Wide"
-        elif w <= 11.75: g = "4E — Extra wide"
-        else:            g = "6E — Double extra wide"
-        widths.append(f"{w:.2f} cm  ·  {g}")
-        w += 0.25
-
+    """US men's 7-15 in half sizes (admin, 2026-10-28), labelled with US women's,
+    EU and the foot length; resolve_size holds the table. No width: it will
+    come with the last set."""
+    import resolve_size as R
+    lengths = [R.size_label(us) for us in R.US_SIZES]
     heights = [
         "Low-top  ·  collar below the malleolus",
         "Mid-top  ·  collar at the malleolus",
         "High-top  ·  collar above the malleolus",
     ]
-    return lengths, widths, heights
+    return lengths, heights
 
 
 def main():
@@ -201,7 +184,7 @@ def main():
             else len({*br.keys(), *(x for k in br.values() for x in k)}) + 1 >= 31)
     )
 
-    lengths, widths, heights = size_options()
+    lengths, heights = size_options()
     stats = {
         "paths": paths, "words": len(words), "branches": branches_full,
         "imgPaths": len(images), "pages": 1081, "sents": 71017,
@@ -213,7 +196,6 @@ def main():
         "const TREE = " + json.dumps(tree, ensure_ascii=False) + ";\n"
         "const IMAGES = " + json.dumps(images, ensure_ascii=False) + ";\n"
         "const LENGTHS = " + json.dumps(lengths, ensure_ascii=False) + ";\n"
-        "const WIDTHS = " + json.dumps(widths, ensure_ascii=False) + ";\n"
         "const HEIGHTS = " + json.dumps(heights, ensure_ascii=False) + ";\n"
         "const STATS = " + json.dumps(stats, ensure_ascii=False) + ";"
     )
