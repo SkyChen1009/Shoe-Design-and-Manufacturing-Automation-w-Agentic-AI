@@ -74,7 +74,12 @@ BALL = (0.55, 0.80)    # the ball / forefoot band, x last length, where width is
 FFD_RIDGE = 1e-3       # keeps the lattice from moving more than the constraints need
 FFD_SMOOTH = 0.05      # neighbouring control points move alike, this firmly
 ANCHOR_WEIGHT = 0.3    # shoe vertices well clear of the last hold their place this firmly
-FFD_CLEAR_MM = 2.0     # the FFD makes room to here; the grown last adds the rest of the wall
+FFD_CLEAR_MM = 6.0     # the FFD moves the skin this far out, past the grown last (5.6 mm), so
+                       # the wall stays inside the design's surface; at 2 mm the wall broke
+                       # through the upper in flat, ragged plateaus (admin: widen, 2026-10-29)
+SNAP_MM = 1.5          # outside voxel vertices this close to the design surface go back onto it
+HEEL_ZONE = 0.20       # the heel, x last length from the back
+HEEL_RISE_MM = 10.0    # the heel collar may rise this much above the lowest side collar
 SHOE_VOXEL_MM = 0.7    # the shoe is rebuilt as a solid at this voxel size before the cut
 GROUND_LOCK_MM = 20.0  # the FFD moves nothing at the ground, fully free this far above it
 MAX_STEP_MM = 6.0      # the most one round may ask any vertex to move
@@ -371,6 +376,19 @@ if IN_BLENDER:
         # cut a notch into the heel counter (2026-10-28)
         rim = defaultdict(lambda: -1e9, {(k, m): max(rim.get((k + d, m), -1e9) for d in range(-2, 3))
                                          for (k, m) in list(rim)})
+        # The heel collar may rise at most HEEL_RISE_MM above the lowest side
+        # collar; anything higher (a pull tab) is opening, not something that
+        # must hold the last. Holding it, the lattice pushed the whole heel
+        # 10-13 mm back to get the tab behind the last (admin choice, 10-29).
+        L = throat_x / THROAT
+        for med in (False, True):
+            sides = [z for (k, m), z in rim.items()
+                     if m == med and HEEL_ZONE * L <= k * 5 <= 0.4 * L]
+            if sides:
+                cap = min(sides) + HEEL_RISE_MM
+                for (k, m) in list(rim):
+                    if m == med and k * 5 < HEEL_ZONE * L:
+                        rim[(k, m)] = min(rim[(k, m)], cap)
         tree = BVHTree.FromBMesh(shoe_bm)
         up = Vector((0, 0, 1))
 
@@ -441,12 +459,23 @@ if IN_BLENDER:
         is the way in. Returns z_top."""
         import numpy as np
         rim = opening.rim
+        # past the measured stations, the nearest one's rim: the default of
+        # -1e9 made everything behind the heel 'above the rim' -- the wall
+        # was clipped off there and a wider trim cut most of the shoe away
+        # (2026-10-29)
+        span = {m: sorted(k for (k, mm) in rim if mm == m and rim[(k, mm)] > -1e8)
+                for m in (False, True)}
+        def at(i, med):
+            ks = span[med]
+            if not ks:
+                return -1e9
+            return rim[(min(max(i, ks[0]), ks[-1]), med)] if (min(max(i, ks[0]), ks[-1]), med) in rim \
+                else rim[(min(ks, key=lambda k: abs(k - i)), med)]
         def side_rim(x, med):
             k = x / 5.0 - 0.5
             i = int(np.floor(k))
             t = min(1.0, max(0.0, k - i))
-            a = rim.get((i, med), rim.get((i + 1, med), -1e9))
-            b = rim.get((i + 1, med), a)
+            a, b = at(i, med), at(i + 1, med)
             return a + (b - a) * t
         def ss(t):
             t = min(1.0, max(0.0, t))
@@ -461,7 +490,7 @@ if IN_BLENDER:
             return r * f + 1e4 * (1 - f) if f > 0 else 1e4
         return z_top
 
-    def way_in(last_ob, z_top, box, rep):
+    def way_in(last_ob, z_top, box, rep, lift=-OVERLAP_MM, name="last + way in"):
         """The way the foot comes in: the part of the last above the rim (the
         cone tip, cut out by the rim surface) swept straight up ENTRY_MM --
         its flat cut face stays, every other vertex rises, so the faces
@@ -473,7 +502,7 @@ if IN_BLENDER:
         # starts OVERLAP_MM under the rim surface: the wall is clipped AT it,
         # and two faces lying on one surface made the final cut non-manifold;
         # the "repair" then sealed part of the heel cavity (2026-10-29)
-        above = _slab(lambda x, y: min(1900.0, z_top(x, y) - OVERLAP_MM), lambda x, y: 2000.0,
+        above = _slab(lambda x, y: min(1900.0, z_top(x, y) + lift), lambda x, y: 2000.0,
                       box[0], box[1], "above the rim")
         tip = _boolean(last_ob, above, rep, "tip_solver", op="INTERSECT")
         bpy.data.objects.remove(above, do_unlink=True)
@@ -488,7 +517,7 @@ if IN_BLENDER:
         bm.free()
         cut = _boolean(last_ob, col, rep, "way_in_solver", op="UNION")
         bpy.data.objects.remove(col, do_unlink=True)
-        ob = bpy.data.objects.new("last + way in", cut)
+        ob = bpy.data.objects.new(name, cut)
         bpy.context.scene.collection.objects.link(ob)
         return ob
 
@@ -769,6 +798,41 @@ if IN_BLENDER:
         bm.free()
         ob.data = me
         return ob
+
+    def snap_to_skin(me, src_ob, last_ob, reach=SNAP_MM):
+        """Move every outside vertex of the finished (voxel) shoe onto the
+        textured design surface it stands for: along its normal, either way,
+        to the nearest design face facing the same way, within `reach`. The
+        cavity (vertices on the last) and the added wall (no design surface
+        that close) stay put. Returns how many moved."""
+        sb = bmesh.new()
+        sb.from_mesh(src_ob.data)
+        stree = BVHTree.FromBMesh(sb)
+        ltree = BVHTree.FromObject(last_ob, bpy.context.evaluated_depsgraph_get())
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bm.normal_update()
+        moved = 0
+        for v in bm.verts:
+            p, n = v.co.copy(), v.normal
+            hl = ltree.find_nearest(p)
+            if hl[0] is not None and hl[3] < WALL_MM - 0.5:
+                continue                                  # cavity and the wall next to it
+            best = None
+            for sgn in (1.0, -1.0):
+                hit = stree.ray_cast(p, n * sgn, reach)
+                if hit[0] is not None and hit[1].dot(n) > 0.5 and                         (best is None or hit[3] < best[3]):
+                    best = hit
+            if best is not None:
+                hb = ltree.find_nearest(best[0])
+                if hb[0] is not None and hb[3] < WALL_MM:
+                    continue                              # would thin the wall
+                v.co = best[0]
+                moved += 1
+        bm.to_mesh(me)
+        bm.free()
+        sb.free()
+        return moved
 
     def paint_from(me, src_ob, last_ob, reach=12.0):
         """Colour the finished shoe from the textured one: every vertex takes
@@ -1116,7 +1180,10 @@ if IN_BLENDER:
         last.free()
         # only UNDER the rim: grown all the way up, the wall stood round the
         # last's cone as a 5 cm untextured sock above the collar (2026-10-28)
-        under = _slab(lambda x, y: -200.0, lambda x, y: min(500.0, z_top(x, y)),
+        # up to the RIM itself (the way in starts below it): the collar's top
+        # is this smooth, solid wall -- it fills the jagged edge the cut left
+        # in the design's thin collar (admin, 2026-10-29)
+        under = _slab(lambda x, y: -200.0, lambda x, y: min(500.0, z_top(x, y) + RIM_MARGIN_MM),
                       box[0], box[1], "under the rim")
         # Solid, NOT hollowed here: hollowed first, its inner face lay exactly
         # on the last and the final cut left zero-thickness films there that
@@ -1148,6 +1215,14 @@ if IN_BLENDER:
         bmesh.ops.delete(bm, geom=[f for p in pieces[:-1] for f in p], context="FACES")
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
         bm.to_mesh(result)
+        rep["result_health"] = _health(bm)
+        bm.free()
+        # The outside goes back onto the design's surface: the voxels rounded
+        # its waves and reliefs away (admin: keep the original mesh's
+        # features, 2026-10-29)
+        rep["snapped_to_design"] = snap_to_skin(result, shoe_ob, last_ob)
+        bm = bmesh.new()
+        bm.from_mesh(result)
         rep["result_health"] = _health(bm)
         bm.free()
         # The verdict is measured on the FINISHED shoe: from every last point
