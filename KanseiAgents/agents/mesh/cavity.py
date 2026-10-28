@@ -83,6 +83,9 @@ HEEL_RISE_MM = 10.0    # the heel collar may rise this much above the lowest sid
 SHOE_VOXEL_MM = 0.7    # the shoe is rebuilt as a solid at this voxel size before the cut
 GROUND_LOCK_MM = 20.0  # the FFD moves nothing at the ground, fully free this far above it
 MAX_STEP_MM = 6.0      # the most one round may ask any vertex to move
+COLLAR_SMOOTH_BAND_MM = 3.0   # the collar's top edge band that is relaxed
+COLLAR_SMOOTH_ROUNDS = 12     # relaxation rounds there
+SLIT_MM = 10.0         # faces looking at the last this far past the wall bound a slit to close
 MAX_EDGE_MM = 4.0      # shoe edges longer than this are split before fitting
 LINING_DOT = 0.3       # a shoe vertex facing less along the last's normal is lining (-0.2 tried: worse)
 COLLAR_RATIO = {"low": 0.240, "mid": 0.330, "high": 0.420}   # = resolve_size
@@ -380,6 +383,7 @@ if IN_BLENDER:
         # collar; anything higher (a pull tab) is opening, not something that
         # must hold the last. Holding it, the lattice pushed the whole heel
         # 10-13 mm back to get the tab behind the last (admin choice, 10-29).
+        opening_rim_raw = dict(rim)
         L = throat_x / THROAT
         for med in (False, True):
             sides = [z for (k, m), z in rim.items()
@@ -409,6 +413,7 @@ if IN_BLENDER:
             r = rim[(int(p.x // 5), p.y > 0)]
             return p.z > r - RIM_MARGIN_MM and not covered(p)
         opening.rim = rim
+        opening.rim_raw = opening_rim_raw
         return opening
 
     def assess(shoe_bm, last_bm, opening, direction=None, wall=WALL_MM):
@@ -451,14 +456,14 @@ if IN_BLENDER:
                 u.co += (c - u.co).normalized() * 0.02
         return len(bad)
 
-    def rim_surface(bm_last, opening, throat_x):
+    def rim_surface(bm_last, opening, throat_x, rim=None):
         """z_top(x, y): the height the shoe's collar reaches over each point --
         the rim of its side walls, interpolated along the length and blended
         across the centre line; ahead of the shoe's own opening (faded over
         10 mm) there is no limit. Below it the last is enclosed; above it
         is the way in. Returns z_top."""
         import numpy as np
-        rim = opening.rim
+        rim = opening.rim if rim is None else rim
         # past the measured stations, the nearest one's rim: the default of
         # -1e9 made everything behind the heel 'above the rim' -- the wall
         # was clipped off there and a wider trim cut most of the shoe away
@@ -798,6 +803,68 @@ if IN_BLENDER:
         bm.free()
         ob.data = me
         return ob
+
+    def smooth_collar(me, last_ob, z_top):
+        """Round off the collar's top edge: where the wall's smooth top meets
+        the design's cut collar, the edge was a row of ragged teeth (admin:
+        mend them, 2026-10-29). Vertices within COLLAR_SMOOTH_BAND_MM under
+        the rim surface or above it -- not the cavity -- are relaxed in
+        place. Returns how many."""
+        lt = BVHTree.FromObject(last_ob, bpy.context.evaluated_depsgraph_get())
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        band = [v for v in bm.verts
+                if v.co.z > z_top(v.co.x, v.co.y) - COLLAR_SMOOTH_BAND_MM
+                and lt.find_nearest(v.co)[3] > 0.6]
+        for _ in range(COLLAR_SMOOTH_ROUNDS):
+            bmesh.ops.smooth_vert(bm, verts=band, factor=0.5,
+                                  use_axis_x=True, use_axis_y=True, use_axis_z=True)
+        bm.to_mesh(me)
+        bm.free()
+        return len(band)
+
+    def close_slits(me, last_ob, rep):
+        """Weld the design's lining onto the wall. Faces that look AT the last
+        from just beyond the grown last (5.6 .. 5.6 + SLIT_MM) are the near
+        side of a slit between the two (the design was pushed out with its
+        lining; the admin saw the slit at the collar, 2026-10-29). They are
+        moved 0.8 mm into the wall and the shoe is voxel-rebuilt, which fuses
+        the two. Faces looking outward -- eyelets, waves, panel lines -- never
+        move. (Pulling the lining in with the lattice fought the skin and
+        closed under a quarter of the gap.)"""
+        meet = WALL_MM + GROW_MARGIN_MM
+        lt = BVHTree.FromObject(last_ob, bpy.context.evaluated_depsgraph_get())
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bm.normal_update()
+        moved = 0
+        for v in bm.verts:
+            q, n, _i, d = lt.find_nearest(v.co)
+            if q is not None and meet - 0.3 < d < meet + SLIT_MM and v.normal.dot(n) < -0.5:
+                v.co = q + n * (meet - 0.8)
+                moved += 1
+        bm.to_mesh(me)
+        bm.free()
+        rep["slit_vertices_closed"] = moved
+        tmp = bpy.data.objects.new("slits closed", me)
+        bpy.context.scene.collection.objects.link(tmp)
+        solid = _voxel_solid(tmp, SHOE_VOXEL_MM, "finished shoe (slits closed)")
+        bpy.data.objects.remove(tmp, do_unlink=True)
+        me2 = solid.data
+        bpy.data.objects.remove(solid, do_unlink=True)
+        return me2
+
+    def design_top(ob, cell=2.0):
+        """z of the design's highest point over each 2 mm column (the 3 x 3
+        neighbourhood), -1e9 where there is none."""
+        top = {}
+        for v in ob.data.vertices:
+            k = (int(v.co.x // cell), int(v.co.y // cell))
+            top[k] = max(top.get(k, -1e9), v.co.z)
+        def f(x, y):
+            i, j = int(x // cell), int(y // cell)
+            return max(top.get((i + a, j + b), -1e9) for a in (-1, 0, 1) for b in (-1, 0, 1))
+        return f
 
     def snap_to_skin(me, src_ob, last_ob, reach=SNAP_MM):
         """Move every outside vertex of the finished (voxel) shoe onto the
@@ -1164,6 +1231,7 @@ if IN_BLENDER:
         # (lining, laces) is left across it. The collar walls stand WALL_MM
         # outside the last, so the column does not touch them.
         z_top = rim_surface(last, opening, throat_x)
+        z_raw = rim_surface(last, opening, throat_x, rim=opening.rim_raw)
         box = ((llo.x - 30, llo.y - 40), (lhi.x + 30, lhi.y + 40))
         cutter_ob = way_in(last_ob, z_top, box, rep)
         cutter_ob.data.materials.append(cav)
@@ -1183,7 +1251,16 @@ if IN_BLENDER:
         # up to the RIM itself (the way in starts below it): the collar's top
         # is this smooth, solid wall -- it fills the jagged edge the cut left
         # in the design's thin collar (admin, 2026-10-29)
-        under = _slab(lambda x, y: -200.0, lambda x, y: min(500.0, z_top(x, y) + RIM_MARGIN_MM),
+        dtop = design_top(shoe_ob)
+        def wall_top(x, y):
+            """The wall rises to the shoe's own collar (uncapped) and backs its
+            thin flaps there -- admin: thicken them, don't cut them (10-29) --
+            but never past the design's own top: above a low tongue it showed
+            as a flat pale patch (10-29)."""
+            hi = min(z_raw(x, y) + RIM_MARGIN_MM, dtop(x, y) - 1.0)
+            return min(500.0, max(z_top(x, y) + RIM_MARGIN_MM, hi) if hi > -1e8
+                       else z_top(x, y) + RIM_MARGIN_MM)
+        under = _slab(lambda x, y: -200.0, wall_top,
                       box[0], box[1], "under the rim")
         # Solid, NOT hollowed here: hollowed first, its inner face lay exactly
         # on the last and the final cut left zero-thickness films there that
@@ -1220,7 +1297,9 @@ if IN_BLENDER:
         # The outside goes back onto the design's surface: the voxels rounded
         # its waves and reliefs away (admin: keep the original mesh's
         # features, 2026-10-29)
+        result = close_slits(result, last_ob, rep)
         rep["snapped_to_design"] = snap_to_skin(result, shoe_ob, last_ob)
+        rep["collar_smoothed"] = smooth_collar(result, last_ob, z_top)
         bm = bmesh.new()
         bm.from_mesh(result)
         rep["result_health"] = _health(bm)
