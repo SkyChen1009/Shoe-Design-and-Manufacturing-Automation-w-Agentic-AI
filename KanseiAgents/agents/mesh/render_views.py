@@ -53,7 +53,9 @@ if IN_BLENDER:
         sc = bpy.context.scene
         sc.render.engine = "BLENDER_WORKBENCH"
         sc.display.shading.light = "STUDIO"
-        sc.display.shading.color_type = "TEXTURE"
+        # a finished cavity shoe carries its colours per vertex (cavity.py)
+        sc.display.shading.color_type = ("ATTRIBUTE" if any(o.data.color_attributes for o in obs)
+                                         else "TEXTURE")
         sc.render.resolution_x = sc.render.resolution_y = SIZE
         sc.render.film_transparent = False
         sc.world = bpy.data.worlds.new("w")
