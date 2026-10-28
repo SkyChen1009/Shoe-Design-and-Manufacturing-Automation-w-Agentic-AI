@@ -37,6 +37,7 @@ import hashlib
 import json
 import os
 import shutil
+from collections import Counter
 import sys
 import threading
 import time
@@ -181,6 +182,12 @@ Earlier sets:
 Respond with ONLY JSON, no markdown: {{"queries": ["q1", "q2", "q3"]}}"""
 
 
+def duplicate_lines(images):
+    """Model lines shown more than once in one set (should be none)."""
+    n = Counter(acquire.model_line(im.get("title")) for im in images)
+    return sorted(line for line, k in n.items() if line and k > 1)
+
+
 def _describe(sets):
     return "\n".join(f"set {s['n']}: " + " | ".join(
         f"{im.get('style') or '?'} [{(im.get('title') or '')[:50]}]" for im in s["images"])
@@ -239,11 +246,21 @@ def build(root, client=None, want_n=None):
         picked = [int(i) for i in (out.get("chosen") or []) if str(i).isdigit()
                   and 1 <= int(i) <= len(pool)]
         picked = list(dict.fromkeys(picked))[:POLL_SIZE]
-        for i in range(1, len(pool) + 1):            # top up if the answer was short
-            if len(picked) >= POLL_SIZE:
+        # ONE MODEL LINE PER SET, measured from the titles (admin, 2026-10-28;
+        # lesson L4): Claude's picks first, then the pool tops up a short
+        # answer -- either way a second shoe of a line already in the set is
+        # passed over. The pool holds one shoe per known line already; this
+        # also covers the top-up and any pool built another way.
+        seen, chosen = set(), []
+        for i in picked + [i for i in range(1, len(pool) + 1) if i not in picked]:
+            if len(chosen) >= POLL_SIZE:
                 break
-            if i not in picked:
-                picked.append(i)
+            line = acquire.model_line(pool[i - 1].get("title"))
+            if line and line in seen:
+                continue
+            seen.add(line)
+            chosen.append(i)
+        picked = chosen
 
         final = set_dir(root, n)
         tmp = final + ".tmp"

@@ -72,5 +72,11 @@ one model that happens to carry the word.
 - `review.one_model_per_root`: the Lead's check over what is committed —
   generic rows and each reading's rows separately. A duplicate is dropped (not
   banned: the photo is fine) and refilled by the repair loop.
+- **Poll sets too** (admin, 2026-10-28): a set never shows two shoes of one
+  line. `poll.build` passes over a second one, both in Claude's picks and in
+  the top-up; `selftest` checks every built set with `poll.duplicate_lines`.
+  Retro set 1 (Air Jordan 4 + Air Jordan 1) was approved before this rule and
+  is kept by the admin as an exception (`approved.exception` in the
+  manifest); a rebuild of it follows the rule.
 
 A model missing from `MODEL_LINES` is not caught: when one floods a root, add it.

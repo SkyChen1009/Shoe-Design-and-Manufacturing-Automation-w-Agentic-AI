@@ -20,6 +20,15 @@
   "classy",
   "basic"
  ],
+ "classic|adjustable,affordable,all-day,athletic,basic,boxy,breathable,budget-friendly,cheap,chunky,classy,clean,comfortable,comfy,cool,cushiony,durable,elegant,firm,flashy,flat,flexible,funky,grippy,hefty,high-quality,inexpensive,long-lasting,modern,narrow,padded,personalized,silky,slippery,snug,stiff,stylish,supportive,thin,versatile": [
+  "clean",
+  "elegant",
+  "classy",
+  "basic",
+  "versatile",
+  "flat",
+  "boxy"
+ ],
  "classic|adjustable,affordable,all-day,athletic,bold,boxy,breathable,budget-friendly,cheap,chunky,classy,comfortable,comfy,cool,cushiony,durable,everyday,firm,flashy,flat,flexible,funky,grippy,hefty,high-quality,inexpensive,laced,long-lasting,modern,narrow,padded,personalized,plush,silky,slippery,snug,stable,stiff,stylish,thin": [
   "classy",
   "laced"
@@ -209,6 +218,15 @@
   "bold",
   "sleek",
   "thick",
+  "grippy"
+ ],
+ "sporty|affordable,all-day,athletic,basic,bold,breathable,budget-friendly,chic,chunky,classy,clean,comfortable,cool,durable,elegant,everyday,expensive,fancy,firm,flat,flexible,futuristic,grippy,heavy,high-quality,lasting,long-lasting,luxurious,modern,narrow,sleek,slim,stable,stiff,stylish,supportive,thin,versatile,water-repellent,wide": [
+  "chunky",
+  "futuristic",
+  "athletic",
+  "breathable",
+  "bold",
+  "sleek",
   "grippy"
  ],
  "sporty|affordable,all-day,budget-friendly,cheap,comfortable,durable,expensive,fancy,firm,flat,hard,heavy,high-quality,lasting,long-lasting,loose,luxurious,modern,padded,rigid,soft,stable,stiff,stylish,supportive,thin,water-repellent,wide": [

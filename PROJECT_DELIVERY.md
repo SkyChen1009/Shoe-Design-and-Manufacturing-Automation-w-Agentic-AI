@@ -42,6 +42,7 @@ from that.
 | 2026-10-28 | Earlier designs and their diversity history cleared; the admin will set a new approach | moved to `_removed_20261022/designs_20261028/` |
 | 2026-10-28 | Agents ask each other for help directly; the Lead dispatches and reviews | `agents/lead/agent.md` |
 | 2026-10-28 | `supportive` replaced by **`sporty`** (its words were fit and firmness, not visible in a photo); fashionable classy+athletic, minimal sleek+streamlined, retro chunky+slim kept by the admin | `--root-candidates`; `overrides.json → forced` |
+| 2026-10-28 | Admin swaps: classic everyday → preppy, sporty thick → modern; a poll set never shows two shoes of one model line (retro set 1 kept as an admin exception) | `overrides.json`; `poll.duplicate_lines` |
 | 2026-10-28 | **Sneakers only**: a title naming a heel, loafer, Mary Jane, boot, sandal… is skipped before download | `acquire.not_sneaker` |
 
 ---
@@ -123,10 +124,10 @@ judgements are cached in `data/cache/rules/`, so a rebuild repeats no calls.
 
 | root | feature words |
 |---|---|
-| classic | clean, elegant, everyday, versatile, basic |
+| classic | clean, elegant, preppy, versatile, basic |
 | fashionable | futuristic, classy, cool, athletic, narrow |
 | minimal | flexible, smooth, sleek, streamlined, light |
-| sporty | breathable, bold, thick, grippy, springy *(built 2026-10-28, awaiting the admin's review)* |
+| sporty | breathable, modern, bold, grippy, springy |
 | retro | chunky, vintage, chic, slim, colorful |
 
 ---

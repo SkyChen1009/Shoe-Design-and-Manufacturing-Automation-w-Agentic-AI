@@ -398,6 +398,16 @@ eq("root_lines reads one scope", T.root_lines(_rows, "retro"), {"jordan"})
 
 print("\n--- poll sets: fixed order, migration from the one-set layout ---")
 import poll as _pl, shutil as _sh, json as _js
+eq("one model line per set: two Jordans are caught", _pl.duplicate_lines(
+    [{"title": "Air Jordan 4 Retro"}, {"title": "Air Jordan 1 Flight"},
+     {"title": "OS Retro Sneaker"}]), ["jordan"])
+# every real set holds one shoe per line, unless the admin kept it as an exception
+_bad = [f"{_r}/set{_s['n']}" for _r in os.listdir(KP.POLL)
+        if os.path.exists(os.path.join(KP.POLL, _r, "manifest.json"))
+        for _s in (_pl.load_manifest(_r) or {"sets": []})["sets"]
+        if _pl.duplicate_lines(_s["images"])
+        and not (_s.get("approved") or {}).get("exception")]
+eq("  every built set obeys it (admin exceptions excepted)", _bad, [])
 _tmp = _tf10.mkdtemp()
 _oldpoll = KP.POLL
 KP.POLL = _tmp

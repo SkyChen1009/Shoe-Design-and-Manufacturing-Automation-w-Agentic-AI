@@ -1,9 +1,9 @@
 ﻿L1,L2,L3,L1_L2_cooccur,L1_L2_score,L2_L3_cooccur,L2_L3_score
 classic,clean,,25,27.81,0,0
 classic,elegant,,2,14.33,0,0
-classic,everyday,,8,13.63,0,0
 classic,versatile,,19,13.59,0,0
 classic,basic,,3,13.13,0,0
+classic,preppy,,0,0.00,0,0
 fashionable,futuristic,,1,33.13,0,0
 fashionable,classy,,1,29.75,0,0
 fashionable,cool,,1,27.35,0,0
@@ -15,8 +15,8 @@ minimal,sleek,,3,11.91,0,0
 minimal,streamlined,,3,9.29,0,0
 minimal,light,,27,8.05,0,0
 sporty,breathable,,55,40.63,0,0
+sporty,modern,,5,27.16,0,0
 sporty,bold,,2,22.99,0,0
-sporty,thick,,6,15.86,0,0
 sporty,grippy,,2,8.09,0,0
 sporty,springy,,0,0.00,0,0
 retro,chunky,,35,38.02,0,0

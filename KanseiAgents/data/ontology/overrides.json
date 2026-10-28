@@ -1,16 +1,28 @@
 {
   "banned": {
+    "classic": [
+      "everyday"
+    ],
     "retro": [
       "flat",
       "puffy",
       "thin"
+    ],
+    "sporty": [
+      "thick"
     ]
   },
   "chosen": {
+    "classic": [
+      "preppy"
+    ],
     "retro": [
       "chic",
       "colorful",
       "vintage"
+    ],
+    "sporty": [
+      "modern"
     ]
   },
   "forced": {
@@ -37,7 +49,7 @@
     "classic": [
       "clean",
       "elegant",
-      "everyday",
+      "preppy",
       "versatile",
       "basic"
     ],
@@ -61,6 +73,13 @@
       "colorful",
       "slim",
       "chic"
+    ],
+    "sporty": [
+      "breathable",
+      "bold",
+      "modern",
+      "grippy",
+      "springy"
     ]
   }
 }

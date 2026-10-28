@@ -38,7 +38,11 @@ description: Learn what a kansei root means to THIS user from five-image poll se
    look **clearly different** from all of them (other eras, silhouettes,
    materials, colours, moods). Hard rules (lesson L3):
    - every shoe is a sneaker (no heels, loafers, boots — `image-search`);
-   - never two of one model line, even in different colours;
+   - never two of one model line, even in different colours — measured
+     from the titles after Claude picks (`acquire.model_line`), so a second
+     one is passed over even if Claude chose it (lesson L4). The only
+     exception is one the admin records in `approved.exception`: retro set 1
+     keeps its two Jordans (2026-10-28);
    - at most one shoe per silhouette family (basketball, runner, court…);
    - judge by the look, not the name — "Retro" in a product name is usually
      a re-release.
