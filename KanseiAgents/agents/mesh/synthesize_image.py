@@ -135,6 +135,26 @@ def describe_materials(p):
     return out
 
 
+# THE SHOE IS 3D-PRINTED (admin, 2026-10-28). The design image becomes the
+# Meshy mesh, so whatever the image shows is what gets printed: an image of
+# knit, suede or leather with laces and pull loops reconstructs into textures
+# and parts a printer cannot make. The first sentence is the admin's own
+# wording. It sits AFTER the materials line on purpose: the exemplar-derived
+# materials (often "knit mesh", "suede") are read as colour zones, not textures.
+PRINTABLE = (
+    "3D PRINTING (overrides the materials above where they conflict): please "
+    "generate the image and 3D mesh suitable for 3D printing, don't add extra "
+    "accessories, and textures cannot be added on a 3D printing product. The "
+    "shoe will be printed by a 3D printer; take this into consideration when "
+    "deciding the textures, the shape and everything else. So: a simplified, "
+    "one-piece moulded shoe with smooth printed surfaces; at most 5 flat solid "
+    "colours, each a clean zone; no fabric, knit, mesh, suede, felt or leather "
+    "texture (read any material named above only as its colour); no laces, "
+    "toggles, pull loops, tags or other separate parts -- any lacing or panel "
+    "detail is moulded into the surface as a shallow relief."
+)
+
+
 def build_prompt(kansei_words, params, last, extra=""):
     """The design brief. Returned with the image so it can be audited.
 
@@ -175,6 +195,7 @@ def build_prompt(kansei_words, params, last, extra=""):
         + character + "\n"
         + ("PROPORTIONS: " + "; ".join(geo) + ".\n\n" if geo else "")
         + ("MATERIALS AND COLOUR: " + "; ".join(mat) + ".\n\n" if mat else "")
+        + PRINTABLE + "\n\n"
         + (extra + "\n\n" if extra else "")
         + "OUTPUT CONSTRAINTS (for downstream 3D reconstruction, not style): "
         "exactly ONE shoe, seen in side profile (lateral view), whole shoe in "
