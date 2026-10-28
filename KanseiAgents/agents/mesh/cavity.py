@@ -23,19 +23,24 @@ STEPS (inside Blender)
     the last's lowest point SOLE_MM above the shoe's. Left and right are both
     tried (the photo may show either foot); the one that needs less
     enlarging wins.
- 4. Clearance: every last vertex that must be ENCLOSED -- below the collar
-    height, or ahead of the throat -- needs WALL_MM of shoe outside it.
-    Where it has less, the shoe's surface is pushed out to WALL_MM beyond
-    the last and the push is smoothed over neighbouring vertices (positions
-    only: UVs stay, the texture stretches but does not break). Repeated
-    until clear; a round that makes it worse is undone.
- 5. Boolean difference (Manifold solver, Exact if Manifold refuses). Cavity
-    faces get a plain material; the shoe's faces keep their texture.
- 6. Verify, measured: the result is closed (no open or non-manifold edges)
-    and the cavity meets the outside along exactly ONE loop -- the collar
-    opening. A second loop is a break-through.
-Writes <out>.glb (textured, for the viewer), <out>.stl (for slicing) and
-<out>.json (the report).
+ 4. Clearance: every last vertex outside the collar opening (above the
+    collar height, heel to throat) needs WALL_MM of outer skin over it,
+    measured along the last's normal. Where it has less, the shoe is
+    enlarged by FREE-FORM DEFORMATION -- a lattice around the shoe, fitted
+    by least squares, so the whole shoe bends smoothly and the collar
+    widens to take the last's cone. (A local per-vertex push after it made
+    things worse on the first shoe, 2026-10-28, and was dropped.) Positions
+    only: UVs stay, the texture stretches but does not break.
+ 5. Boolean difference with the last (Manifold solver, Exact if Manifold
+    refuses), then with a box over the opening: the collar line at the
+    chosen height. Cut faces get a plain material; the shoe's keep their
+    texture. Loose bits (lace ends over the opening) are dropped.
+ 6. Verify, measured: one closed piece (no open or non-manifold edges),
+    no breach and no wall under WALL_MM outside the opening.
+Writes <out>.glb (textured, for the viewer), <out>.stl (for slicing),
+<out>.json (the report) and <out>.blend: every stage in its own collection
+(result, last, collar trim, FFD lattice, shoe after FFD, shoe as generated)
+to open in Blender and turn around.
 """
 import json
 import math
@@ -49,18 +54,18 @@ try:
 except ImportError:
     IN_BLENDER = False
 
-WALL_MM = 2.0          # thinnest shoe wall left around the last
-SOLE_MM = 10.0         # under-foot thickness: last bottom above shoe bottom
+WALL_MM = 5.0          # thinnest shoe wall left around the last (admin: helps printing)
+SOLE_MM = 15.0         # under-foot thickness: last bottom above shoe bottom (admin)
 DROP_RATIO = 0.030     # heel seat above ball tread, x last length (= repair_params DROP_TYPICAL)
-THROAT = 0.62          # opening may run from the heel to this fraction of the last
+THROAT = 0.62          # the collar opening runs from the heel to this fraction of the last
 LAST_VOXEL_MM = 1.0    # voxel remesh of the last: closed by construction
-MAX_ROUNDS = 8         # enlarging rounds; the best one is kept
-SMOOTH_ITERS = 12      # neighbour rings a push fades out over
-RIM_BAND_MM = 5.0      # the lip around the opening, exempt from the wall check
-OPENING_FLOOR = 0.60   # the shoe's own collar may dip to this x the chosen collar
-                       # height: a low-top's collar is highest at the heel and
-                       # dips under the ankle bones (this one to ~40 mm)
-MAX_EDGE_MM = 4.0      # shoe edges longer than this are split before pushing
+MAX_ROUNDS = 6         # FFD rounds per lattice; the best round is kept
+FFD_DEGREES = ((6, 3, 3),)   # Bernstein degrees x, y, z (a finer (10, 5, 5) pass made it worse)
+FFD_RIDGE = 1e-3       # keeps the lattice from moving more than the constraints need
+FFD_SMOOTH = 0.05      # neighbouring control points move alike, this firmly
+ANCHOR_WEIGHT = 0.3    # shoe vertices well clear of the last hold their place this firmly
+MAX_STEP_MM = 6.0      # the most one round may ask any vertex to move
+MAX_EDGE_MM = 4.0      # shoe edges longer than this are split before fitting
 LINING_DOT = 0.3       # a shoe vertex facing less along the last's normal is lining (-0.2 tried: worse)
 COLLAR_RATIO = {"low": 0.240, "mid": 0.330, "high": 0.420}   # = resolve_size
 
@@ -318,48 +323,19 @@ if IN_BLENDER:
             out.append(w)
         return out
 
-    def assess(shoe_bm, last_bm, enclosed, floor_z=None, throat_x=None):
-        """Classify every last vertex, measured:
-          opening  no outer skin, and connected over the last's surface
-                   through skinless vertices to the region allowed to open
-                   (above the collar, behind the throat) -- the shoe's own
-                   opening, wherever its collar actually runs -- but never
-                   below `floor_z` or ahead of `throat_x`: unbounded, a side
-                   breach joined to the collar counted as opening (it reached
-                   11 mm above the sole, 2026-10-28)
-          rim      within RIM_BAND_MM of the opening: the lip, thin by nature
-          breach   no outer skin, NOT connected to the opening: a hole
-          thin     enclosed, outer skin present but under WALL_MM
-        Returns a dict with the sets and the deficit (mm summed over
-        breach + thin, a breach counted as WALL_MM + 1)."""
-        from mathutils.kdtree import KDTree
-        last_bm.verts.ensure_lookup_table()
+    def assess(shoe_bm, last_bm, opening):
+        """Every last vertex outside the collar opening must have WALL_MM of
+        outer skin over it (admin, 2026-10-28: the opening is the collar
+        line the admin picks, the rest is covered -- the earlier flood-fill
+        of 'the shoe's own opening' let the collar rim stay paper-thin and
+        the cut shredded it). Returns the walls, the failing vertices
+        (breach = no skin, thin = under WALL_MM) and the deficit."""
         w = walls(shoe_bm, last_bm)
         vs = last_bm.verts
-        opening = {v.index for v in vs if not enclosed(v.co) and w[v.index] < 0}
-        stack = list(opening)
-        while stack:
-            i = stack.pop()
-            for e in vs[i].link_edges:
-                j = e.other_vert(vs[i]).index
-                p = vs[j].co
-                if j not in opening and w[j] < 0 and                         (floor_z is None or p.z >= floor_z) and                         (throat_x is None or p.x <= throat_x):
-                    opening.add(j)
-                    stack.append(j)
-        rim = set()
-        if opening:
-            kd = KDTree(len(opening))
-            for k, i in enumerate(opening):
-                kd.insert(vs[i].co, k)
-            kd.balance()
-            rim = {v.index for v in vs if v.index not in opening
-                   and kd.find(v.co)[2] < RIM_BAND_MM}
-        breach = [v for v in vs if w[v.index] < 0 and v.index not in opening]
-        thin = [v for v in vs if 0 <= w[v.index] < WALL_MM and enclosed(v.co)
-                and v.index not in rim]
+        breach = [v for v in vs if w[v.index] < 0 and not opening(v.co)]
+        thin = [v for v in vs if 0 <= w[v.index] < WALL_MM and not opening(v.co)]
         deficit = len(breach) * (WALL_MM + 1) + sum(WALL_MM - w[v.index] for v in thin)
-        return {"w": w, "opening": opening, "rim": rim, "breach": breach,
-                "thin": thin, "deficit": deficit}
+        return {"w": w, "breach": breach, "thin": thin, "deficit": deficit}
 
     def _inside(tree, p, eps=1e-4):
         """Odd number of surface crossings straight up = inside. Parity, not
@@ -401,64 +377,147 @@ if IN_BLENDER:
             _fan_fill(bm)
         return deleted
 
-    def enlarge(shoe_bm, last_bm, enclosed, bounds):
-        """Push the shoe's outer skin out wherever the last comes within
-        WALL_MM of it -- or through it -- outside the opening, then smooth
-        the push over neighbouring vertices so the surface bends instead of
-        kinking. Only positions move; UVs stay, so the texture stretches with
-        the surface and never breaks. Up to MAX_ROUNDS; the best round is
-        kept.
+    def _bernstein(n, t):
+        import numpy as np
+        from math import comb
+        t = np.clip(t, 0.0, 1.0)[:, None]
+        i = np.arange(n + 1)[None, :]
+        return np.array([comb(n, k) for k in range(n + 1)])[None, :] * t ** i * (1 - t) ** (n - i)
 
-        (The first version scaled whole stations of the shoe in width, height
-        and length; it inflated the shoe to 323 x 137 mm and still left the
-        toe and sides breached, 2026-10-28.)
-        Returns (rounds run, the kept round's assessment)."""
-        from mathutils.kdtree import KDTree
+    class FFD:
+        """Free-Form Deformation (Sederberg & Parry): a lattice of control
+        points around the shoe; moving a point bends the space inside the
+        box smoothly (Bernstein polynomials), so every vertex -- skin,
+        lining, laces -- moves together and the surface never tears. The
+        displacement is linear in the control points, so a fit is a
+        least-squares solve."""
+        def __init__(self, pts, degree, margin=15.0):
+            import numpy as np
+            self.lo = pts.min(0) - margin
+            self.size = pts.max(0) + margin - self.lo
+            self.deg = degree
+            self.dP = np.zeros(((degree[0] + 1) * (degree[1] + 1) * (degree[2] + 1), 3))
+
+        def weights(self, pts):
+            import numpy as np
+            s = (pts - self.lo) / self.size
+            bu, bv, bw = (_bernstein(self.deg[k], s[:, k]) for k in range(3))
+            return np.einsum("ni,nj,nk->nijk", bu, bv, bw).reshape(len(pts), -1)
+
+        def laplacian(self):
+            """Graph Laplacian of the lattice: penalises neighbouring control
+            points moving differently."""
+            import numpy as np
+            nu, nv, nw = (d + 1 for d in self.deg)
+            idx = lambda i, j, k: (i * nv + j) * nw + k
+            Lp = np.zeros((nu * nv * nw,) * 2)
+            for i in range(nu):
+                for j in range(nv):
+                    for k in range(nw):
+                        for di, dj, dk in ((1, 0, 0), (0, 1, 0), (0, 0, 1)):
+                            if i + di < nu and j + dj < nv and k + dk < nw:
+                                a, b = idx(i, j, k), idx(i + di, j + dj, k + dk)
+                                Lp[a, a] += 1
+                                Lp[b, b] += 1
+                                Lp[a, b] -= 1
+                                Lp[b, a] -= 1
+            return Lp
+
+        def displacement(self, pts, dP=None, chunk=20000):
+            import numpy as np
+            dP = self.dP if dP is None else dP
+            return np.vstack([self.weights(pts[i:i + chunk]) @ dP
+                              for i in range(0, len(pts), chunk)])
+
+    def ffd_fit(shoe_bm, last_bm, opening):
+        """Enlarge the shoe with FFD until every last vertex outside the
+        collar opening has WALL_MM of outer skin over it -- the collar is
+        widened to take the last's cone instead of the cut shredding it.
+
+        Each round: shoe outer-skin vertices too close to (or inside) the
+        last get a target WALL_MM + 0.5 outside the last's nearest point;
+        rim vertices nearest a breach get pulled toward it (that is how a
+        collar lower than the line is raised); shoe vertices well clear of
+        the last are anchored where they are, so the design keeps its shape.
+        The lattice displacement that best meets all of these (ridge
+        least squares) is applied to EVERY vertex. Coarse lattice first,
+        then a finer one. Only positions move: UVs stay, the texture
+        stretches with the surface. The best round is kept.
+
+        (Earlier versions: whole stations scaled -- the shoe inflated to
+        323 x 137 mm; then a per-vertex push -- local, and the thin collar
+        rim it could not reach was shredded by the cut, 2026-10-28.)
+        Returns (rounds kept, assessment, lattice) ."""
+        import numpy as np
         last_bm.normal_update()
-        last_bm.verts.ensure_lookup_table()
         last_tree = BVHTree.FromBMesh(last_bm)
-        kd = KDTree(len(last_bm.verts))
-        for v in last_bm.verts:
-            kd.insert(v.co, v.index)
-        kd.balance()
         shoe_bm.verts.ensure_lookup_table()
-        nbrs = [[e.other_vert(v).index for e in v.link_edges] for v in shoe_bm.verts]
-        best = None
-        for rnd in range(1, MAX_ROUNDS + 1):
-            A = assess(shoe_bm, last_bm, enclosed, *bounds)
-            log(f"round {rnd}: {len(A['breach'])} breached, {len(A['thin'])} thin "
-                f"last points; opening {len(A['opening'])}; deficit {A['deficit']:.0f}")
-            if best is None or A["deficit"] < best[0]["deficit"]:
-                best = (A, [v.co.copy() for v in shoe_bm.verts], rnd - 1)
-            if A["deficit"] == 0:
+        X0 = np.array([v.co[:] for v in shoe_bm.verts])
+        rng = np.random.default_rng(0)
+        best, rnd = None, 0
+        for degree in FFD_DEGREES:
+            ffd = FFD(X0, degree)
+            for _ in range(MAX_ROUNDS):
+                rnd += 1
+                X = X0 + ffd.displacement(X0)
+                for v, p in zip(shoe_bm.verts, X):
+                    v.co = p
+                A = assess(shoe_bm, last_bm, opening)
+                log(f"round {rnd} (lattice {degree}): {len(A['breach'])} breached, "
+                    f"{len(A['thin'])} thin last points; deficit {A['deficit']:.0f}")
+                if best is None or A["deficit"] < best[0]["deficit"]:
+                    best = (A, X.copy(), rnd, ffd.dP.copy(), ffd)
+                if A["deficit"] == 0:
+                    break
+                shoe_bm.normal_update()
+                rows, targets, wts = [], [], []
+                for v in shoe_bm.verts:
+                    q, n, _i, d = last_tree.find_nearest(v.co)
+                    if q is None:
+                        continue
+                    s = -d if _inside(last_tree, v.co) else d
+                    skin = v.normal.dot(n) >= LINING_DOT
+                    if skin and not opening(q) and s < WALL_MM + 0.5:
+                        rows.append(v.index)
+                        targets.append(q + n * (WALL_MM + 0.5) - v.co)
+                        wts.append(1.0)
+                    elif s > WALL_MM + 6 and rng.random() < 0.25:
+                        rows.append(v.index)                 # anchor: stay put
+                        targets.append(Vector())
+                        wts.append(ANCHOR_WEIGHT)
+                # a breach with no skin near it: pull the nearest skin to it
+                skin_tree = BVHTree.FromBMesh(shoe_bm)
+                shoe_bm.faces.ensure_lookup_table()
+                for lv in A["breach"]:
+                    hit = skin_tree.find_nearest(lv.co)
+                    if hit[0] is None:
+                        continue
+                    vv = min(shoe_bm.faces[hit[2]].verts, key=lambda u: (u.co - lv.co).length)
+                    rows.append(vv.index)
+                    targets.append(lv.co + lv.normal * (WALL_MM + 0.5) - vv.co)
+                    wts.append(1.0)
+                # a target never asks for more than MAX_STEP_MM in one round:
+                # a vertex deep inside the last wanted several centimetres and
+                # the lattice bent the whole shoe to 225 mm wide (2026-10-28)
+                T = np.array([t[:] for t in targets])
+                ln = np.linalg.norm(T, axis=1, keepdims=True)
+                T = T * np.minimum(1.0, MAX_STEP_MM / np.maximum(ln, 1e-9))
+                Wm = ffd.weights(X0[rows]) * np.array(wts)[:, None]
+                D = T * np.array(wts)[:, None]
+                G = Wm.T @ Wm
+                scale = np.trace(G) / G.shape[0]
+                # ridge + neighbouring control points move alike (smooth lattice)
+                step = np.linalg.solve(G + scale * (FFD_RIDGE * np.eye(G.shape[0])
+                                                    + FFD_SMOOTH * ffd.laplacian()),
+                                       Wm.T @ D)
+                ffd.dP += step
+            if best[0]["deficit"] == 0:
                 break
-            skip = A["opening"]       # the rim band is exempt from the thin
-                                      # check only: a breach there is pushed
-            # each OUTER-SKIN shoe vertex too close to (or inside) the last
-            # goes to WALL_MM outside the last's nearest point, along its
-            # normal. A vertex facing another way (< LINING_DOT) is
-            # lining (the Meshy shoe's own opening): the cut removes it,
-            # pushing it would fold the surface through itself.
-            push = [Vector() for _ in shoe_bm.verts]
-            for v in shoe_bm.verts:
-                q, n, _i, d = last_tree.find_nearest(v.co)
-                if q is None or not enclosed(q) or v.normal.dot(n) < LINING_DOT \
-                        or kd.find(q)[1] in skip:
-                    continue
-                s = -d if _inside(last_tree, v.co) else d
-                if s < WALL_MM + 0.5:
-                    push[v.index] = (q + n * (WALL_MM + 0.5)) - v.co
-            # spread it: each vertex takes the larger of its own push and the
-            # neighbours' average, so a push never shrinks and the edge fades
-            for _ in range(SMOOTH_ITERS):
-                avg = [sum((push[j] for j in nb), Vector()) / max(1, len(nb)) for nb in nbrs]
-                push = [p if p.length >= a.length else a for p, a in zip(push, avg)]
-            for v, p in zip(shoe_bm.verts, push):
-                v.co += p
-        A, coords, kept = best
-        for v, co in zip(shoe_bm.verts, coords):
-            v.co = co
-        return kept, A
+            X0 = best[1].copy()                  # refine from the best so far
+        A, X, kept, dP, ffd = best
+        for v, p in zip(shoe_bm.verts, X):
+            v.co = p
+        return kept, A, ffd
 
 
     def seam_loops(me, cavity_index):
@@ -489,6 +548,80 @@ if IN_BLENDER:
                                       round(max(p.x for p in pts), 1)]})
         bm.free()
         return sorted(loops, key=lambda d: -d["edges"])
+
+    def _boolean(ob, cutter, rep, key):
+        """ob minus cutter as a new mesh: Manifold solver, Exact if Manifold
+        refuses. The cut faces take the cutter's material."""
+        for solver in ("MANIFOLD", "EXACT"):
+            mod = ob.modifiers.new("cut", "BOOLEAN")
+            mod.operation = "DIFFERENCE"
+            mod.object = cutter
+            try:
+                mod.solver = solver
+            except TypeError:
+                ob.modifiers.remove(mod)
+                continue
+            if hasattr(mod, "material_mode"):
+                mod.material_mode = "TRANSFER"
+            dg = bpy.context.evaluated_depsgraph_get()
+            me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+            ob.modifiers.remove(mod)
+            if len(me.polygons) and len(me.polygons) != len(ob.data.polygons):
+                rep[key] = solver
+                return me
+            log(f"{solver} solver gave no cut; trying the next")
+        raise RuntimeError("both boolean solvers failed")
+
+    def _box(name, lo, hi, mats):
+        bm = bmesh.new()
+        bmesh.ops.create_cube(bm, size=1.0)
+        lo, hi = Vector(lo), Vector(hi)
+        for v in bm.verts:
+            v.co = Vector([lo[i] + (v.co[i] + 0.5) * (hi[i] - lo[i]) for i in range(3)])
+        ob = _to_mesh(bm, name, mats)
+        bm.free()
+        return ob
+
+    def _lattice_object(ffd):
+        """The fitted FFD lattice as a Blender lattice, to look at: its points
+        sit where the fit moved the control points."""
+        nu, nv, nw = (d + 1 for d in ffd.deg)
+        lat = bpy.data.lattices.new("FFD lattice")
+        lat.points_u, lat.points_v, lat.points_w = nu, nv, nw
+        ob = bpy.data.objects.new("FFD lattice", lat)
+        bpy.context.scene.collection.objects.link(ob)
+        ob.location = Vector(ffd.lo + ffd.size / 2)
+        ob.scale = Vector(ffd.size)
+        for w in range(nw):
+            for v in range(nv):
+                for u in range(nu):
+                    p = lat.points[u + v * nu + w * nu * nv]
+                    d = ffd.dP[u * nv * nw + v * nw + w]
+                    p.co_deform = Vector([p.co[i] + d[i] / ffd.size[i] for i in range(3)])
+        return ob
+
+    def save_scene(path, groups, show=()):
+        """A .blend to open and turn around: one collection per stage, only
+        `show` visible at first (the others one click away in the outliner)."""
+        sc = bpy.context.scene
+        for name, obs in groups.items():
+            col = bpy.data.collections.new(name)
+            sc.collection.children.link(col)
+            for ob in obs:
+                for c in ob.users_collection:
+                    c.objects.unlink(ob)
+                col.objects.link(ob)
+            lc = bpy.context.view_layer.layer_collection.children[col.name]
+            lc.hide_viewport = name not in show
+        for name in ("last", "collar trim"):
+            for ob in groups.get(name, []):
+                ob.display_type = "WIRE"
+        for o in list(sc.collection.objects):        # leftovers outside the groups
+            sc.collection.objects.unlink(o)
+        sc.unit_settings.scale_length = 0.001        # the scene is in millimetres
+        sc.unit_settings.length_unit = "MILLIMETERS"
+        bpy.ops.file.pack_all()
+        bpy.ops.wm.save_as_mainfile(filepath=path, compress=True)
 
     def main(a):
         global OUT
@@ -527,11 +660,11 @@ if IN_BLENDER:
         collar_z = COLLAR_RATIO[a["collar"]] * Ll
         throat_x = THROAT * Ll
 
-        def enclosed(p):
-            return p.z < collar_z or p.x > throat_x
-        # the opening may follow the shoe's own collar down to this, no lower
-        bounds = (OPENING_FLOOR * collar_z, throat_x)
-        rep["collar_mm"], rep["opening_floor_mm"] = round(collar_z, 1), round(bounds[0], 1)
+        def opening(p):
+            """The collar opening the admin picks: above the collar height,
+            from the heel to the throat. Everything else is covered."""
+            return p.z > collar_z and p.x < throat_x
+        rep["collar_mm"], rep["throat_mm"] = round(collar_z, 1), round(throat_x, 1)
 
         best = None
         for mirror in (False, True):
@@ -546,7 +679,7 @@ if IN_BLENDER:
             # heel to heel, centred in width, last SOLE_MM above the shoe's bottom
             bmesh.ops.translate(shoe, verts=shoe.verts, vec=Vector((
                 -WALL_MM - lo.x, -(lo.y + hi.y) / 2, -SOLE_MM - lo.z)))
-            deficit = assess(shoe, last, enclosed, *bounds)["deficit"]
+            deficit = assess(shoe, last, opening)["deficit"]
             log(f"{'right/left mirrored' if mirror else 'as photographed'}: "
                 f"deficit {deficit:.0f}")
             if best is None or deficit < best[0]:
@@ -557,17 +690,9 @@ if IN_BLENDER:
                 shoe.free()
         _d, shoe, rep["mirrored"] = best
         shoe0.free()
-        if os.environ.get("CAVITY_DEBUG") == "align":
-            for bm_, nm in ((shoe, "dbg_shoe"), (last, "dbg_last")):
-                ob_ = _to_mesh(bm_, nm, [])
-                bpy.ops.object.select_all(action="DESELECT")
-                ob_.select_set(True)
-                bpy.ops.wm.stl_export(filepath=f"{OUT}.{nm}.stl", export_selected_objects=True)
-            log("debug: aligned meshes written")
-            return
-        # Split long edges first: a push moves vertices, and a 15 mm Meshy
-        # triangle can pass within 2 mm of the last while its three corners
-        # stay farther away (2026-10-28). New vertices get interpolated UVs.
+        # Split long edges: constraints sit on vertices, and a 15 mm Meshy
+        # triangle can pass close to the last while its corners stay clear
+        # (2026-10-28). New vertices get interpolated UVs.
         for _ in range(4):
             long_ = [e for e in shoe.edges if e.calc_length() > MAX_EDGE_MM]
             if not long_:
@@ -575,8 +700,9 @@ if IN_BLENDER:
             bmesh.ops.subdivide_edges(shoe, edges=long_, cuts=1, use_grid_fill=True)
             bmesh.ops.triangulate(shoe, faces=shoe.faces)
         rep["shoe_faces_split"] = len(shoe.faces)
+        aligned = shoe.copy()
         lo0, hi0 = _bbox(shoe)
-        rounds, A = enlarge(shoe, last, enclosed, bounds)
+        rounds, A, ffd = ffd_fit(shoe, last, opening)
         # where it still fails, in 10 mm cells: what the admin sees
         cells = {}
         for kind in ("breach", "thin"):
@@ -589,58 +715,32 @@ if IN_BLENDER:
                                  "points": n, "min_wall_mm": round(m, 2)}
                                 for k, (n, m) in sorted(cells.items(), key=lambda t: -t[1][0])]
         rep["breach_points"], rep["thin_points"] = len(A["breach"]), len(A["thin"])
-        enc = [A["w"][v.index] for v in last.verts if enclosed(v.co)
-               and v.index not in A["opening"] and v.index not in A["rim"]]
+        enc = [A["w"][v.index] for v in last.verts if not opening(v.co)]
         rep["min_wall_mm"] = round(min(enc), 2) if enc else None
-        # the opening's lowest point = the collar height the shoe really has
-        rep["opening_z_min_mm"] = round(min((last.verts[i].co.z for i in A["opening"]),
-                                            default=0), 1)
-        if os.environ.get("CAVITY_DEBUG"):
-            with open(OUT + ".dbg_fail.json", "w") as f:
-                json.dump({k: [list(v.co) for v in A[k]] for k in ("breach", "thin")}, f)
-            ob_ = _to_mesh(shoe, "dbg_pushed", [])
-            bpy.ops.object.select_all(action="DESELECT")
-            ob_.select_set(True)
-            bpy.ops.wm.stl_export(filepath=OUT + ".dbg_pushed.stl", export_selected_objects=True)
-            bpy.data.objects.remove(ob_, do_unlink=True)
         lo1, hi1 = _bbox(shoe)
-        rep["enlarge_rounds"] = rounds
+        rep["ffd_rounds"], rep["ffd_lattice"] = rounds, list(ffd.deg)
         rep["shoe_mm_before"] = [round(hi0[i] - lo0[i], 1) for i in range(3)]
         rep["shoe_mm_after"] = [round(hi1[i] - lo1[i], 1) for i in range(3)]
-        rep["last_top_above_shoe_mm"] = round(lhi.z - hi1.z, 1)
 
         cav = bpy.data.materials.new("cavity")
         cav.diffuse_color = (0.82, 0.82, 0.80, 1.0)
-        shoe_ob = _to_mesh(shoe, "shoe", mats)
+        shoe_ob = _to_mesh(shoe, "shoe after FFD", mats)
+        aligned_ob = _to_mesh(aligned, "shoe as generated (aligned)", mats)
         last_ob = _to_mesh(last, "last", [cav])
         shoe_ob.data.materials.append(cav)
-        cav_index = len(shoe_ob.data.materials) - 1
         shoe.free()
+        aligned.free()
         last.free()
 
-        result = None
-        for solver in ("MANIFOLD", "EXACT"):
-            mod = shoe_ob.modifiers.new("cavity", "BOOLEAN")
-            mod.operation = "DIFFERENCE"
-            mod.object = last_ob
-            try:
-                mod.solver = solver
-            except TypeError:
-                shoe_ob.modifiers.remove(mod)
-                continue
-            if hasattr(mod, "material_mode"):
-                mod.material_mode = "TRANSFER"
-            dg = bpy.context.evaluated_depsgraph_get()
-            me = bpy.data.meshes.new_from_object(shoe_ob.evaluated_get(dg))
-            shoe_ob.modifiers.remove(mod)
-            if len(me.polygons) and len(me.polygons) != len(shoe_ob.data.polygons):
-                result, rep["solver"] = me, solver
-                break
-            log(f"{solver} solver gave no cut; trying the next")
-        if result is None:
-            raise RuntimeError("both boolean solvers failed")
+        # 1. the cavity: the last; 2. the collar line: a box over the opening
+        cut = _boolean(shoe_ob, last_ob, rep, "solver")
+        trim_ob = _box("collar trim", (-200, -300, collar_z), (throat_x, 300, collar_z + 500), [cav])
+        cut_ob = bpy.data.objects.new("cut", cut)
+        bpy.context.scene.collection.objects.link(cut_ob)
+        result = _boolean(cut_ob, trim_ob, rep, "trim_solver")
+        bpy.data.objects.remove(cut_ob, do_unlink=True)
         cav_index = next((i for i, m in enumerate(result.materials)
-                          if m and m.name.startswith("cavity")), cav_index)
+                          if m and m.name.startswith("cavity")), len(result.materials) - 1)
         bm = bmesh.new()
         bm.from_mesh(result)
         # the cut frees small bits (lace ends over the opening): keep the shoe
@@ -650,28 +750,28 @@ if IN_BLENDER:
         bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
         bm.to_mesh(result)
         rep["result_health"] = _health(bm)
-        rep["cavity_faces"] = sum(1 for f in bm.faces if f.material_index == cav_index)
         bm.free()
         rep["seams"] = seam_loops(result, cav_index)      # reference only
         rep["ok"] = (rep["result_health"]["open_edges"] == 0
                      and rep["result_health"]["nonmanifold_edges"] == 0
+                     and rep["result_health"]["pieces"] == 1
                      and rep["breach_points"] == 0 and rep["thin_points"] == 0)
 
-        out_ob = bpy.data.objects.new("shoe_cavity", result)
+        out_ob = bpy.data.objects.new("RESULT shoe with cavity", result)
         bpy.context.scene.collection.objects.link(out_ob)
-        bpy.data.objects.remove(shoe_ob, do_unlink=True)
         bpy.ops.object.select_all(action="DESELECT")
         out_ob.select_set(True)
         bpy.context.view_layer.objects.active = out_ob
         bpy.ops.export_scene.gltf(filepath=OUT + ".glb", export_format="GLB",
                                   use_selection=True)
         bpy.ops.wm.stl_export(filepath=OUT + ".stl", export_selected_objects=True)
-        last_ob.select_set(True)
-        out_ob.select_set(False)
-        bpy.ops.wm.stl_export(filepath=OUT + ".last.stl", export_selected_objects=True)
+        save_scene(OUT + ".blend", {
+            "RESULT": [out_ob], "last": [last_ob], "collar trim": [trim_ob],
+            "FFD lattice": [_lattice_object(ffd)], "shoe after FFD": [shoe_ob],
+            "shoe as generated": [aligned_ob]}, show=("RESULT", "last"))
         with open(OUT + ".json", "w", encoding="utf-8") as f:
             json.dump(rep, f, indent=1)
-        log(json.dumps(rep))
+        log(json.dumps({k: v for k, v in rep.items() if k not in ("seams", "failing_cells")}))
 
     main(json.loads(sys.argv[sys.argv.index("--") + 1]))
 
@@ -692,7 +792,7 @@ elif __name__ == "__main__":
                        f"{stem}.cavity_US{size:g}_{collar}")
     rep = run(shoe, last, out, size=size, collar=collar)
     print(json.dumps({k: rep[k] for k in ("ok", "breach_points", "thin_points", "min_wall_mm",
-                                          "opening_z_min_mm", "result_health",
+                                          "ffd_rounds", "result_health",
                                           "loose_pieces_dropped", "shoe_mm_before",
                                           "shoe_mm_after", "mirrored", "solver")
                       if k in rep}, indent=1))
