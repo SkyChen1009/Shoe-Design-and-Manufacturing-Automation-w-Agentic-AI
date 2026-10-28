@@ -78,8 +78,10 @@ FFD_CLEAR_MM = 6.0     # the FFD moves the skin this far out, past the grown las
                        # the wall stays inside the design's surface; at 2 mm the wall broke
                        # through the upper in flat, ragged plateaus (admin: widen, 2026-10-29)
 SNAP_MM = 1.5          # outside voxel vertices this close to the design surface go back onto it
-HEEL_ZONE = 0.20       # the heel, x last length from the back
-HEEL_RISE_MM = 10.0    # the heel collar may rise this much above the lowest side collar
+HEEL_PULL_X = 0.10     # the heel is pulled back in full behind this, x last length
+HEEL_PULL_FADE_MM = 40.0  # ... fading to nothing this far forward
+HOLE_RIM_CLEAR_MM = 12.0  # ... and not within this of the collar's rim (that is the collar edge)
+HOLE_MAX_MM = 8.0      # a cluster of skinless last points at most this wide is a design hole
 SHOE_VOXEL_MM = 0.7    # the shoe is rebuilt as a solid at this voxel size before the cut
 GROUND_LOCK_MM = 20.0  # the FFD moves nothing at the ground, fully free this far above it
 MAX_STEP_MM = 6.0      # the most one round may ask any vertex to move
@@ -379,20 +381,9 @@ if IN_BLENDER:
         # cut a notch into the heel counter (2026-10-28)
         rim = defaultdict(lambda: -1e9, {(k, m): max(rim.get((k + d, m), -1e9) for d in range(-2, 3))
                                          for (k, m) in list(rim)})
-        # The heel collar may rise at most HEEL_RISE_MM above the lowest side
-        # collar; anything higher (a pull tab) is opening, not something that
-        # must hold the last. Holding it, the lattice pushed the whole heel
-        # 10-13 mm back to get the tab behind the last (admin choice, 10-29).
+        # (A heel cap -- tab above it counted as opening -- left the tab
+        # ragged; the admin wants it pulled back instead: heel_pullback.)
         opening_rim_raw = dict(rim)
-        L = throat_x / THROAT
-        for med in (False, True):
-            sides = [z for (k, m), z in rim.items()
-                     if m == med and HEEL_ZONE * L <= k * 5 <= 0.4 * L]
-            if sides:
-                cap = min(sides) + HEEL_RISE_MM
-                for (k, m) in list(rim):
-                    if m == med and k * 5 < HEEL_ZONE * L:
-                        rim[(k, m)] = min(rim[(k, m)], cap)
         tree = BVHTree.FromBMesh(shoe_bm)
         up = Vector((0, 0, 1))
 
@@ -854,6 +845,83 @@ if IN_BLENDER:
         bpy.data.objects.remove(solid, do_unlink=True)
         return me2
 
+    def heel_pullback(shoe_bm, last_bm, L):
+        """Pull the heel back where the last's back stands behind it: at each
+        height, the design's rearmost point must be FFD_CLEAR_MM behind the
+        last's. The pull is a shear of the heel only -- full behind
+        HEEL_PULL_X x L, fading to nothing HEEL_PULL_FADE_MM further forward,
+        smoothed over height and locked at the ground -- so a pull tab that
+        leans over the last is moved back without pushing the rest of the
+        heel (the lattice had moved the whole heel 13 mm, 2026-10-29).
+        Returns the largest pull in mm."""
+        import numpy as np
+        lv = np.array([v.co[:] for v in last_bm.verts])
+        sv = np.array([v.co[:] for v in shoe_bm.verts])
+        z0, z1 = sv[:, 2].min(), sv[:, 2].max()
+        nb = int((z1 - z0) / 5) + 1
+        need = np.zeros(nb)
+        for k in range(nb):
+            za, zb = z0 + 5 * k, z0 + 5 * (k + 1)
+            l = lv[(lv[:, 2] >= za) & (lv[:, 2] < zb)]
+            sh = sv[(sv[:, 2] >= za) & (sv[:, 2] < zb) & (sv[:, 0] < 0.3 * L)]
+            if len(l) and len(sh):
+                need[k] = max(0.0, sh[:, 0].min() - (l[:, 0].min() - FFD_CLEAR_MM))
+        for _ in range(2):                                   # smooth over height
+            need = np.maximum(need, np.convolve(need, [0.25, 0.5, 0.25], mode="same"))
+        xh = HEEL_PULL_X * L
+        centres = z0 + 5 * np.arange(nb) + 2.5
+        for v in shoe_bm.verts:
+            pull = float(np.interp(v.co.z, centres, need))  # continuous: per-band
+            t = min(1.0, max(0.0, (v.co.z - z0) / GROUND_LOCK_MM))  # steps striped the heel
+            w = 1.0 if v.co.x <= xh else max(0.0, 1 - (v.co.x - xh) / HEEL_PULL_FADE_MM)
+            v.co.x -= pull * t * t * (3 - 2 * t) * w
+        return round(float(need.max()), 1)
+
+    def eyelet_holes(breach, opening, throat_x):
+        """The design's through-holes, found from the last's side: points
+        whose outward ray meets no outer skin, in small clusters (at most
+        HOLE_MAX_MM across) away from the opening -- what no lattice can
+        cover, because it is a hole. Returns [(centre, axis, radius)]."""
+        pts = {v.index: v for v in breach if not opening(v.co)}
+        seen, holes = set(), []
+        for i, v in pts.items():
+            if i in seen:
+                continue
+            comp, stack = [], [v]
+            seen.add(i)
+            while stack:
+                u = stack.pop()
+                comp.append(u)
+                for e in u.link_edges:
+                    w = e.other_vert(u)
+                    if w.index in pts and w.index not in seen:
+                        seen.add(w.index)
+                        stack.append(w)
+            c = sum((u.co for u in comp), Vector()) / len(comp)
+            r = max((u.co - c).length for u in comp)
+            # not the collar: skinless points just under the rim are its edge
+            rim_here = max(opening.rim.get((int(c.x // 5), m), -1e9) for m in (False, True))
+            if c.x < throat_x and c.z > rim_here - HOLE_RIM_CLEAR_MM:
+                continue
+            if 2 <= len(comp) and r <= HOLE_MAX_MM / 2:
+                n = sum((u.normal for u in comp), Vector()).normalized()
+                holes.append((c.copy(), n, min(4.0, max(1.0, r + 0.4))))
+        return holes
+
+    def _channels(holes, length=30.0):
+        """One closed cylinder per hole, from 2 mm inside the last outward
+        along its axis."""
+        bm = bmesh.new()
+        for c, n, r in holes:
+            m = (Matrix.Translation(c + n * (length / 2 - 2.0))
+                 @ n.to_track_quat("Z", "Y").to_matrix().to_4x4())
+            bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=16,
+                                  radius1=r, radius2=r, depth=length, matrix=m)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        ob = _to_mesh(bm, "eyelet channels", [])
+        bm.free()
+        return ob
+
     def design_top(ob, cell=2.0):
         """z of the design's highest point over each 2 mm column (the 3 x 3
         neighbourhood), -1e9 where there is none."""
@@ -1190,10 +1258,14 @@ if IN_BLENDER:
         if have and need > have:
             bmesh.ops.scale(shoe, vec=(1, need / have, 1), verts=shoe.verts)
             rep["ball_width_mm"]["widened_by"] = round(need / have, 3)
+        rep["heel_pulled_back_mm"] = heel_pullback(shoe, last, Ll)
         aligned = shoe.copy()
         opening = make_opening(aligned, throat_x)       # the shoe's own hole, fixed
         lo0, hi0 = _bbox(shoe)
         rounds, A, ffd = ffd_fit(shoe, last, opening)
+        holes = eyelet_holes(A["breach"], opening, throat_x)
+        rep["eyelet_holes"] = [{"at": [round(c, 1) for c in h[0]], "r_mm": round(h[2], 1)}
+                               for h in holes]
         # where it still fails, in 10 mm cells: what the admin sees
         cells = {}
         for kind in ("breach", "thin"):
@@ -1235,6 +1307,13 @@ if IN_BLENDER:
         box = ((llo.x - 30, llo.y - 40), (lhi.x + 30, lhi.y + 40))
         cutter_ob = way_in(last_ob, z_top, box, rep)
         cutter_ob.data.materials.append(cav)
+        if holes:
+            # the eyelets go right through, as in the design (admin: they were
+            # sealed by the wall behind them, 2026-10-29)
+            ch = _channels(holes)
+            cut3 = _boolean(cutter_ob, ch, rep, "eyelet_solver", op="UNION")
+            bpy.data.objects.remove(ch, do_unlink=True)
+            cutter_ob.data = cut3
         # The WALL GUARANTEE: the last grown by WALL_MM, minus the way in, is
         # united with the shoe before the cut, so every enclosed point of the
         # last has WALL_MM of material round it whatever the design does
@@ -1340,6 +1419,11 @@ if IN_BLENDER:
         # the verdict is the body's.
         def edge(v):
             return v.co.z > z_top(v.co.x, v.co.y) - EDGE_BAND_MM
+        def eyelet(v):
+            return any((v.co - Vector(c)).length < r + 2.0 for c, _a, r in holes)
+        rep["eyelet_points"] = sum(1 for v in F["breach"] + F["thin"] if eyelet(v))
+        F["breach"] = [v for v in F["breach"] if not eyelet(v)]
+        F["thin"] = [v for v in F["thin"] if not eyelet(v)]
         rep["collar_edge_failing"] = sum(1 for v in F["breach"] + F["thin"] if edge(v))
         rep["body_breach"] = sum(1 for v in F["breach"] if not edge(v))
         rep["body_thin"] = sum(1 for v in F["thin"] if not edge(v))
