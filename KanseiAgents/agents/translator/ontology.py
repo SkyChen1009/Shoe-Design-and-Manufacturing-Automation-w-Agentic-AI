@@ -5,6 +5,7 @@ words each. No antonyms, no L3.
     python agents/translator/ontology.py                    # rebuild all 25 paths
     python agents/translator/ontology.py --audit            # R9 + R10 check of the current words
     python agents/translator/ontology.py --candidates retro # replacement options for a root
+    python agents/translator/ontology.py --root-candidates supportive  # options for the root itself
     python agents/translator/ontology.py --swap retro puffy=cozy thin=sporty [--force]
 
 ADMIN OVERRIDES (data/ontology/overrides.json)
@@ -328,7 +329,7 @@ def _r10_key(root, a, b):
     return f"{root.lower()}|{a}|{b}"
 
 
-def r10_labels(root, pairs, ask=None):
+def r10_labels(root, pairs, ask=None, prompt=R10_PROMPT):
     """{(a, b): "opposite"|"same"|"distinct"|"unjudged"} for sibling pairs of
     `root`. Cached with an order-free key. A pair the model left out is
     "unjudged" and is NOT cached -- callers treat it as a conflict."""
@@ -341,7 +342,7 @@ def r10_labels(root, pairs, ask=None):
             if _r10_key(root, *p) not in cache]
     for i in range(0, len(todo), 40):
         batch = todo[i:i + 40]
-        out = ask(R10_PROMPT.format(root=root, block="\n".join(
+        out = ask(prompt.format(root=root, block="\n".join(
             f'{n}. "{a}" + "{b}"' for n, (a, b) in enumerate(batch, 1))))
         got = out.get("labels") if isinstance(out, dict) else None
         if isinstance(got, list) and len(got) == len(batch):
@@ -661,6 +662,82 @@ def candidates(root, n=12):
     return corpus[:n], prop_rows[:n]
 
 
+ROOT_PROPOSE_PROMPT = """You help curate a Kansei Engineering vocabulary for a
+shoe design app used by ordinary shoppers. A ROOT is the first word a shopper
+picks: the overall impression they want a shoe to give.
+
+The root "{old}" is being replaced. The roots that stay are: {keep}.
+
+List {n} replacement roots, as JSON lists:
+  "kin"   visual words for what "{old}" meant -- a shoe that LOOKS the part
+  "other" other style directions a shopper picks shoes by
+Every root must be an everyday word for an IMPRESSION a shopper can SEE in a
+photo of the shoe, broad enough to hold five more specific design words, and
+neither the same idea as nor the opposite of a root that stays.
+
+Do NOT list: bare measurements (thin, flat, wide, thick), comfort or fit words,
+price or durability words, technical jargon, or any of these: {avoid}.
+
+Respond with ONLY JSON, no markdown: {{"kin": ["word", ...], "other": ["word", ...]}}"""
+
+ROOT_PAIR_PROMPT = """You are checking the ROOTS of a shoe-design vocabulary
+("{root}"). A shopper picks ONE root as the overall impression they want, so
+two roots must be clearly different choices. For each pair answer one label:
+  "opposite"  two poles of one scale (classic + trendy)
+  "same"      a shopper would mean essentially the same shoe by both
+  "distinct"  different impressions
+Pairs:
+{block}
+
+Respond with ONLY JSON, no markdown: {{"labels": ["opposite|same|distinct", ...]}}
+(one label per pair, in the order listed)"""
+
+
+def root_candidates(old, n=20, ask=None):
+    """Options for replacing a whole ROOT. Claude proposes (kin of the old
+    root, other directions); each is checked like a root must be: R8 plain,
+    R9 an impression, R1/R6 not a feature word anywhere, and -- R10 at root
+    level -- neither the same as nor the opposite of a root that stays (the
+    opposite poles were dropped 2026-10-22). Corpus evidence is shown: how
+    often reviews say it, and how many corpus words co-occur with it 3+
+    times (the pool its five feature words would come from).
+    The admin chooses; nothing is changed here."""
+    import semantic_compat as _sc
+    ask = ask or _sc.llm.ask_json
+    tree = current_tree()
+    keep = [r for r in tree if r != old]
+    used = {w for ws in tree.values() for w in ws} | set(tree)
+    out = ask(ROOT_PROPOSE_PROMPT.format(old=old, keep=", ".join(keep), n=n,
+                                         avoid=", ".join(sorted(used))))
+    kin = {}
+    for side in ("kin", "other"):
+        for w in out.get(side) or []:
+            w = str(w).strip().lower()
+            if re.fullmatch(r"[a-z][a-z\-]+", w) and w not in kin:
+                kin[w] = side
+    words = [w for w in kin if w not in used]
+
+    total, open_co, _bf, _n, _f = scan(keep + words, load_adjectives())
+    k8, k9 = r8_scores(words), r9_scores(words)
+    lab = r10_labels("(roots)", [(w, r) for w in words for r in keep],
+                     ask=ask, prompt=ROOT_PAIR_PROMPT)
+    rows = []
+    for w in words:
+        clash = ", ".join(f"{lab[(w, r)]}:{r}" for r in keep
+                          if lab[(w, r)] != "distinct") or "-"
+        pool = sum(1 for x, c in open_co[w].items()
+                   if c >= 3 and x not in tree and is_groundable(x))
+        ok = k8[w] >= R8_MIN and k9[w] >= R9_OK and clash == "-"
+        rows.append((w, kin[w], total.get(w, 0), pool, k8[w], k9[w], clash, ok))
+    rows.sort(key=lambda r: (not r[7], r[1] != "kin", -r[2]))
+    print(f"replacement roots for {old} (kept: {', '.join(keep)})\n")
+    print("word\tkind\tcorpus_mentions\tcooccur_pool(3+)\tplain(R8)\tkansei(R9)"
+          "\tclashes(R10 roots)\tpasses")
+    for w, k, t, p, a, b, c, ok in rows:
+        print(f"{w}\t{k}\t{t}\t{p}\t{a}\t{b}\t{c}\t{'yes' if ok else 'no'}")
+    return rows
+
+
 def swap_check(root, words, new, ask=None):
     """R10 for a swap: every NEW word against every other word the branch will
     hold (the new ones included). Returns [(new, other, label)]."""
@@ -741,6 +818,8 @@ if __name__ == "__main__":
         audit()
     elif args[:1] == ["--candidates"] and len(args) == 2:
         candidates(args[1].lower())
+    elif args[:1] == ["--root-candidates"] and len(args) == 2:
+        root_candidates(args[1].lower())
     elif args[:1] == ["--swap"] and len(args) >= 3:
         force = "--force" in args
         swap(args[1].lower(), [tuple(a.lower().split("=", 1)) for a in args[2:]

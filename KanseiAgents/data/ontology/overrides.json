@@ -13,6 +13,26 @@
       "vintage"
     ]
   },
+  "forced": {
+    "fashionable": [
+      [
+        "athletic",
+        "classy"
+      ]
+    ],
+    "minimal": [
+      [
+        "sleek",
+        "streamlined"
+      ]
+    ],
+    "retro": [
+      [
+        "chunky",
+        "slim"
+      ]
+    ]
+  },
   "pinned": {
     "classic": [
       "clean",

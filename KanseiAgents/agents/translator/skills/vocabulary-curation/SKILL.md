@@ -74,13 +74,28 @@ new words here automatically.
    records the new words as `chosen`, removes the removed paths' images, and
    rebuilds.
 
+## The admin replaces a whole root
+
+`ontology.py --root-candidates <root>` — Claude proposes **kin** (visual words
+for what the old root meant) and **other** directions; each is checked as a
+root: R8 ≥ 4, R9 ≥ 4, not a feature word anywhere (R1/R6), and neither the
+same as nor the opposite of a root that stays (R10 at root level; the
+opposite poles were dropped 2026-10-22). Shown with corpus mentions and the
+co-occurrence pool its five words would come from — a pool near 0 means its
+words will lean on Claude's proposals, as `fashionable`'s do. The admin
+chooses; then the new branch is built through every rule and the old root's
+images and poll data are moved aside.
+
 ## `overrides.json` is the admin's word
 
 - `banned[root]`: never propose these again for that root.
 - `pinned[root]`: rebuilds keep exactly these five.
 - `chosen[root]`: picked by the admin — rules advise only.
-- `forced[root]`: R10 pairs the admin kept on purpose.
-- Read it before proposing anything. Never edit it except through `--swap`.
+- `forced[root]`: R10 pairs the admin kept on purpose (2026-10-28:
+  fashionable classy + athletic, minimal sleek + streamlined, retro chunky +
+  slim).
+- Read it before proposing anything. Change it only through `--swap` or to
+  record a decision the admin stated.
 
 ## After a swap
 
