@@ -57,6 +57,59 @@
           "phash": "ef9c906b0f94624b"
         }
       ]
+    },
+    {
+      "n": 2,
+      "dir": "set2",
+      "created": "2026-10-28 21:11",
+      "queries": [
+        "70s retro canvas running sneaker orange",
+        "retro 90s chunky neon sneaker",
+        "vintage corduroy retro sneaker pastel green"
+      ],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://i.etsystatic.com/7930079/r/il/47a40c/7757791900/il_fullxfull.7757791900_mjr2.jpg",
+          "style": "canvas, low-top, floral pattern, orange, white accents",
+          "title": "70s Canvas Sneakers - Etsy",
+          "phash": "be86c1783c26d399"
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://images.squarespace-cdn.com/content/v1/5ab94f5e3c3a536987d16ce5/1581214362486-KHYZMFR9LJ2444L6SUB8/Jox-by-Thom-McAn-vintage-sneakers-The-Deffest.jpg",
+          "style": "retro, running silhouette, suede, orange, black, yellow accents",
+          "title": "The Deffest\u00ae. A vintage and retro sneaker blog. \u2014 Jox by Thom McAn 70s  orange & brown ret",
+          "phash": "ee66950f0bc97832"
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://i.etsystatic.com/7493422/r/il/0d3551/7672740739/il_570xN.7672740739_t7le.jpg",
+          "style": "white, black, orange, low-top, athletic, retro, mesh, rubber sole",
+          "title": "Vintage Chunky Sneakers, 90s Style White Trainers With Neon Orange Details,  Retro Streetw",
+          "phash": "a783d82c67339ec4"
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://i.etsystatic.com/17642107/r/il/7c9de7/6766512075/il_fullxfull.6766512075_gbet.jpg",
+          "style": "high-top, colorful, graphic print, canvas, casual, vibrant",
+          "title": "90s Neon Shoes - Etsy",
+          "phash": "e994946bcf343299"
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://www.reddress.com/cdn/shop/files/Angle-Highlighting-The-Lace-Layout-And-Removable-Pearl-Bow.jpg?v=1776260604&width=1365",
+          "style": "green suede, white accents, low-top, casual sneaker",
+          "title": "Vintage Havana Nadia Tennis Shoe 8",
+          "phash": "ee91423f916a9dd0"
+        }
+      ]
     }
   ]
 }

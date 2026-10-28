@@ -29,7 +29,7 @@ description: Learn what a kansei root means to THIS user from five-image poll se
 
 1. Queries — set 1: `{root} sneaker`, `{root} shoe`, `{root} sneaker product photo`.
    Later sets: Claude writes 3 queries for kinds of the root the earlier sets
-   did **not** show (no brands).
+   did **not** show (always "sneaker", no brands).
 2. Vet candidates in one call each (photo checks + root shown + a ≤12-word
    style line) until a pool of 20, excluding every image and every model line
    an earlier set showed; run the `work-review` checks on the pool.
@@ -37,6 +37,7 @@ description: Learn what a kansei root means to THIS user from five-image poll se
    and — from set 2 on — the earlier sets, with the rule that this set must
    look **clearly different** from all of them (other eras, silhouettes,
    materials, colours, moods). Hard rules (lesson L3):
+   - every shoe is a sneaker (no heels, loafers, boots — `image-search`);
    - never two of one model line, even in different colours;
    - at most one shoe per silhouette family (basketball, runner, court…);
    - judge by the look, not the name — "Retro" in a product name is usually

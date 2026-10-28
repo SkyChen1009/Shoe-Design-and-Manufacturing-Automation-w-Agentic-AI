@@ -17,7 +17,7 @@ from that.
 
 | Date | Decision | Consequence |
 |---|---|---|
-| 2026-10-22 | Keep **5 roots**: classic, fashionable, minimal, supportive, retro | 41 roots with opposite poles were dropped |
+| 2026-10-22 | Keep **5 roots**: classic, fashionable, minimal, supportive (→ sporty 10-28), retro | 41 roots with opposite poles were dropped |
 | 2026-10-22 | **One feature level** (L2), no antonyms | 5 × 5 = 25 paths; a path is `(root, L2)` |
 | 2026-10-22 | Feature words must be **plain** for ordinary shoppers | rule R8; `rugged`, `rockered` and 6 others replaced |
 | 2026-10-22 | LLM judgements on the **Claude Pro** login; images stay on OpenAI | `runtime/llm.py` calls `claude -p` |
@@ -41,6 +41,8 @@ from that.
 | 2026-10-28 | SD scored after the search, as a reference for the Mesh agent only | `sd_rank.score_scope` |
 | 2026-10-28 | Earlier designs and their diversity history cleared; the admin will set a new approach | moved to `_removed_20261022/designs_20261028/` |
 | 2026-10-28 | Agents ask each other for help directly; the Lead dispatches and reviews | `agents/lead/agent.md` |
+| 2026-10-28 | `supportive` replaced by **`sporty`** (its words were fit and firmness, not visible in a photo); fashionable classy+athletic, minimal sleek+streamlined, retro chunky+slim kept by the admin | `--root-candidates`; `overrides.json → forced` |
+| 2026-10-28 | **Sneakers only**: a title naming a heel, loafer, Mary Jane, boot, sandal… is skipped before download | `acquire.not_sneaker` |
 
 ---
 
@@ -124,7 +126,7 @@ judgements are cached in `data/cache/rules/`, so a rebuild repeats no calls.
 | classic | clean, elegant, everyday, versatile, basic |
 | fashionable | futuristic, classy, cool, athletic, narrow |
 | minimal | flexible, smooth, sleek, streamlined, light |
-| supportive | stable, padded, stiff, firm, sturdy |
+| sporty | breathable, bold, thick, grippy, springy *(built 2026-10-28, awaiting the admin's review)* |
 | retro | chunky, vintage, chic, slim, colorful |
 
 ---

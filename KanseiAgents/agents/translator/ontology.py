@@ -6,7 +6,7 @@ words each. No antonyms, no L3.
     python agents/translator/ontology.py --audit            # R9 + R10 check of the current words
     python agents/translator/ontology.py --candidates retro # replacement options for a root
     python agents/translator/ontology.py --root-candidates supportive  # options for the root itself
-    python agents/translator/ontology.py --swap retro puffy=cozy thin=sporty [--force]
+    python agents/translator/ontology.py --swap retro puffy=cozy thin=airy [--force]
 
 ADMIN OVERRIDES (data/ontology/overrides.json)
 The admin (the project owner) may swap any feature word of any root at any
@@ -26,7 +26,9 @@ WHY THIS SHAPE
 Decision, 2026-10-22: the framework is for rapid prototyping, not exhaustive
 coverage. The admin keeps five roots -- classic, fashionable, minimal,
 supportive, retro -- drops every opposite pole, and drops the L3 level, so a
-path is just (root, L2) and the whole tree is 5 x 5 = 25 nodes.
+path is just (root, L2) and the whole tree is 5 x 5 = 25 nodes. On 2026-10-28
+the admin replaced `supportive` (its words were mostly fit and firmness, not
+something a shopper sees in a photo) with `sporty` (--root-candidates).
 
 THE RULES (renumbered 2026-10-28 so none is empty; old number in brackets)
   R1 [R4]  a root never appears as an L2 word
@@ -159,9 +161,9 @@ def balanced_score(cooc, freq_anchor, freq_word, n_sents):
     pmi = math.log2(p_ab / (p_a * p_b)) if p_ab > (p_a * p_b) else 0.0
     return pmi * math.log2(max(freq_word, 2))
 
-ROOTS = ["classic", "fashionable", "minimal", "supportive", "retro"]
+ROOTS = ["classic", "fashionable", "minimal", "sporty", "retro"]
 AXIS = {"classic": "aesthetic", "fashionable": "aesthetic", "minimal": "aesthetic",
-        "retro": "aesthetic", "supportive": "performance"}
+        "retro": "aesthetic", "sporty": "aesthetic"}
 N_L2 = 5
 R4_WINDOW = 200             # candidates per root that R4/R5 judge
 R8_POOL = 400              # corpus candidates per root screened for plainness (per-word cache)

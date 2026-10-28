@@ -854,16 +854,19 @@ def fill_path(row, client, used_urls, used_hashes, ring=None, want=TARGET_PER_PA
         query, metas = acquire.search_round(row, rnd, ring=ring, queries=queries)
         if query is None:
             break                                   # ladder exhausted
-        if used_lines is not None:
-            keep = []
-            for m in metas:
-                line = acquire.model_line(m.get("title"))
-                if line and line in used_lines:
-                    if log:
-                        log(path, m.get("url", ""), rnd, f"same_model_line:{line}")
-                    continue
-                keep.append(m)
-            metas = keep
+        keep = []
+        for m in metas:
+            kind = acquire.not_sneaker(m.get("title"))
+            line = acquire.model_line(m.get("title"))
+            why = (f"not_sneaker:{kind}" if kind else
+                   f"same_model_line:{line}" if used_lines is not None
+                   and line and line in used_lines else "")
+            if why:
+                if log:
+                    log(path, m.get("url", ""), rnd, why)
+                continue
+            keep.append(m)
+        metas = keep
         pos = 0
         while len(out) < want and pos < len(metas):
             batch = acquire.fetch_batch(

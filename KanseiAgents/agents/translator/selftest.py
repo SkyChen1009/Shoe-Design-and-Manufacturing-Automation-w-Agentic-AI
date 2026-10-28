@@ -329,9 +329,9 @@ eq("rebuild: a candidate that clashes with a picked sibling is skipped",
 _ovp = O.OVERRIDES
 _mt = os.path.getmtime(_ovp)
 _tree = O.current_tree()
-_sup = _tree["supportive"]
+_sup = _tree["minimal"]
 try:
-    O.swap("supportive", [(_sup[0], "rigid")], ask=lambda p: {"labels": ["same"] * 40})
+    O.swap("minimal", [(_sup[0], "rigid")], ask=lambda p: {"labels": ["same"] * 40})
     eq("swap is REFUSED when R10 flags it", "applied", "refused")
 except SystemExit as e:
     eq("swap is REFUSED when R10 flags it", "R10 refuses" in str(e), True)
@@ -366,9 +366,14 @@ eq("  and a non-release word in a model title still counts",
    T._in_title("pink", "Air Jordan 5 Retro Soft Pink"), True)
 _fetched = []
 _sr, _fb, _vc = _aq.search_round, _aq.fetch_batch, T.vet_candidate
+eq("sneakers only: other kinds of shoe are read from the title", [_aq.not_sneaker(t) for t in (
+    "Vintage 90s Suede Platform Loafers: Chunky Block H", "Elerhythm Women's Two Tone Mary Jane C",
+    "70s Retro Women's Slip-on Canvas Shoe", "Nike Air Max with visible heel unit")],
+   ["loafers", "mary jane", "", ""])
 _aq.search_round = lambda row, rnd, ring=None, queries=None: (
     ("q", [{"url": "u1", "title": "Air Jordan 5 Retro"},
            {"url": "u2", "title": "Jordan 7 Retro"},
+           {"url": "u4", "title": "Vintage Suede Platform Loafers"},
            {"url": "u3", "title": "Saucony Jazz Retro"}]) if rnd == 1 else (None, []))
 _aq.fetch_batch = lambda metas, exclude=(), on_skip=None: (
     _fetched.extend(m["url"] for m in metas) or

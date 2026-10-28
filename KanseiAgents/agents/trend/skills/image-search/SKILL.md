@@ -38,6 +38,13 @@ model: a second shoe of a line already on the root is skipped before download
 (`image-vetting`, lesson L4). When one model not in the list floods a root,
 add it to `MODEL_LINES`.
 
+## Sneakers only
+
+The project designs sneakers. `not_sneaker(title)` skips a result whose title
+names another kind of shoe (heel, loafer, Mary Jane, boot, sandal…) before
+download, logged `not_sneaker:<kind>`. Queries always say "sneaker". (On
+2026-10-28 a "retro … shoe" query put two heels into retro's poll set 2.)
+
 ## Known traps
 
 - In sneaker retail "Retro" mostly means a re-release (Air Jordan "Retro"),

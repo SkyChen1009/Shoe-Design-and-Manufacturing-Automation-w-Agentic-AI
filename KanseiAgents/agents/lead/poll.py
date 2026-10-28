@@ -143,6 +143,8 @@ shopper's choice reveals which kind of "{root}" they mean. Similar is fine;
 the same style twice is not.
 {earlier}
 Hard rules:
+- Every shoe must be a SNEAKER -- never a heel, loafer, Mary Jane, boot,
+  sandal or dress shoe, however "{root}" it looks.
 - Never two of the same model line, even in different colours (two
   "Air Jordan 4", two "OS Retro Sneaker").
 - At most one shoe of any single silhouette family (e.g. one basketball
@@ -169,8 +171,9 @@ NEXT_QUERIES_PROMPT = """A poll asks shoppers what "{root}" means to them, five
 shoes at a time. A shopper rejected every set below. Write 3 image-search
 queries (3-7 words each) for kinds of "{root}" shoes these sets did NOT show --
 other eras, silhouettes, materials, colours or moods -- so the next set looks
-clearly different. Always include "{root}" and "sneaker" or "shoe". No brand
-or model names.
+clearly different. Every query is for SNEAKERS (the project designs sneakers):
+always include "{root}" and "sneaker", never heels, loafers, boots or other
+kinds of shoe. No brand or model names.
 
 Earlier sets:
 {sets}

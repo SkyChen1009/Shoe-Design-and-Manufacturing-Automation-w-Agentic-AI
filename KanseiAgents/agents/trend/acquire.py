@@ -262,6 +262,23 @@ def model_line(title):
     return ""
 
 
+# ── sneakers only ──────────────────────────────────────────────────────
+# The project designs SNEAKERS. On 2026-10-28 retro's poll set 2 searched
+# "retro ... shoe" and took platform loafers with a block heel and a Mary Jane
+# heel. A title that names another kind of shoe is skipped before download,
+# like a repeated model line: it costs nothing.
+NOT_SNEAKER = re.compile(
+    r"\b(high[ -]?heels?|block heels?|kitten heels?|heels|heeled|pumps?|stilettos?|mary ?janes?|loafers?|"
+    r"oxfords?|derby|brogues?|mules?|clogs?|wedges?|slingbacks?|sandals?|"
+    r"flip[ -]?flops?|slides?|ballet flats?|boots?|booties)\b")
+
+
+def not_sneaker(title):
+    """The other kind of shoe a result's title names, or ''."""
+    m = NOT_SNEAKER.search((title or "").lower())
+    return m.group(0) if m else ""
+
+
 # ── tier 2 search ──────────────────────────────────────────────────────
 
 def serper_search(query, api_key, sess=None, ring=None, num=None):

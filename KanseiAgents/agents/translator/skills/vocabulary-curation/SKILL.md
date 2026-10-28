@@ -10,8 +10,9 @@ description: Maintain the kansei vocabulary of 5 roots x 5 feature words: build 
 
 ## Shape (admin decision, 2026-10-22)
 
-5 roots — classic, fashionable, minimal, supportive, retro — each with 5
-feature words (L2). No antonyms, no L3. A path is `(root, L2)`.
+5 roots — classic, fashionable, minimal, sporty, retro — each with 5
+feature words (L2). No antonyms, no L3. A path is `(root, L2)`. `sporty`
+replaced `supportive` on 2026-10-28 (admin, from `--root-candidates`).
 
 ## What makes a word acceptable
 
