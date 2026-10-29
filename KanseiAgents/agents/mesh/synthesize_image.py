@@ -177,6 +177,18 @@ TONGUE = (
     "not lean back into the opening."
 )
 
+# ROOM FOR A WHOLE FOOT (admin, 2026-10-29). The last stands on the design's
+# own footbed; the second design had a thick platform midsole under a low
+# upper, so above its footbed there was far less room than a foot needs and
+# stretching the upper over the last tore it.
+FOOT_ROOM = (
+    "ROOM FOR THE FOOT: a real foot goes inside, standing on top of the "
+    "midsole. Above the midsole the upper is tall and roomy enough to hold a "
+    "whole foot -- full toe-box height, a high instep under the tongue, the "
+    "heel counter rising well above the heel. The midsole is of moderate "
+    "thickness, not a platform: the upper is clearly taller than the sole."
+)
+
 
 def build_prompt(kansei_words, params, last, extra=""):
     """The design brief. Returned with the image so it can be audited.
@@ -221,6 +233,7 @@ def build_prompt(kansei_words, params, last, extra=""):
         + PRINTABLE + "\n\n"
         + FOOT_OPENING + "\n\n"
         + TONGUE + "\n\n"
+        + FOOT_ROOM + "\n\n"
         + (extra + "\n\n" if extra else "")
         + "OUTPUT CONSTRAINTS (for downstream 3D reconstruction, not style): "
         "exactly ONE shoe, seen in side profile (lateral view), whole shoe in "

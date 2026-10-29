@@ -50,6 +50,7 @@ Meshy reconstructs and the printer must make**:
 |---|---|---|
 | `PRINTABLE` | the admin's own sentence on 3D printing; a simplified one-piece moulded shoe; **≤ 5 flat colours**; no fabric / knit / mesh / suede / leather texture (exemplar materials are read as colours only); no laces, toggles, pull loops or other separate parts — lacing and panels are shallow relief | 2026-10-28 |
 | `FOOT_OPENING` | a wide collar opening from the heel to about mid-shoe, a thick smooth rim all round | 2026-10-28: a collar narrower than the last's ankle was destroyed by the cut |
+| `FOOT_ROOM` | above the midsole the upper holds a whole foot (toe-box height, high instep, heel counter well above the heel); a moderate midsole, not a platform | 2026-10-29: the last stands on the footbed, and a platform design had too little room above it |
 | `TONGUE` | a visible tongue, moulded in one piece, lying **forward** along the instep and ending at the front of the opening — never leaning back into it | 2026-10-29: the first printable design was a slip-on with no tongue in the image, so the mesh had none; a printed tongue cannot be pushed aside by the foot |
 
 Before Meshy, look at the image: if the tongue, the opening or the colours are
@@ -168,9 +169,13 @@ fit.** Every stage is saved to the `.blend` in its own collection.
     blew the shoe up to 309 × 162 × 135 mm and tore the tongue and collar.
   - A finer (14, 7, 7) lattice moved the breach to the heel collar and bent
     a flap out of it; removed.
-  The mesh's inside does not hold a real foot. Either the design image must
-  show an upper with a foot's room above the midsole, or the fit needs a
-  local push that the lattice cannot give.
+  The mesh's inside does not hold a real foot.
+- Third design, with `FOOT_ROOM` (2026-10-29, open): footbed seat lifts the
+  last 17.9 mm and the shoe keeps its shape (283 × 109 × 147 → 304 × 125 ×
+  150 mm), but `ok: false`: body breach 44 / thin 82 at the front corners
+  of the opening (x ≈ 90, z ≈ 90, both sides); the tongue is pushed the full
+  30 mm (`TONGUE_MAX_MM`) and the tops of the tongue and eyelet panels are
+  thin, ragged flaps.
 
 ## Rules
 
