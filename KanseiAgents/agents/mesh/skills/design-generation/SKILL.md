@@ -99,13 +99,32 @@ fit.** Every stage is saved to the `.blend` in its own collection.
    kept; 6 mm clearance; ≤ 6 mm per round; nothing moves at the ground). The
    collar is **stretched over the last's cone, never cut**; the texture
    stretches, never breaks.
-9. **Eyelets**: small clusters (≤ 8 mm) of last points with no skin over them,
-   away from the rim, are the design's through-holes; a cylinder is cut
-   through each so they stay open (admin 2026-10-29: the wall had sealed them).
-   Shallow moulded eyelets (no hole in the mesh) find none — correct.
+9. **Eyelets with a hole in the mesh**: small clusters (≤ 8 mm) of last
+   points with no skin over them, away from the rim, are the design's
+   through-holes. A cylinder is cut through each so they stay open (admin
+   2026-10-29: the wall had sealed them).
 10. **Thin sheets thickened**: design sheets under `MIN_SHEET_MM` (2) — tops
     of tongue and eyelet panels — get thicker, half on each side, before the
     voxel rebuild (it shredded them into ragged edges).
+    - **Moulded eyelets punched through** (admin 2026-10-29: the laces must
+      pass). Meshy makes eyelets as cups with a floor, so step 9 finds none,
+      and the wall sealed them. `eyelet_recesses` runs on the thickened skin;
+      on the thin skin, one cup floor scored under the limit and the lateral
+      row broke. It works like this:
+      - A **cup** is a vertex 35 mm above the ground whose surface rises
+        `EYELET_DIMPLE_MM` (0.6) all round, in 8 sectors 2.5–5.5 mm out.
+        The cup must be seen from outside (one ray of a 25° cone escapes) and
+        have the last under it within 30 mm.
+      - Cups alone include the slit beside the tongue, sole grooves and collar
+        ribs. The **eyelets** are each side's best **row**: ≥ 3 cups,
+        `EYELET_STEP_MM` (12–30 mm) apart, turning < 30°. Uneven spacing costs
+        0.1 per mm: without that cost, a cup between two eyelets outscored the
+        real one.
+      - Each eyelet gets a hole of radius `EYELET_HOLE_MM` (2, for a 4 mm lace),
+        **straight from its floor to the nearest point of the last**, 3 mm
+        past the floor. Along the cup's own axis, the front cup ran 27 mm
+        through the wall and left 0.6 mm sides. At 1 mm past the floor, two
+        floors stayed shut, because the voxel rebuild and the snap move it.
 11. **Wall guarantee**: the last grown 5.6 mm, clipped at the collar's own rim
     and **never above the design's own top** (ahead of the opening it once
     stood round the last's ankle as a 30 mm untextured fin), is united with
@@ -136,12 +155,13 @@ fit.** Every stage is saved to the `.blend` in its own collection.
   `eyelet_points` (inside the holes).
 - Also reported: `footbed_lift_mm`, `heel_pulled_back_mm`,
   `way_in_columns_under_the_design`, `sheets_thickened`, `eyelet_holes`,
+  `eyelets_moulded`,
   `shoe_mm_before/after`, `wall_histogram_mm`, `failing_cells`, `coloured`.
 - Reference runs (US M 9, 2026-10-29):
   - first design (no tongue, `--seat sole`): ok, 289 × 117 × 119 mm.
   - third design (`TONGUE` + `FOOT_ROOM`, footbed seat, last lifted 17.9 mm):
     ok, body 0/0, 283 × 109 × 147 → 304 × 121 × 147 mm; tongue intact and
-    lifted; no ragged edges.
+    lifted; no ragged edges; 8 moulded eyelets (4 a side) punched through.
 - Files: `<stem>.cavity_US<size>_<collar>.{glb,stl,json,blend}`.
 
 ### Checking — measured, then looked at
@@ -154,6 +174,9 @@ fit.** Every stage is saved to the `.blend` in its own collection.
   plane) and compare *shoe as generated / after FFD / wall ring / last /
   result* before changing code — e.g. the tongue tip was 16 mm deep in the
   last, and the "spike" behind a tongue was the wall, not the tongue.
+- **Eyelets**: cut a section through each hole along the last's normal, and
+  render each hole from inside the cavity against a coloured background. The
+  colour must show through every hole.
 - Show the admin the result in Blender (`open_scene.py <blend> side|top|…`),
   interactive, not only renders.
 
@@ -183,6 +206,10 @@ fit.** Every stage is saved to the `.blend` in its own collection.
 - The `.blend` keeps the *shoe as generated* after the heel pull-back.
 - Eyelet detection can miss a hole whose skinless cluster is under 2 points;
   check the side tiles.
+- A moulded eyelet must be a cup at least 0.6 mm deep, in a row of at least 3.
+  Shallower printed-on eyelets, or a design with only two a side, get no
+  holes. The hole reaches the cavity, not the tongue's underside: the lace
+  runs inside, between the foot and the wall.
 - `open_scene.py`'s `back34` view looks from below; use `side` or `top`.
 
 ## Rules

@@ -23,7 +23,8 @@ the expected report, is in skills/design-generation/SKILL.md ("The cavity").
     -- design parts are moved, never cut.
  5. FFD: the shoe bends until the last has WALL_MM of skin outside the
     opening; the collar is stretched over the last's cone.
- 6. Eyelets found and channelled through; thin sheets thickened; the last
+ 6. Eyelets found -- holes in the mesh, and moulded cups in a row -- and
+    channelled through; thin sheets thickened; the last
     grown by the wall,
     clipped at the rim, united with the voxel-rebuilt shoe; minus the last,
     its way in and the channels (Manifold; re-voxeled, never patched).
@@ -76,6 +77,9 @@ FOOTBED_X = (0.08, 0.30)  # the heel seat, x last length, where the footbed is f
                        # (15 left the tip, 16 mm deep in the last, behind: a 30 mm membrane)
 MIN_SHEET_MM = 2.0     # thinner sheets of the design are thickened to this (voxels shred them)
 HOLE_MAX_MM = 8.0      # a cluster of skinless last points at most this wide is a design hole
+EYELET_DIMPLE_MM = 0.6    # a moulded eyelet: its ring stands this far above its floor all round
+EYELET_STEP_MM = (12.0, 30.0)  # eyelets in a row are this far apart
+EYELET_HOLE_MM = 2.0   # radius of the hole punched through a moulded eyelet (a 4 mm lace)
 SHOE_VOXEL_MM = 0.7    # the shoe is rebuilt as a solid at this voxel size before the cut
 GROUND_LOCK_MM = 20.0  # the FFD moves nothing at the ground, fully free this far above it
 MAX_STEP_MM = 6.0      # the most one round may ask any vertex to move
@@ -113,6 +117,7 @@ if IN_BLENDER:
     import bmesh
     from mathutils import Matrix, Vector, geometry
     from mathutils.bvhtree import BVHTree
+    from mathutils.kdtree import KDTree
 
     def log(msg):
         print("CAVITY " + msg, flush=True)
@@ -1003,15 +1008,113 @@ if IN_BLENDER:
                 holes.append((c.copy(), n, min(4.0, max(1.0, r + 0.4))))
         return holes
 
+    def eyelet_recesses(shoe_bm, last_bm):
+        """The design's MOULDED eyelets: Meshy shapes them as cups with a
+        floor, so nothing reaches the last and eyelet_holes finds none -- the
+        wall sealed them (admin: punch them through, 2026-10-29). A cup is a
+        vertex above the midsole whose surface rises EYELET_DIMPLE_MM all
+        round it (8 sectors, 2.5-5.5 mm out), seen from outside (one ray of a
+        25-degree cone escapes) and with the last under it within 30 mm. Of
+        these, the eyelets are each side's best ROW: >= 3 cups, evenly spaced
+        (EYELET_STEP_MM), turning < 30 degrees -- alone the cups include the
+        slit beside a tongue, sole grooves and collar ribs (third design).
+        Returns [(centre on the last, axis, radius)], as eyelet_holes."""
+        shoe_bm.normal_update()
+        shoe_bm.verts.ensure_lookup_table()
+        kd = KDTree(len(shoe_bm.verts))
+        for v in shoe_bm.verts:
+            kd.insert(v.co, v.index)
+        kd.balance()
+        st = BVHTree.FromBMesh(shoe_bm)
+        lt = BVHTree.FromBMesh(last_bm)
+        ground = min(v.co.z for v in shoe_bm.verts)
+        tilt = math.tan(math.radians(25))
+        cups = []
+        for v in shoe_bm.verts:
+            if v.co.z < ground + 35.0:
+                continue
+            near = kd.find_range(v.co, 7.0)
+            n = sum((shoe_bm.verts[i].normal for _c, i, _d in near
+                     if shoe_bm.verts[i].normal.dot(v.normal) > 0.3), Vector())
+            if n.length == 0:
+                continue
+            n.normalize()
+            if lt.ray_cast(v.co, -n, 30.0)[0] is None:
+                continue
+            a = n.orthogonal().normalized()
+            b = n.cross(a)
+            sec = [[] for _ in range(8)]
+            for co, i, _d in near:
+                if shoe_bm.verts[i].normal.dot(n) < 0.3:
+                    continue
+                p = co - v.co
+                h = p.dot(n)
+                q = p - n * h
+                if 2.5 <= q.length <= 5.5:
+                    k = int((math.atan2(q.dot(b), q.dot(a)) + math.pi) / (2 * math.pi) * 8) % 8
+                    sec[k].append(h)
+            if any(not s for s in sec):
+                continue
+            m = [sum(s) / len(s) for s in sec]
+            if min(m) < EYELET_DIMPLE_MM or min(m) < 0.3 * max(m):
+                continue
+            if all(st.ray_cast(v.co + n * 0.3, (n + e * tilt).normalized(), 40.0)[0] is not None
+                   for e in (Vector(), a, -a, b, -b, (a + b) * 0.7, (a - b) * 0.7,
+                             (b - a) * 0.7, -(a + b) * 0.7)):
+                continue
+            cups.append((min(m), v.co.copy(), n))
+        cups.sort(key=lambda t: -t[0])
+        kept = []
+        for c in cups:
+            if all((c[1] - k[1]).length > 6.0 for k in kept):
+                kept.append(c)
+        holes = []
+        for side in (1, -1):
+            P = sorted((c for c in kept if c[1].y * side > 0), key=lambda c: c[1].x)
+            # chains by their last two cups, so each step is checked against
+            # the one before; uneven spacing costs 0.1 per mm (a cup between
+            # two eyelets outscored the real one, 156 vs 150 mm, third design)
+            best = {}
+            for i in range(len(P)):
+                for j in range(i):
+                    d = P[i][1] - P[j][1]
+                    if not (EYELET_STEP_MM[0] <= d.length <= EYELET_STEP_MM[1] and d.x > 0):
+                        continue
+                    tot, ch = P[j][0] + P[i][0], [j, i]
+                    for (k, jj), (t2, c2) in list(best.items()):
+                        if jj != j:
+                            continue
+                        d0 = P[j][1] - P[k][1]
+                        if (d0.normalized().dot(d.normalized()) >= math.cos(math.radians(30))
+                                and 0.6 <= d.length / d0.length <= 1.6):
+                            t = t2 + P[i][0] - 0.1 * abs(d.length - d0.length)
+                            if t > tot:
+                                tot, ch = t, c2 + [i]
+                    best[(j, i)] = (tot, ch)
+            ch = max(best.values(), key=lambda t: t[0])[1] if best else []
+            if len(ch) < 3:
+                continue
+            for k in ch:
+                # straight from the cup's floor to the nearest point of the
+                # last: along the cup's own axis the front cup ran 27 mm
+                # through the wall and left 0.6 mm sides. 3 mm past the floor:
+                # the voxel rebuild and the snap move it ~1 mm, and at 1 mm
+                # two floors stayed shut (third design)
+                e = P[k][1]
+                q = lt.find_nearest(e)[0]
+                holes.append((q, (e - q).normalized(), EYELET_HOLE_MM, (e - q).length + 5.0))
+        return holes
+
     def _channels(holes, length=30.0):
         """One closed cylinder per hole, from 2 mm inside the last outward
-        along its axis."""
+        along its axis; `length` unless the hole gives its own."""
         bm = bmesh.new()
-        for c, n, r in holes:
-            m = (Matrix.Translation(c + n * (length / 2 - 2.0))
+        for c, n, r, *own in holes:
+            L = own[0] if own else length
+            m = (Matrix.Translation(c + n * (L / 2 - 2.0))
                  @ n.to_track_quat("Z", "Y").to_matrix().to_4x4())
             bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=16,
-                                  radius1=r, radius2=r, depth=length, matrix=m)
+                                  radius1=r, radius2=r, depth=L, matrix=m)
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         ob = _to_mesh(bm, "eyelet channels", [])
         bm.free()
@@ -1374,8 +1477,6 @@ if IN_BLENDER:
         lo0, hi0 = _bbox(shoe)
         rounds, A, ffd = ffd_fit(shoe, last, opening)
         holes = eyelet_holes(A["breach"], opening, throat_x)
-        rep["eyelet_holes"] = [{"at": [round(c, 1) for c in h[0]], "r_mm": round(h[2], 1)}
-                               for h in holes]
         collar_top = local_rim(shoe)
         # where it still fails, in 10 mm cells: what the admin sees
         cells = {}
@@ -1404,6 +1505,14 @@ if IN_BLENDER:
         rep["shoe_mm_after"] = [round(hi1[i] - lo1[i], 1) for i in range(3)]
 
         rep["sheets_thickened"] = thicken_sheets(shoe)
+        # moulded eyelets on the thickened skin: before, a thin cup floor
+        # scored under EYELET_DIMPLE_MM and broke the lateral row
+        moulded = [h for h in eyelet_recesses(shoe, last)
+                   if all((h[0] - g[0]).length > 6.0 for g in holes)]
+        rep["eyelets_moulded"] = len(moulded)
+        holes += moulded
+        rep["eyelet_holes"] = [{"at": [round(c, 1) for c in h[0]], "r_mm": round(h[2], 1)}
+                               for h in holes]
         cav = bpy.data.materials.new("cavity")
         cav.diffuse_color = (0.82, 0.82, 0.80, 1.0)
         shoe_ob = _to_mesh(shoe, "shoe after FFD", mats)
@@ -1565,7 +1674,7 @@ if IN_BLENDER:
             own = collar_top.get((int(v.co.x // 5), v.co.y > 0))
             return zt < 1e3 and own is not None and v.co.z > own - EDGE_BAND_MM
         def eyelet(v):
-            return any((v.co - Vector(c)).length < r + 2.0 for c, _a, r in holes)
+            return any((v.co - Vector(c)).length < r + 2.0 for c, _a, r, *_ in holes)
         rep["eyelet_points"] = sum(1 for v in F["breach"] + F["thin"] if eyelet(v))
         F["breach"] = [v for v in F["breach"] if not eyelet(v)]
         F["thin"] = [v for v in F["thin"] if not eyelet(v)]
