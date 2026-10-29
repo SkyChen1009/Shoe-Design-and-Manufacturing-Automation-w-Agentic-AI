@@ -81,6 +81,10 @@ SNAP_MM = 1.5          # outside voxel vertices this close to the design surface
 HEEL_PULL_X = 0.10     # the heel is pulled back in full behind this, x last length
 HEEL_PULL_FADE_MM = 40.0  # ... fading to nothing this far forward
 HOLE_RIM_CLEAR_MM = 12.0  # ... and not within this of the collar's rim (that is the collar edge)
+TONGUE_FADE_MM = 70.0  # the tongue's forward shift fades to nothing this far ahead of the opening
+TONGUE_DEPTH_MM = 25.0 # ... and moves shoe parts down to this far under the last's top
+                       # (15 left the tip, 16 mm deep in the last, behind: a 30 mm membrane)
+TONGUE_MAX_MM = 30.0   # the most the tongue is moved forward
 HOLE_MAX_MM = 8.0      # a cluster of skinless last points at most this wide is a design hole
 SHOE_VOXEL_MM = 0.7    # the shoe is rebuilt as a solid at this voxel size before the cut
 GROUND_LOCK_MM = 20.0  # the FFD moves nothing at the ground, fully free this far above it
@@ -484,6 +488,7 @@ if IN_BLENDER:
             r = (1 - t) * side_rim(x, False) + t * side_rim(x, True) - RIM_MARGIN_MM
             f = ss((front - x) / 10.0)                        # 1 in the opening, 0 ahead
             return r * f + 1e4 * (1 - f) if f > 0 else 1e4
+        z_top.front = front
         return z_top
 
     def way_in(last_ob, z_top, box, rep, lift=-OVERLAP_MM, name="last + way in"):
@@ -877,6 +882,59 @@ if IN_BLENDER:
             v.co.x -= pull * t * t * (3 - 2 * t) * w
         return round(float(need.max()), 1)
 
+    def tongue_forward(shoe_bm, last_bm, z_top, L):
+        """Move the tongue forward out of the way in: a tongue that leans back
+        over the instep stands above the rim behind the front of the opening,
+        and the way in (the last swept straight up) cut its tip off square
+        (admin: move it, don't cut it, 2026-10-29). The shift is a shear of
+        the tongue only -- the shoe's centre strip over the last, full behind
+        the front of the opening and fading to nothing TONGUE_FADE_MM ahead,
+        across the strip's edges and down into the last's top -- so the
+        eyelet panels, the sides and the sole stay. z_top is the opening
+        measured BEFORE the move and kept: measured again on the moved shoe,
+        the tongue counted as collar and pulled the opening's front 18 mm back
+        over the instep (2026-10-29). Returns the shift in mm."""
+        def ss(t):
+            t = min(1.0, max(0.0, t))
+            return t * t * (3 - 2 * t)
+        front = z_top.front
+        lt = BVHTree.FromBMesh(last_bm)
+        down = Vector((0, 0, -1))
+        half = {}
+        for v in shoe_bm.verts:
+            k = int(v.co.x // 5)
+            half[k] = max(half.get(k, 0.0), abs(v.co.y))
+        tongue = []
+        for v in shoe_bm.verts:
+            x, y, z = v.co
+            hk = half[int(x // 5)]
+            if not 0.3 * L < x < front + TONGUE_FADE_MM or abs(y) > 0.45 * hk:
+                continue
+            hit = lt.ray_cast(Vector((x, y, 1000.0)), down)
+            if hit[0] is not None and z > hit[0].z - TONGUE_DEPTH_MM:
+                tongue.append((v, hit[0].z, hk))
+
+        def clear_at(p):
+            """How far forward p must go to stand under the way in's front,
+            with 2 mm to spare (the front fades over 10 mm)."""
+            x = p.x
+            while x < front and p.z > z_top(x, p.y) - OVERLAP_MM - 2.0:
+                x += 1.0
+            return x - p.x
+        need = min(TONGUE_MAX_MM, max((clear_at(v.co) for v, _t, hk in tongue
+                                       if v.co.x < front and abs(v.co.y) < 0.3 * hk),
+                                      default=0.0))
+        if need < 0.5:
+            return 0.0
+        for v, top, hk in tongue:
+            x, y, z = v.co
+            wx = 1.0 if x <= front else ss(1 - (x - front) / TONGUE_FADE_MM)
+            wy = ss((0.45 * hk - abs(y)) / (0.15 * hk))
+            wz = ss((z - (top - TONGUE_DEPTH_MM)) / 5.0)
+            v.co.x += need * wx * wy * wz
+        log(f"tongue moved forward {need:.1f} mm (front of the opening at x {front:.0f})")
+        return round(need, 1)
+
     def eyelet_holes(breach, opening, throat_x):
         """The design's through-holes, found from the last's side: points
         whose outward ray meets no outer skin, in small clusters (at most
@@ -1259,8 +1317,17 @@ if IN_BLENDER:
             bmesh.ops.scale(shoe, vec=(1, need / have, 1), verts=shoe.verts)
             rep["ball_width_mm"]["widened_by"] = round(need / have, 3)
         rep["heel_pulled_back_mm"] = heel_pullback(shoe, last, Ll)
+        # the shoe's own hole, measured once, before the tongue moves, and kept
+        opening0 = make_opening(shoe, throat_x)
+        z_top = rim_surface(last, opening0, throat_x)
+        z_raw = rim_surface(last, opening0, throat_x, rim=opening0.rim_raw)
+        rep["tongue_moved_forward_mm"] = tongue_forward(shoe, last, z_top, Ll)
+        def opening(p):
+            """...and whatever the way in cuts is opening too (under a tongue
+            that leaned back over the instep, before it moved)."""
+            return opening0(p) or p.z > z_top(p.x, p.y)
+        opening.rim, opening.rim_raw = opening0.rim, opening0.rim_raw
         aligned = shoe.copy()
-        opening = make_opening(aligned, throat_x)       # the shoe's own hole, fixed
         lo0, hi0 = _bbox(shoe)
         rounds, A, ffd = ffd_fit(shoe, last, opening)
         holes = eyelet_holes(A["breach"], opening, throat_x)
@@ -1302,8 +1369,6 @@ if IN_BLENDER:
         # comes down through -- nothing the lattice carried over the hole
         # (lining, laces) is left across it. The collar walls stand WALL_MM
         # outside the last, so the column does not touch them.
-        z_top = rim_surface(last, opening, throat_x)
-        z_raw = rim_surface(last, opening, throat_x, rim=opening.rim_raw)
         box = ((llo.x - 30, llo.y - 40), (lhi.x + 30, lhi.y + 40))
         cutter_ob = way_in(last_ob, z_top, box, rep)
         cutter_ob.data.materials.append(cav)
