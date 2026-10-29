@@ -88,10 +88,12 @@ fit.** Every stage is saved to the `.blend` in its own collection.
    rim of its side walls, not covered by skin, behind the throat (0.62 ×
    last length). From it the rim surface `z_top` (where the foot comes in).
    Kept fixed from here: measured again on a moved shoe it drifted.
-7. **Tongue forward**: a tongue leaning back into the opening is **sheared
-   forward** (centre strip only, fading 70 mm ahead and at its edges) until it
-   clears the way in — never cut (admin 2026-10-29). With the `TONGUE` block
-   this should be ~0; the report says how much (`tongue_moved_forward_mm`).
+7. **Tongue lifted, not cut** (admin 2026-10-29): wherever the design covers
+   the last's top — a tongue over the instep, a collar curling in — the foot
+   slides in *under* it, so the way in does not cut that column
+   (`covered_top`, report `way_in_columns_under_the_design`); the lattice
+   lifts the tongue off the instep instead. (Pushing the tongue forward out
+   of the way in was tried first: it stacked the tongue 30 mm onto the vamp.)
 8. **FFD**: where the last lacks `WALL_MM` (5) of skin outside the opening,
    the whole shoe bends by a Bernstein lattice (coarse to fine, best round
    kept; 6 mm clearance; ≤ 6 mm per round; nothing moves at the ground). The
@@ -100,82 +102,88 @@ fit.** Every stage is saved to the `.blend` in its own collection.
 9. **Eyelets**: small clusters (≤ 8 mm) of last points with no skin over them,
    away from the rim, are the design's through-holes; a cylinder is cut
    through each so they stay open (admin 2026-10-29: the wall had sealed them).
-10. **Wall guarantee**: the last grown 5.6 mm, clipped at the collar's own rim
-    (never above the design's top), is united with the shoe. It makes every
-    point round the cavity ≥ 5 mm whatever the design does there, and backs the
-    thin collar instead of cutting it (admin 2026-10-29).
-11. **Cut**: the shoe is rebuilt as one voxel solid (0.7 mm), united with the
+   Shallow moulded eyelets (no hole in the mesh) find none — correct.
+10. **Thin sheets thickened**: design sheets under `MIN_SHEET_MM` (2) — tops
+    of tongue and eyelet panels — get thicker, half on each side, before the
+    voxel rebuild (it shredded them into ragged edges).
+11. **Wall guarantee**: the last grown 5.6 mm, clipped at the collar's own rim
+    and **never above the design's own top** (ahead of the opening it once
+    stood round the last's ankle as a 30 mm untextured fin), is united with
+    the shoe. Every point round the cavity gets ≥ 5 mm, and thin collars and
+    the lifted tongue are backed instead of cut (admin 2026-10-29).
+12. **Cut**: the shoe is rebuilt as one voxel solid (0.7 mm), united with the
     wall, minus the last **and its way in** (the last's tip above the rim swept
     straight up — a prism, it cannot fold) and the eyelet channels. Manifold
     solver; a result that is not one clean solid is re-voxeled, never patched.
-12. **Finish**: slits between the design's lining and the wall are closed
+13. **Finish**: slits between the design's lining and the wall are closed
     (only faces looking at the last move — outward features never do); the
     outside is snapped back onto the design's surface (≤ 1.5 mm) so its
-    reliefs survive the voxels; the collar's top edge is relaxed smooth;
-    vertex colours are taken from the design's texture (cavity grey).
+    reliefs survive the voxels; the collar's top edge is relaxed smooth,
+    including where it dips below the rim; vertex colours are taken from the
+    design's texture (cavity grey).
 
 ### Expected result (the `.json` report)
 
 - `ok: true` = one closed piece (`result_health`: 0 open / 0 non-manifold
   edges, 1 piece) **and** `body_breach` 0 **and** `body_thin` 0.
 - Walls are measured on the finished shoe along the last's normal
-  (horizontally within 15 mm of the rim). Reported apart, not in the verdict:
-  `collar_edge_failing` (within 6 mm of the rim, where the opening is cut) and
+  (horizontally within 15 mm of the rim). A breach must be seen by four more
+  rays 0.3 mm round it (one ray slips through along a mesh edge;
+  `breach_rays_rechecked`).
+- Reported apart, not in the verdict: `collar_edge_failing` — within 6 mm of
+  where the opening is cut: under the rim surface, under the collar's own top
+  where it dips below the rim, and round the back edge of a tongue — and
   `eyelet_points` (inside the holes).
-- Also reported: `heel_pulled_back_mm`, `tongue_moved_forward_mm`,
-  `eyelet_holes`, `shoe_mm_before/after`, `wall_histogram_mm`,
-  `failing_cells`, `coloured`.
-- Reference run (US M 9, 2026-10-29): ok, body 0/0, collar edge 0, dims
-  289 × 117 × 119 mm.
+- Also reported: `footbed_lift_mm`, `heel_pulled_back_mm`,
+  `way_in_columns_under_the_design`, `sheets_thickened`, `eyelet_holes`,
+  `shoe_mm_before/after`, `wall_histogram_mm`, `failing_cells`, `coloured`.
+- Reference runs (US M 9, 2026-10-29):
+  - first design (no tongue, `--seat sole`): ok, 289 × 117 × 119 mm.
+  - third design (`TONGUE` + `FOOT_ROOM`, footbed seat, last lifted 17.9 mm):
+    ok, body 0/0, 283 × 109 × 147 → 304 × 121 × 147 mm; tongue intact and
+    lifted; no ragged edges.
 - Files: `<stem>.cavity_US<size>_<collar>.{glb,stl,json,blend}`.
 
 ### Checking — measured, then looked at
 
 - **360°, not three-quarter views** (admin 2026-10-28): `render_views.py`
-  renders 12 azimuths + top + bottom into one sheet. Look at every tile.
+  renders 12 azimuths + top + bottom into one sheet. Look at every tile, and
+  at the design's own 360° sheet: a feature already in the design (the ribbed
+  heel lining of the third design) is not a defect.
 - When a part looks wrong, **cut sections** (bisect the `.blend` objects at a
-  plane) and compare *shoe as generated / after FFD / last / result* before
-  changing code — e.g. the tongue tip was 16 mm deep in the last, which is why
-  the first tongue fix left it behind.
+  plane) and compare *shoe as generated / after FFD / wall ring / last /
+  result* before changing code — e.g. the tongue tip was 16 mm deep in the
+  last, and the "spike" behind a tongue was the wall, not the tongue.
 - Show the admin the result in Blender (`open_scene.py <blend> side|top|…`),
   interactive, not only renders.
 
 ### Rules learnt (admin decisions)
 
 - Design features are **moved, never cut**: collar stretched by FFD, heel tab
-  pulled back, tongue pushed forward, thin collar edge thickened, eyelets kept
-  open. A cut that removes part of the design is a failure, not a fix.
+  pulled back, tongue lifted along the instep, thin edges thickened, eyelets
+  kept open. A cut that removes part of the design is a failure, not a fix.
 - Keep the original mesh's outside features; the 5 mm wall stays inside.
 - No untextured material may show on the outside except the cavity and the
   collar's top edge.
 - Every fix that moves geometry fades smoothly and locks the ground: the sole
   must not cave in, the heel must not bulge.
+- The last stands on the design's footbed; if the design has no room above
+  it for a foot, fix the design (`FOOT_ROOM`), not the fit.
+
+### Tried and dropped
+
+- Tongue pushed forward out of the way in — stacked it onto the vamp.
+- A finer (14, 7, 7) lattice — moved the breach and bent a flap out.
+- A local push round failing points — raised the deficit at every step size.
+- Footbed seat on a platform design (second design) — Meshy's footbed was a
+  shallow pocket; the shoe blew up to 309 × 162 × 135 mm and tore.
 
 ### Known limits
 
-- The `.blend` keeps the *shoe as generated* after the heel and tongue moves.
+- The `.blend` keeps the *shoe as generated* after the heel pull-back.
 - Eyelet detection can miss a hole whose skinless cluster is under 2 points;
   check the side tiles.
 - `open_scene.py`'s `back34` view looks from below; use `side` or `top`.
-- The wall never rises above the design's own top (`wall_top`): ahead of the
-  opening it once stood round the last's ankle as a 30 mm untextured fin.
-  Where the design does not cover the last, that now shows as a breach in
-  the report instead of being hidden by plain wall.
-- Second design with a tongue (2026-10-29, open — none of these is usable):
-  - `--seat sole`: the last's ankle front breaks through the lateral collar
-    corner beside the tongue (x ≈ 90, z 80–90 mm), body breach 161.
-  - `--seat footbed`: Meshy's "footbed" is a shallow pocket 36 mm above
-    the sole level, with far less room above it than a foot needs; the FFD
-    blew the shoe up to 309 × 162 × 135 mm and tore the tongue and collar.
-  - A finer (14, 7, 7) lattice moved the breach to the heel collar and bent
-    a flap out of it; removed.
-  The mesh's inside does not hold a real foot.
-- Third design, with `FOOT_ROOM` (2026-10-29, open): footbed seat lifts the
-  last 17.9 mm and the shoe keeps its shape (283 × 109 × 147 → 304 × 125 ×
-  150 mm), but `ok: false`: body breach 44 / thin 82 at the front corners
-  of the opening (x ≈ 90, z ≈ 90, both sides); the tongue is pushed the full
-  30 mm (`TONGUE_MAX_MM`) and the tops of the tongue and eyelet panels are
-  thin, ragged flaps.
 
 ## Rules
 
