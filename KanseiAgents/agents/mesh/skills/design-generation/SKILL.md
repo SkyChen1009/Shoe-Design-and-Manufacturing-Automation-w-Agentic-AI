@@ -72,7 +72,10 @@ fit.** Every stage is saved to the `.blend` in its own collection.
 2. **Shoe**: merge the glTF's UV-seam splits, fill the few holes, remove fins
    and twisted (flipped) faces, drop loose bits.
 3. **Align**: scaled to the last's length plus two walls; heel to heel,
-   centred, the last `SOLE_MM` (15) above the shoe's bottom. Left and right
+   centred. **Seat** (`--seat`, admin 2026-10-29: `footbed`): the last
+   stands on the design's own footbed (found by rays up through the heel
+   seat), and never lower than `SOLE_MM` (15) above the shoe's bottom;
+   `--seat sole` puts it at `SOLE_MM` only. Left and right
    are both tried; the one needing less enlarging wins. Long edges are split
    (≤ 4 mm) so constraints have vertices to hold.
 4. **Ball width**: if the forefoot is narrower than the last + 2 × (wall +
@@ -157,12 +160,17 @@ fit.** Every stage is saved to the `.blend` in its own collection.
   opening it once stood round the last's ankle as a 30 mm untextured fin.
   Where the design does not cover the last, that now shows as a breach in
   the report instead of being hidden by plain wall.
-- Second design with a tongue (2026-10-29, open): the last's ankle front
-  breaks through the lateral collar corner beside the tongue (x ≈ 90 mm,
-  z 80–90 mm); the FFD does not clear it (`ok: false`, body breach 161).
-- A design with a thick midsole: the last stays `SOLE_MM` above the shoe's
-  bottom, so the foot sits below the design's footbed (35 mm on the second
-  design) and the collar stands higher on the foot than drawn.
+- Second design with a tongue (2026-10-29, open — none of these is usable):
+  - `--seat sole`: the last's ankle front breaks through the lateral collar
+    corner beside the tongue (x ≈ 90, z 80–90 mm), body breach 161.
+  - `--seat footbed`: Meshy's "footbed" is a shallow pocket 36 mm above
+    the sole level, with far less room above it than a foot needs; the FFD
+    blew the shoe up to 309 × 162 × 135 mm and tore the tongue and collar.
+  - A finer (14, 7, 7) lattice moved the breach to the heel collar and bent
+    a flap out of it; removed.
+  The mesh's inside does not hold a real foot. Either the design image must
+  show an upper with a foot's room above the midsole, or the fit needs a
+  local push that the lattice cannot give.
 
 ## Rules
 

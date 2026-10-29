@@ -50,6 +50,8 @@ THROAT = 0.62          # the collar opening never reaches past this fraction of 
 LAST_VOXEL_MM = 1.0    # voxel remesh of the last: closed by construction
 MAX_ROUNDS = 6         # FFD rounds per lattice; the best round is kept
 FFD_DEGREES = ((6, 3, 3), (8, 4, 4), (10, 5, 5))   # coarse to fine (Bernstein degrees x, y, z)
+# (A fourth, (14, 7, 7) lattice moved the breach to the heel collar and bent
+# a flap out of it on the second design, 2026-10-29: not a local fix.)
 RIM_MARGIN_MM = 3.0    # last points this close under the shoe's rim count as opening
 ENTRY_MM = 400.0       # the opening part of the last is raised this far: the way in
 EDGE_BAND_MM = 6.0     # the collar edge: this close under the rim surface, reported apart
@@ -67,6 +69,7 @@ SNAP_MM = 1.5          # outside voxel vertices this close to the design surface
 HEEL_PULL_X = 0.10     # the heel is pulled back in full behind this, x last length
 HEEL_PULL_FADE_MM = 40.0  # ... fading to nothing this far forward
 HOLE_RIM_CLEAR_MM = 12.0  # ... and not within this of the collar's rim (that is the collar edge)
+FOOTBED_X = (0.08, 0.30)  # the heel seat, x last length, where the footbed is found
 TONGUE_FADE_MM = 70.0  # the tongue's forward shift fades to nothing this far ahead of the opening
 TONGUE_DEPTH_MM = 25.0 # ... and moves shoe parts down to this far under the last's top
                        # (15 left the tip, 16 mm deep in the last, behind: a 30 mm membrane)
@@ -85,10 +88,12 @@ COLLAR_RATIO = {"low": 0.240, "mid": 0.330, "high": 0.420}   # = resolve_size
 BLENDER = os.environ.get("BLENDER_EXE", r"D:\Blender\blender.exe")
 
 
-def run(shoe, last, out, size=9.0, collar="low", blender=BLENDER):
-    """Run the cut in Blender; returns the report dict."""
+def run(shoe, last, out, size=9.0, collar="low", seat="footbed", blender=BLENDER):
+    """Run the cut in Blender; returns the report dict. seat: "footbed" (the
+    last stands on the design's footbed) or "sole" (SOLE_MM above the
+    shoe's bottom)."""
     args = {"shoe": os.path.abspath(shoe), "last": os.path.abspath(last),
-            "out": os.path.abspath(out), "size": size, "collar": collar}
+            "out": os.path.abspath(out), "size": size, "collar": collar, "seat": seat}
     p = subprocess.run([blender, "-b", "--factory-startup", "--python",
                         os.path.abspath(__file__), "--", json.dumps(args)],
                        capture_output=True, text=True, encoding="utf-8",
@@ -836,6 +841,39 @@ if IN_BLENDER:
         bpy.data.objects.remove(solid, do_unlink=True)
         return me2
 
+    def footbed_lift(shoe_bm, last_bm, L):
+        """How far the last must rise to stand on the design's footbed: along
+        the centre line of the heel seat (FOOTBED_X x L), a ray up from under
+        the shoe leaves the sole through the footbed (the first face looking
+        up); the last's bottom is found the same way. The median gap over the
+        stations, never below 0 -- the last is at least SOLE_MM above the
+        shoe's bottom either way. 0 when the design has no footbed there."""
+        st = BVHTree.FromBMesh(shoe_bm)
+        lt = BVHTree.FromBMesh(last_bm)
+        up = Vector((0, 0, 1))
+        z0 = min(v.co.z for v in shoe_bm.verts) - 1.0
+        gaps = []
+        for i in range(12):
+            x = (FOOTBED_X[0] + (FOOTBED_X[1] - FOOTBED_X[0]) * i / 11) * L
+            lb = lt.ray_cast(Vector((x, 0.0, -200.0)), up)
+            if lb[0] is None:
+                continue
+            o, bed = Vector((x, 0.0, z0)), None
+            for _ in range(6):
+                hit = st.ray_cast(o, up)
+                if hit[0] is None:
+                    break
+                if hit[1].z > 0.5:                       # leaving the sole, upward
+                    bed = hit[0].z
+                    break
+                o = hit[0] + up * 1e-3
+            if bed is not None:
+                gaps.append(bed - lb[0].z)
+        if len(gaps) < 3:
+            return 0.0
+        gaps.sort()
+        return max(0.0, gaps[len(gaps) // 2])
+
     def heel_pullback(shoe_bm, last_bm, L):
         """Pull the heel back where the last's back stands behind it: at each
         height, the design's rearmost point must be FFD_CLEAR_MM behind the
@@ -1210,7 +1248,8 @@ if IN_BLENDER:
         OUT = a["out"]
         bpy.ops.wm.read_factory_settings(use_empty=True)
         rep = {"shoe": a["shoe"], "last": a["last"], "size_us_men": a["size"],
-               "collar": a["collar"], "wall_mm": WALL_MM, "sole_mm": SOLE_MM}
+               "collar": a["collar"], "seat": a.get("seat", "footbed"),
+               "wall_mm": WALL_MM, "sole_mm": SOLE_MM}
 
         last = clean_last(a["last"])
         rep["last_flipped_upright"] = upright_last(last)
@@ -1258,6 +1297,10 @@ if IN_BLENDER:
             # heel to heel, centred in width, last SOLE_MM above the shoe's bottom
             bmesh.ops.translate(shoe, verts=shoe.verts, vec=Vector((
                 -WALL_MM - lo.x, -(lo.y + hi.y) / 2, -SOLE_MM - lo.z)))
+            # the last stands on the design's own footbed when it is higher
+            # (admin 2026-10-29: a thick midsole sank the foot 35 mm into it)
+            lift = footbed_lift(shoe, last, Ll) if a.get("seat", "footbed") == "footbed" else 0.0
+            bmesh.ops.translate(shoe, verts=shoe.verts, vec=Vector((0, 0, -lift)))
             deficit = assess(shoe, last, make_opening(shoe, throat_x))["deficit"]
             log(f"{'right/left mirrored' if mirror else 'as photographed'}: "
                 f"deficit {deficit:.0f}")
@@ -1265,6 +1308,7 @@ if IN_BLENDER:
                 if best:
                     best[1].free()
                 best = (deficit, shoe, mirror)
+                rep["footbed_lift_mm"] = round(lift, 1)
             else:
                 shoe.free()
         _d, shoe, rep["mirrored"] = best
@@ -1532,10 +1576,11 @@ elif __name__ == "__main__":
     last = opt("--last", os.path.join(P.ROOT, "..", "shoe-last-template.obj"))
     size = float(opt("--size", 9))
     collar = opt("--collar", "low")
+    seat = opt("--seat", "footbed")
     stem = os.path.splitext(os.path.basename(shoe))[0]
     out = os.path.join(os.path.dirname(os.path.abspath(shoe)),
                        f"{stem}.cavity_US{size:g}_{collar}")
-    rep = run(shoe, last, out, size=size, collar=collar)
+    rep = run(shoe, last, out, size=size, collar=collar, seat=seat)
     print(json.dumps({k: rep[k] for k in ("ok", "breach_points", "thin_points", "min_wall_mm",
                                           "ffd_rounds", "result_health",
                                           "loose_pieces_dropped", "shoe_mm_before",
