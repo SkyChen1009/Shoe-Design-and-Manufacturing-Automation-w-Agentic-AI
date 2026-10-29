@@ -11,35 +11,21 @@ anywhere except the collar opening -- if the last would break through, the
 shoe is enlarged first (admin choice), never the last shrunk: the last is the
 fit.
 
-STEPS (inside Blender)
- 1. Shoe: glTF splits vertices along UV seams, so a Meshy GLB imports as
-    thousands of pieces; merge by distance closes it (UVs live on the face
-    corners and survive). Scaled to millimetres by the last's length.
- 2. Last: keep the largest piece, fill holes, voxel-remesh at LAST_VOXEL_MM
-    (closed by construction). Cached: the raw template has 3.3 M faces.
- 3. Align: both have length on X and height on Z; the heel is the end whose
-    top is higher. The last is levelled first: rotated until its heel seat
-    stands DROP_RATIO x length above its ball tread. Heel to heel (WALL_MM behind the last), centred in width,
-    the last's lowest point SOLE_MM above the shoe's. Left and right are both
-    tried (the photo may show either foot); the one that needs less
-    enlarging wins.
- 4. Clearance: every last vertex outside the shoe's OWN collar opening
-    (above the rim of its side walls, uncovered, behind the throat) needs
-    WALL_MM of outer skin over it,
-    measured along the last's normal. Where it has less, the shoe is
-    enlarged by FREE-FORM DEFORMATION -- a lattice around the shoe, fitted
-    by least squares, so the whole shoe bends smoothly and the collar
-    widens to take the last's cone. (A local per-vertex push after it made
-    things worse on the first shoe, 2026-10-28, and was dropped.) Positions
-    only: UVs stay, the texture stretches but does not break.
- 5. Boolean difference with the last and its way in -- the opening part of
-    the last raised ENTRY_MM, so the column the foot comes through is clear
-    (Manifold solver, Exact if Manifold refuses). No collar trim: the collar is the shoe's own, stretched over
-    the last (a flat trim at the chosen height cut this shoe's whole collar
-    off, 2026-10-28). Cut faces get a plain material; the shoe's keep their
-    texture. Loose bits are dropped.
- 6. Verify, measured: one closed piece (no open or non-manifold edges),
-    no breach and no wall under WALL_MM outside the opening.
+STEPS (inside Blender) -- the full account, with the admin's decisions and
+the expected report, is in skills/design-generation/SKILL.md ("The cavity").
+ 1. Last: largest piece, holes filled, voxel-remeshed, upright, levelled.
+ 2. Shoe: UV-seam splits merged, fins and twists removed, loose bits dropped.
+ 3. Align heel to heel, last SOLE_MM above the bottom, left/right tried;
+    long edges split; the forefoot widened if narrower than the last.
+ 4. Heel tab pulled back, opening measured once, tongue pushed forward --
+    design parts are moved out of the last and the way in, never cut.
+ 5. FFD: the shoe bends until the last has WALL_MM of skin outside the
+    opening; the collar is stretched over the last's cone.
+ 6. Eyelets found and channelled through; the last grown by the wall,
+    clipped at the rim, united with the voxel-rebuilt shoe; minus the last,
+    its way in and the channels (Manifold; re-voxeled, never patched).
+ 7. Slits closed, outside snapped back onto the design, collar edge smoothed,
+    colours from the texture; walls measured on the finished shoe.
 Writes <out>.glb (textured, for the viewer), <out>.stl (for slicing),
 <out>.json (the report) and <out>.blend: every stage in its own collection
 (result, last, FFD lattice, shoe after FFD, shoe as generated)
@@ -1401,9 +1387,14 @@ if IN_BLENDER:
             thin flaps there -- admin: thicken them, don't cut them (10-29) --
             but never past the design's own top: above a low tongue it showed
             as a flat pale patch (10-29)."""
-            hi = min(z_raw(x, y) + RIM_MARGIN_MM, dtop(x, y) - 1.0)
-            return min(500.0, max(z_top(x, y) + RIM_MARGIN_MM, hi) if hi > -1e8
-                       else z_top(x, y) + RIM_MARGIN_MM)
+            top = dtop(x, y)
+            hi = min(z_raw(x, y) + RIM_MARGIN_MM, top - 1.0)
+            z = (max(z_top(x, y) + RIM_MARGIN_MM, hi) if hi > -1e8
+                 else z_top(x, y) + RIM_MARGIN_MM)
+            # ...anywhere: ahead of the opening z_top is unbounded, and where
+            # the last's ankle stood above a tongue there the wall rose round
+            # it as a 30 mm untextured fin (second design, 2026-10-29)
+            return min(500.0, z if top < -1e8 else min(z, top - 1.0))
         under = _slab(lambda x, y: -200.0, wall_top,
                       box[0], box[1], "under the rim")
         # Solid, NOT hollowed here: hollowed first, its inner face lay exactly

@@ -165,6 +165,18 @@ FOOT_OPENING = (
     "the way round."
 )
 
+# THE TONGUE IS DRAWN, AND IT LIES FORWARD (admin, 2026-10-29). The first
+# printable design was a slip-on with no tongue in the image, so Meshy made
+# none. And a printed tongue cannot be pushed aside by the foot: one that leans
+# back into the opening stands in the way in and is cut (cavity.py moves it
+# forward, but the design should not need that).
+TONGUE = (
+    "TONGUE: a clearly visible tongue, moulded in one piece with the upper, "
+    "rising in the throat between the two eyelet panels; it lies forward along "
+    "the instep and ends at the front edge of the collar opening -- it does "
+    "not lean back into the opening."
+)
+
 
 def build_prompt(kansei_words, params, last, extra=""):
     """The design brief. Returned with the image so it can be audited.
@@ -208,6 +220,7 @@ def build_prompt(kansei_words, params, last, extra=""):
         + ("MATERIALS AND COLOUR: " + "; ".join(mat) + ".\n\n" if mat else "")
         + PRINTABLE + "\n\n"
         + FOOT_OPENING + "\n\n"
+        + TONGUE + "\n\n"
         + (extra + "\n\n" if extra else "")
         + "OUTPUT CONSTRAINTS (for downstream 3D reconstruction, not style): "
         "exactly ONE shoe, seen in side profile (lateral view), whole shoe in "
