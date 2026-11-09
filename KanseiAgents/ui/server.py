@@ -1,20 +1,19 @@
 """
-Kansei Studio backend: serves the page and runs the click-driven steps.
+Kansei Studio backend: serves the page and the agents' results.
 
-The ontology is fixed at five roots with five L2 words each (2026-10-22), so
-this server no longer places new words. It loads the tree, and on a click
-fetches/replaces a path's image or turns the user's choice into a design.
+The ontology is fixed at five roots with five L2 words each (2026-10-22). The
+server runs no step of a user's session itself (admin, 2026-10-30): each
+thing the user does goes to the Lead agent, which decides what happens and
+asks the other agents (runtime/agent.py); the page reads back what they did.
 
 Endpoints
   GET  /                  the page (ui/kansei_studio.html)
   GET  /api/health        ontology status
-  POST /api/refetch       ban an image and find a replacement
   POST /api/mesh          Meshy reconstruction of one exemplar (30 credits)
-  POST /api/design        chosen words + foot size -> design image -> mesh
-  GET  /api/poll/<root>   the shared poll set (same five images for everyone)
-  POST /api/poll/<root>/answer   picks -> a reading + background fill;
-                                 no picks -> a fresh set
-  GET  /api/poll/<root>/images/<reading>   fill progress and found images
+  POST /api/agent/event   what the user did -> the Lead agent decides
+  GET  /api/agent/events  what the Lead did since (?admin=1: its tool calls)
+  GET  /api/designs       every design of the selection, newest last: its
+                          image, 3D model, cut shoe and six parts
 
 Run:  python server.py          then open http://127.0.0.1:5000
 """
@@ -25,7 +24,7 @@ import csv
 import time
 from collections import defaultdict
 
-from flask import Flask, request, jsonify, send_from_directory
+from flask import Flask, request, jsonify, send_from_directory, abort
 
 _r = os.path.dirname(os.path.abspath(__file__))
 while not os.path.exists(os.path.join(_r, ".kansei_root")):
@@ -101,52 +100,6 @@ class Ontology:
 ONTO = Ontology()
 
 
-def _load_image_vetting():
-    """The vetting module lives with its skill: see
-    agents/translator/. Loaded lazily so a
-    missing API key cannot stop the server from starting."""
-    import importlib.util
-    p = os.path.join(P.TRANSLATOR, "image_vetting.py")
-    if not os.path.exists(p):
-        return None
-    spec = importlib.util.spec_from_file_location("image_vetting", p)
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
-def acquire_images(l1, l2, want=1, extra_exclude=()):
-    """Find a vetted image for one path with the SAME rules as the batch run
-    (image_vetting.fill_path): one vision call per candidate, global URL and
-    perceptual-hash uniqueness. Costs a search plus vision calls."""
-    ts = _load_image_vetting()
-    if ts is None:
-        return [], "image_vetting.py not found"
-    try:
-        import acquire                    # the Trend agent's acquisition service
-        from openai import OpenAI
-        oa = acquire.load_key("OPENAI_API_KEY")
-        ring = acquire.keyring()
-        if not ring.current or not oa:
-            return [], "SERPER_API_KEY / OPENAI_API_KEY not configured"
-        used_urls = set(ts.load_exclusions()) | set(extra_exclude)
-        used_hashes, rows0 = [], []
-        if os.path.exists(P.IMAGES_TSV):
-            with open(P.IMAGES_TSV, encoding="utf-8-sig") as f:
-                rows0 = list(csv.DictReader(f, delimiter="\t"))
-            for r0 in rows0:
-                used_urls.add(r0["Image_URL"])
-                if r0.get("Phash"):
-                    used_hashes.append((r0["Phash"], r0["Image_URL"]))
-        # one shoe model per root: the path being replaced does not count
-        lines = ts.root_lines([r0 for r0 in rows0 if r0["L2"] != l2], l1)
-        row = {"L1": l1, "L2": l2, "L3": ""}
-        return ts.fill_path(row, OpenAI(api_key=oa), used_urls, used_hashes,
-                            ring=ring, want=want, used_lines=lines), None
-    except Exception as e:
-        return [], f"{type(e).__name__}: {str(e)[:120]}"
-
-
 @app.route("/")
 def index():
     return send_from_directory(UI_DIR, "kansei_studio.html")
@@ -157,148 +110,300 @@ def health():
     return jsonify({"ready": bool(ONTO.tree), "branches": len(ONTO.tree)})
 
 
-@app.route("/api/refetch", methods=["POST"])
-def api_refetch():
-    """Replace the image on ONE path, because a human looked at it and said no.
-
-    Three things have to happen together or the refetch is theatre:
-
-      1. BAN the rejected URL. Rule 1 seeds `used_images` from the committed
-         TSV, so merely deleting the row frees the URL again ??and the rejected
-         image is usually still the top search hit, so it comes straight back.
-         The ban goes in `kansei_image_exclusions.txt` with the reason and date.
-      2. DROP the row, so the path is no longer 'done'.
-      3. SEARCH AGAIN and commit the replacement with the same columns the
-         batch crawler writes ??not a thinner variant, or the two entry points
-         drift apart again.
-
-    Costs a search plus vision calls, so it is strictly user-initiated.
-    """
-    d = request.get_json(silent=True) or {}
-    # l3 may be empty: in the two-level tree (2026-10-22) a path is (L1, L2)
-    l1, l2, l3 = d.get("l1"), d.get("l2"), d.get("l3") or ""
-    reject = (d.get("url") or "").strip()
-    if not (l1 and l2):
-        return jsonify({"ok": False, "reason": "missing path"}), 400
-
-    ts = _load_image_vetting()
-    if ts is None:
-        return jsonify({"ok": False, "reason": "image_vetting unavailable"}), 500
-
-    # 1. SEARCH FIRST, destroy nothing yet.
-    #
-    # The first version banned the URL and dropped the row up front, then
-    # searched. When the search found nothing the path was left EMPTY with its
-    # only image banned ??strictly worse than before the user clicked, and not
-    # recoverable from the interface. Observed live on light/airy/effortless.
-    #
-    # So: nothing is committed until a replacement actually exists. A failed
-    # refetch is a no-op the user can simply try again.
-    imgs, err = acquire_images(l1, l2, want=1,
-                               extra_exclude={reject} if reject else ())
-    if err or not imgs:
-        return jsonify({"ok": False, "kept": True,
-                        "reason": err or "no replacement found ??keeping the "
-                                         "current image"})
-    im = imgs[0]
-
-    # 2. a replacement exists: NOW ban the rejected URL
-    if reject:
-        try:
-            with open(ts.EXCLUSIONS, "a", encoding="utf-8") as f:
-                f.write(f"\n# rejected in the UI {time.strftime('%Y-%m-%d')} "
-                        f"on {l1}/{l2}/{l3}\n{reject}\n")
-        except Exception as e:
-            return jsonify({"ok": False, "kept": True,
-                            "reason": f"could not ban: {e}"}), 500
-
-    # 3. swap the row
-    try:
-        with open(ts.OUT_TSV, encoding="utf-8-sig") as f:
-            rd = csv.DictReader(f, delimiter="\t")
-            fields, rows = rd.fieldnames, list(rd)
-        kept = [r for r in rows
-                if not (r["L1"] == l1 and r["L2"] == l2 and r["L3"] == l3)]
-        if len(kept) != len(rows):
-            with open(ts.OUT_TSV, "w", newline="", encoding="utf-8-sig") as f:
-                w = csv.DictWriter(f, fieldnames=fields, delimiter="\t",
-                                   extrasaction="ignore")
-                w.writeheader()
-                w.writerows(kept)
-    except Exception as e:
-        return jsonify({"ok": False, "reason": f"could not drop row: {e}"}), 500
-    try:
-        with open(ts.OUT_TSV, "a", newline="", encoding="utf-8-sig") as f:
-            csv.writer(f, delimiter="\t").writerow(
-                ts.table_row({"L1": l1, "L2": l2, "L3": l3}, im))
-    except Exception as e:
-        return jsonify({"ok": False, "reason": f"could not commit: {e}"}), 500
-
-    # hand back the PRUNED asset ??what the pipeline actually committed
-    uri = None
-    try:
-        from PIL import Image as _Im
-        from io import BytesIO as _B
-        import base64 as _b64
-        with open(os.path.join(ts.ASSETS, im["asset"]), "rb") as af:
-            pic = _Im.open(_B(af.read())).convert("RGB")
-        if pic.width > 340:
-            pic = pic.resize((340, round(pic.height * 340 / pic.width)))
-        buf = _B()
-        pic.save(buf, "JPEG", quality=72, optimize=True)
-        uri = "data:image/jpeg;base64," + _b64.b64encode(buf.getvalue()).decode()
-    except Exception:
-        pass
-
-    return jsonify({"ok": True, "u": uri, "source": im.get("source", ""),
-                    "view": im.get("view_quality", ""), "round": im.get("round"),
-                    "shoe_count": im.get("shoe_count"), "url": im["url"]})
-
-
-# ── the Lead agent's poll ──────────────────────────────────────────────
-# A user's answer becomes a reading (agents/lead/poll.py); the images for the
-# root's five paths are then found in a background thread, because a fill takes
-# minutes. One job per reading: users who answer alike share it.
+# ── the agents, live (admin decision, 2026-10-30) ─────────────────────
+# The server runs no step of the user's session itself: it hands each thing
+# the user does to the Lead agent (runtime/agent.py: Claude with the Lead's
+# tools, agents/lead/tools.py) and serves back what the Lead did. One run per
+# session at a time; events that arrive meanwhile go into the next run.
+import importlib.util                                 # noqa: E402
 import threading                                      # noqa: E402
-
-_POLL_JOBS = {}
-# Fills run ONE AT A TIME. Each takes the image-table lock for its whole run;
-# two answers in quick succession used to start two fills in parallel, and the
-# second died on "locked by PID ..." (2026-10-28: the user's real answer was the
-# one that failed). Now a later answer waits its turn instead.
-_FILL_TURN = threading.Lock()
+import agent as AG                                    # noqa: E402
 
 
-def _poll():
-    import poll                       # agents/lead, on sys.path via paths.py
-    return poll
+def _lead_tools():
+    spec = importlib.util.spec_from_file_location("lead_tools", os.path.join(P.LEAD, "tools.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
-def _poll_images(root, s):
-    return [{"id": im["id"], "url": f"/poll/{root}/{s['dir']}/{im['file']}"}
-            for im in s["images"]]
+LEAD = AG.Inbox("lead", lambda sid, evs: _lead_tools().brief(sid, evs))
+EVENTS = {"root_picked": ("root",), "poll_answer": ("root", "picked", "seen", "notes"),
+          "design_requested": ("root", "l2", "reading", "us_size", "collar", "sig"),
+          "replace_image": ("root", "l2", "url", "reading"),
+          # developer mode (admin, 2026-11-05): feedback on each stage's result
+          "feature_feedback": ("root", "l2", "url", "reading", "text"),
+          "design_feedback": ("root", "sig", "design", "stage", "shape", "colour", "material")}
+FEEDBACK_CHARS = 500
 
 
-def _prefetch(root, n):
-    """Build set n+1 in the background while set n is on screen, so a user who
-    picks none does not wait minutes (admin, 2026-10-28: later sets may be
-    built and paid for automatically). One build per root at a time."""
-    pl = _poll()
-    if n >= pl.MAX_SETS or pl.get_set(root, n + 1) or _PREFETCH.get(root):
-        return
-    _PREFETCH[root] = True
+def _text(v):
+    return str(v or "").strip()[:FEEDBACK_CHARS]
 
-    def work():
+
+def _stop_mesh(sid, why):
+    """Stop this session's Mesh run, if one is going (admin 2026-11-05: the
+    user's feedback on a design asks for the next one at once, "不管是否在生成
+    3D mesh"); the paid steps it already made stay paid. Returns the jobs."""
+    import jobs
+    out = []
+    for n in sorted(os.listdir(P.JOBS)) if os.path.isdir(P.JOBS) else []:
+        if not n.endswith(".json"):
+            continue
+        st = jobs.status(n[:-5])
+        a = st.get("args") or {}
+        if a.get("agent") == "mesh" and a.get("sid") == sid and st.get("state") in jobs.LIVE:
+            if jobs.stop(st.get("key") or n[:-5], why):
+                out.append(st.get("key") or n[:-5])
+    return out
+
+
+def _feedback(sid, ev):
+    """Developer-mode feedback, kept in the session AS IT ARRIVES and shown in
+    the Studio assistant. Feedback on a design (its 2D image or its 3D model)
+    asks for the next design at once: the Mesh run going is stopped, the
+    selection's limit gets one more, and the Lead has Mesh revise that design.
+    Returns a reason when it is refused."""
+    t = ev["type"]
+    st = AG.state(sid)
+    now = time.strftime("%Y-%m-%d %H:%M:%S")
+    if t == "feature_feedback":
+        ev["text"] = _text(ev.get("text"))
+        if not ev["text"] or ev.get("l2") not in ONTO.tree[ev["root"]]:
+            return "write the feedback for one feature"
+        AG.update(sid, feature_feedback=(st.get("feature_feedback") or [])
+                  + [{k: ev.get(k) for k in ("root", "l2", "url", "reading", "text")} | {"time": now}])
+        AG.emit(sid, "feedback", stage="features", what=f"{ev['root']} / {ev['l2']}", text=ev["text"])
+        return None
+    req = st.get("design_request") or {}
+    if not req or str(ev.get("sig") or "") != req.get("sig"):
+        return "this design is not the one in the session"
+    fb = {k: _text(ev.get(k)) for k in ("shape", "colour", "material")}
+    if not any(fb.values()):
+        return "write feedback on the shape, colour or material"
+    book = (st.get("design_book") or {}).get(req["sig"]) or {}
+    design = str(ev.get("design") or "")
+    if design not in [d["id"] for d in book.get("designs") or []]:
+        return "this design is not one of the selection's"
+    stage = "3d" if ev.get("stage") == "3d" else "2d"
+    fb.update(sig=req["sig"], design=design, stage=stage, time=now)
+    regen = dict(st.get("design_regen") or {})
+    regen[req["sig"]] = int(regen.get(req["sig"], 0)) + 1
+    AG.update(sid, design_feedback=(st.get("design_feedback") or []) + [fb], design_regen=regen)
+    ev.update(fb)
+    ev["stopped"] = _stop_mesh(sid, "stopped for the user's feedback: the next design is theirs")
+    AG.emit(sid, "feedback", stage="spec " + stage, what=design,
+            text="; ".join(f"{k}: {fb[k]}" for k in ("shape", "colour", "material") if fb[k])
+            + (" (the running Mesh job was stopped)" if ev["stopped"] else ""))
+    return None
+
+
+def _design_request(sid, ev):
+    """What the user chose, checked and stored in the session for the Mesh
+    agent (its `get_request`); the Lead is told it was asked."""
+    l2 = [w for w in (ev.get("l2") or []) if w in ONTO.tree[ev["root"]]]
+    if not l2:
+        return "choose at least one feature"
+    _foot, _wid, bad = _foot_from_size(ev)
+    if bad:
+        return bad
+    req = {"sig": str(ev.get("sig") or "")[:400], "l1": ev["root"], "l2": l2,
+           "words": [ev["root"]] + l2, "reading": ev.get("reading") or None,
+           "us_size": float(ev["us_size"]), "collar": _norm_collar(ev.get("collar"))}
+    AG.update(sid, design_request=req)
+    ev.clear()
+    ev.update(type="design_requested", root=req["l1"], request=req)
+    return None
+
+
+def _report_jobs():
+    """A finished background job is news for its session's Lead: it reviews
+    what came back and decides what next (a job_done event)."""
+    while True:
+        time.sleep(3)
         try:
-            pl.next_set(root, n)
-        except Exception as e:
-            print(f"poll prefetch {root} set {n + 1} failed: {type(e).__name__}: {e}")
-        finally:
-            _PREFETCH.pop(root, None)
-    threading.Thread(target=work, daemon=True).start()
+            _report_once()
+        except Exception as e:            # never let the watcher die
+            print(f"job watcher: {type(e).__name__}: {e}")
 
 
-_PREFETCH = {}
+def _report_once():
+    import json as _json
+    # an agent's report to the Lead (runtime/agent.py: report)
+    try:
+        reps = sorted(n for n in os.listdir(P.REPORTS) if n.endswith(".json"))
+    except OSError:
+        reps = []
+    for n in reps:
+        fp = os.path.join(P.REPORTS, n)
+        try:
+            with open(fp, encoding="utf-8") as f:
+                ev = _json.load(f)
+            os.remove(fp)
+        except (OSError, ValueError):
+            continue
+        sid = ev.pop("sid", None)
+        if sid:
+            LEAD.post(sid, {"type": "agent_report", **ev})
+    try:
+        names = [n for n in os.listdir(P.JOBS) if n.endswith(".json")]
+    except OSError:
+        return
+    for n in names:
+        fp = os.path.join(P.JOBS, n)
+        try:
+            with open(fp, encoding="utf-8") as f:
+                st = _json.load(f)
+        except (OSError, ValueError):
+            continue
+        a = st.get("args") or {}
+        if st.get("state") not in ("done", "error") or st.get("reported") or not a.get("sid"):
+            continue
+        st["reported"] = True
+        with open(fp, "w", encoding="utf-8") as f:
+            _json.dump(st, f, indent=1, default=str)
+        ans = (st.get("results") or {}).get("answer") or st.get("results")
+        import jobs
+        for sid in jobs.watchers(st.get("key") or n[:-5]):
+            LEAD.post(sid, {"type": "job_done", "job": st.get("key"), "job_kind": st.get("kind"),
+                            "agent": a.get("agent"), "label": a.get("label"),
+                            "root": a.get("root"), "state": st.get("state"),
+                            "answer": str(ans or "")[:1500], "reason": st.get("reason")})
+
+
+threading.Thread(target=_report_jobs, daemon=True).start()
+
+
+def _busy(sid):
+    """The Lead is working, or a job of this session is still running."""
+    if LEAD.busy(sid):
+        return True
+    import jobs
+    try:
+        names = [n[:-5] for n in os.listdir(P.JOBS) if n.endswith(".json")]
+    except OSError:
+        return False
+    for k in names:
+        st = jobs.status(k)
+        if st.get("state") in ("done", "error") and not st.get("reported") \
+                and sid in jobs.watchers(k):
+            return True                  # ended, its Lead not told yet: more to come
+        if st.get("state") in jobs.LIVE and (sid in jobs.watchers(k)
+                                             or (st.get("args") or {}).get("session") == sid):
+            return True                  # a design's parts (kind "parts"): no Lead to tell
+    return False
+
+
+@app.route("/api/agent/event", methods=["POST"])
+def api_agent_event():
+    d = request.get_json(silent=True) or {}
+    try:
+        sid = AG.check_sid(d.get("sid"))
+    except ValueError as e:
+        return jsonify({"ok": False, "reason": str(e)}), 400
+    t = d.get("type")
+    if t not in EVENTS:
+        return jsonify({"ok": False, "reason": f"unknown event {t!r}"}), 400
+    ev = {"type": t, **{k: d.get(k) for k in EVENTS[t]}}
+    if ev["root"] not in ONTO.tree:
+        return jsonify({"ok": False, "reason": "unknown root"}), 404
+    if t == "poll_answer":
+        # picks across the sets ("2:p3"; admin 2026-11-06: no "None of these",
+        # at least one pick)
+        ev["picked"] = [str(x) for x in (ev["picked"] or [])
+                        if re.fullmatch(r"\d{1,2}:p\d{1,2}", str(x))][:25]
+        if not ev["picked"]:
+            return jsonify({"ok": False, "reason": "pick at least one shoe"}), 400
+        ev["seen"] = sorted({int(x) for x in (ev.get("seen") or []) if str(x).isdigit()})[:10]
+        notes = ev.pop("notes", None)
+        notes = {str(k): _text(v)[:300] for k, v in (notes or {}).items()
+                 if str(k) in ev["picked"] and _text(v)} if isinstance(notes, dict) else {}
+        # read by the Lead's read_answer (developer mode, admin 2026-11-05)
+        AG.update(sid, poll_notes={"root": ev["root"], "notes": notes})
+        if notes:
+            ev["notes"] = notes
+            AG.emit(sid, "feedback", stage="your take", what=f"{ev['root']}",
+                    text="; ".join(f"{k}: {v}" for k, v in notes.items()))
+    if t == "design_requested":
+        bad = _design_request(sid, ev)
+        if bad:
+            return jsonify({"ok": False, "reason": bad}), 400
+    if t == "replace_image" and (ev.get("l2") not in ONTO.tree[ev["root"]] or not ev.get("url")):
+        return jsonify({"ok": False, "reason": "unknown image"}), 400
+    if t in ("feature_feedback", "design_feedback"):
+        bad = _feedback(sid, ev)
+        if bad:
+            return jsonify({"ok": False, "reason": bad}), 400
+    LEAD.post(sid, ev)
+    return jsonify({"ok": True})
+
+
+@app.route("/api/agent/events")
+def api_agent_events():
+    """What happened in a session after line `after`: the Lead's messages,
+    the screens it opened, its status -- and with admin=1 its tool calls."""
+    try:
+        sid = AG.check_sid(request.args.get("sid"))
+    except ValueError as e:
+        return jsonify({"ok": False, "reason": str(e)}), 400
+    evs, n = AG.events(sid, request.args.get("after", default=0, type=int))
+    if not request.args.get("admin"):
+        evs = [e for e in evs if e["kind"] != "trace"]
+    return jsonify({"ok": True, "events": evs, "next": n, "busy": _busy(sid)})
+
+
+def _url(path, base, prefix):
+    """A file under `base` as the URL the page loads it from, or None."""
+    if not path:
+        return None
+    rel = os.path.relpath(os.path.abspath(path), base)
+    return None if rel.startswith("..") else prefix + rel.replace(os.sep, "/")
+
+
+@app.route("/api/designs")
+def api_designs():
+    """Every design this selection made, oldest first, as the Spec page shows
+    it (admin 2026-11-05: "spec 頁面只是為了讓使用者看迭代的結果" -- the
+    results, none of the process text): the 2D image, the 3D model, the
+    delivered shoe (the last inside it, the shoe ready to print) and the six
+    parts made from the image. `waiting`: feedback was sent that no design
+    has taken yet (its design is being made); `running`: Mesh is at work."""
+    import jobs
+    sys.path.insert(0, P.MESH)
+    import parts as PT
+    try:
+        sid = AG.check_sid(request.args.get("sid"))
+    except ValueError as e:
+        return jsonify({"ok": False, "reason": str(e)}), 400
+    st = AG.state(sid)
+    req = st.get("design_request") or {}
+    book = (st.get("design_book") or {}).get(req.get("sig")) or {}
+    out = []
+    for d in book.get("designs") or []:
+        fits = d.get("fits") or []
+        fit = next((f for f in fits if f.get("cavity") == d.get("delivered")), None) \
+            if d.get("delivered") else None
+        pj = jobs.status(f"parts_{d['id']}").get("state")
+        out.append({"id": d["id"], "revised_from": d.get("revised_from"),
+                    "image": _url(d.get("image_path"), P.DESIGNS, "/generated/")
+                    if d.get("asset_path") else None,
+                    "glb_url": d.get("glb_url"),
+                    "align_url": (fit or {}).get("align_url"),
+                    "result_url": (fit or {}).get("result_url"),
+                    "cavity_failed": bool(fits) and not any(f.get("deliverable") for f in fits),
+                    "parts": {k: _url(v, P.DESIGNS, "/generated/")
+                              for k, v in PT.listing(d["id"]).items()},
+                    "parts_making": pj in jobs.LIVE})
+    fb = [f for f in st.get("design_feedback") or [] if f.get("sig") == req.get("sig")]
+    running = False
+    for n in os.listdir(P.JOBS) if os.path.isdir(P.JOBS) else []:
+        if n.endswith(".json") and n.startswith("agent_mesh_" + sid[:8]):
+            j = jobs.status(n[:-5])
+            running = running or ((j.get("args") or {}).get("sid") == sid and j.get("state") in jobs.LIVE)
+    used = max([d.get("feedback_used", 0) for d in book.get("designs") or []] + [0])
+    return jsonify({"ok": True, "sig": req.get("sig"), "designs": out, "running": running,
+                    "waiting": len(fb) > used,
+                    "parts": [p for p, _w in PT.PARTS]})
 
 
 @app.route("/poll/<root>/<path:fn>")
@@ -309,72 +414,6 @@ def poll_file(root, fn):
 @app.route("/asset/<path:fn>")
 def asset_file(fn):
     return send_from_directory(P.ASSETS, fn)
-
-
-@app.route("/api/poll/<root>")
-def api_poll(root):
-    if root not in ONTO.tree:
-        return jsonify({"ok": False, "reason": "unknown root"}), 404
-    n = request.args.get("set", default=1, type=int)
-    s = _poll().get_set(root, n)
-    if not s:
-        # set 1 is built by the admin (`python agents/lead/poll.py build <root>`)
-        # and approved before users see it; a page load never builds it
-        return jsonify({"ok": False, "reason": "no poll set for this root yet"})
-    _prefetch(root, n)
-    return jsonify({"ok": True, "set": n, "images": _poll_images(root, s)})
-
-
-@app.route("/api/poll/<root>/answer", methods=["POST"])
-def api_poll_answer(root):
-    if root not in ONTO.tree:
-        return jsonify({"ok": False, "reason": "unknown root"}), 404
-    body = request.get_json(silent=True) or {}
-    picked = [str(x) for x in (body.get("picked") or [])]
-    n = int(body.get("set") or 1)
-    pl = _poll()
-    try:
-        if not picked:
-            # the user picked none: the NEXT set in the fixed order -- every
-            # user pages through the same sets in the same order
-            s = pl.next_set(root, n)
-            if s is None:
-                return jsonify({"ok": True, "exhausted": True})
-            _prefetch(root, s["n"])
-            return jsonify({"ok": True, "refreshed": True, "set": s["n"],
-                            "images": _poll_images(root, s)})
-        r = pl.read(root, picked, n)
-    except Exception as e:
-        return jsonify({"ok": False, "reason": f"{type(e).__name__}: {str(e)[:160]}"}), 500
-    rid = r["id"]
-    job = _POLL_JOBS.get(rid)
-    if not job or job["state"] == "error":
-        job = _POLL_JOBS[rid] = {"state": "queued", "results": {}}
-
-        def work():
-            with _FILL_TURN:
-                job["state"] = "running"
-                try:
-                    job["results"] = pl.fill_and_review(root, rid)
-                    job["state"] = "done"
-                except Exception as e:
-                    job.update(state="error",
-                               reason=f"{type(e).__name__}: {str(e)[:160]}")
-        threading.Thread(target=work, daemon=True).start()
-    return jsonify({"ok": True, "reading": rid, "state": job["state"]})
-
-
-@app.route("/api/poll/<root>/images/<rid>")
-def api_poll_images(root, rid):
-    found = {}
-    if os.path.exists(P.IMAGES_TSV):
-        with open(P.IMAGES_TSV, encoding="utf-8-sig") as f:
-            for r in csv.DictReader(f, delimiter="\t"):
-                if r["L1"] == root and r.get("Reading") == rid and r.get("Asset"):
-                    found[r["L2"]] = f"/asset/{r['Asset']}"
-    job = _POLL_JOBS.get(rid) or {"state": "done" if found else "unknown"}
-    return jsonify({"ok": True, "state": job["state"], "reason": job.get("reason"),
-                    "images": found})
 
 
 MESH_DIR = P.MESHES
@@ -513,199 +552,12 @@ def _norm_collar(v):
 
 @app.route("/generated/<path:fn>")
 def generated_file(fn):
-    # send_from_directory keeps `fn` inside the root
+    # send_from_directory keeps `fn` inside the root. Images only: the brief
+    # (<stem>.prompt.txt) lives here too and is the admin's, not the page's
+    if not fn.lower().endswith(".png"):
+        abort(404)
     return send_from_directory(
         P.DESIGNS, fn)
-
-
-@app.route("/api/design", methods=["POST"])
-def api_design():
-    """THE LAST STEP: selected kansei words + the user's size -> a new design.
-
-        words + parameters -> design brief -> generated image -> V gate
-                           -> prune -> Meshy -> scaled to the user's last
-
-    The parameters come from the exemplars already attached to the chosen
-    paths, so the kansei selection genuinely shapes the output rather than
-    merely picking a photograph. The generated image faces the SAME Agent V
-    gate as a crawled one -- a synthetic image is cheap to make and easy to
-    over-trust, so it gets no free pass.
-
-    Costs one image generation plus 30 Meshy credits, so it only ever runs on
-    an explicit click.
-    """
-    d = request.get_json(silent=True) or {}
-    words = [w for w in (d.get("words") or []) if w]
-    if not words:
-        return jsonify({"ok": False, "reason": "choose at least one word"}), 400
-    foot_len, foot_wid, bad = _foot_from_size(d)
-    if bad:
-        return jsonify({"ok": False, "reason": bad}), 400
-    collar = _norm_collar(d.get("collar"))
-    want_mesh = bool(d.get("mesh", True))
-
-    try:
-        import synthesize_image as SY
-        import extract_2d as EX
-        from resolve_size import resolve
-        import acquire
-        from openai import OpenAI
-        client = OpenAI(api_key=acquire.load_key("OPENAI_API_KEY"))
-
-        # EXEMPLARS FOR THE PATHS THE USER ACTUALLY CHOSE.
-        #
-        # The previous match was `L3 in words or L2 in words or L1 in words`.
-        # The L1 root is in `words` for every design and every row shares it, so
-        # that matched ALL rows and took the first three in file order -- every
-        # design was built from the same three images regardless of selection.
-        # That is why the results all looked alike.
-        #
-        # Now: a row counts only if it lies on a selected path, and leaf matches
-        # outrank branch matches, because the leaf is what the user picked to
-        # differentiate with.
-        sel_l1 = d.get("l1") or (words[0] if words else None)
-        reading = d.get("reading") or ""
-        sel_l2 = set(d.get("l2") or [])
-        sel_l3 = set(d.get("l3") or [])
-        if not sel_l2 and not sel_l3:          # flat `words` fallback
-            sel_l2 = set(words[1:]) if len(words) > 1 else set()
-
-        params, sources, weights = {}, [], []
-        tsv = P.IMAGES_TSV
-        cand = []
-        if os.path.exists(tsv):
-            with open(tsv, encoding="utf-8-sig") as f:
-                for r in csv.DictReader(f, delimiter="\t"):
-                    if not r.get("Asset") or (sel_l1 and r["L1"] != sel_l1):
-                        continue
-                    if r["L3"] in sel_l3:
-                        rank = 0                       # exact leaf the user chose
-                    elif r["L2"] in sel_l2 and not sel_l3:
-                        rank = 1                       # branch chosen, no leaf
-                    elif r["L2"] in sel_l2:
-                        rank = 2                       # sibling of a chosen leaf
-                    else:
-                        continue                       # not on a selected path
-                    # an image found under THIS user's reading outranks a
-                    # generic one on the same path; then three-quarter views
-                    # first (admin, 2026-10-28): full, near, lateral. SD is NOT
-                    # a sort key -- it is reported beside each exemplar only.
-                    mine = 0 if reading and r.get("Reading") == reading else 1
-                    view = {"full": 0, "near": 1, "lateral": 2}.get(
-                        (r.get("View_Quality") or "").lower(), 3)
-                    cand.append((rank, mine, view, r))
-        cand.sort(key=lambda x: (x[0], x[1], x[2]))
-        # Every selected leaf contributes, weighted -- not first-wins. Merging
-        # with setdefault let one exemplar decide every contested parameter, so
-        # picking three leaves produced the same design as picking one.
-        entries, exemplars = [], []
-        for rank, _mine, _view, r in cand[:6]:
-            ap = os.path.join(P.ASSETS, r["Asset"])
-            if not os.path.exists(ap):
-                continue
-            try:
-                ex = EX.extract(ap, client, view=(r.get("View_Quality") or "near").lower())
-            except Exception:
-                continue
-            label = f'{r["L2"]}/{r["L3"]}'
-            weight = {0: 1.0, 1: 0.6, 2: 0.25}.get(rank, 0.15)
-            entries.append((label, weight, ex.get("parameters") or {}))
-            sources.append(label)
-            weights.append(round(weight, 3))
-            # SD is a REFERENCE for the Mesh agent: how strongly this image
-            # carries its path's word among its siblings (sd_rank.score_scope)
-            exemplars.append({"path": r["L2"], "asset": r["Asset"],
-                              "view": r.get("View_Quality", ""),
-                              "reading": r.get("Reading", ""),
-                              "sd": r.get("SD_Score", ""), "sd_rank": r.get("SD_Rank", "")})
-
-        import aggregate as AG
-        params, agg_report = AG.aggregate(entries, corpus=AG.corpus_stats())
-        diff = AG.differentiation(entries)
-
-        last = resolve(foot_len, foot_wid, collar, "athletic")
-        stem = "design_" + "_".join(words)[:48].replace(" ", "-")
-        # One generated image per design (synthesize_image). The component
-        # route (six studies + one compound = seven generations) was dropped
-        # on 2026-10-22 to keep image spend down.
-        res = SY.pipeline(words, params, last, client, stem=stem,
-                          do_mesh=want_mesh, verbose=False)
-    except Exception as e:
-        return jsonify({"ok": False,
-                        "reason": f"{type(e).__name__}: {str(e)[:200]}"}), 500
-
-
-    if not res.get("ok"):
-        img = res.get("image")
-        return jsonify({"ok": False, "stage": res.get("stage"),
-                        "reason": res.get("reason"),
-                        "image": ("/generated/" + os.path.basename(img)) if img else None,
-                        "repairs": res.get("repairs") or [],
-                        "prompt": res.get("prompt")})
-
-    out = {
-        "ok": True,
-        "image": "/generated/" + os.path.basename(res["image"]),
-        "prompt": res["prompt"],
-        "words": words,
-        "parameter_sources": sources,
-        "exemplars": exemplars,
-        "parameters_used": res.get("parameters") or {
-            k: v for k, v in params.items() if isinstance(v, (int, float))},
-        "repairs": res.get("repairs") or [],
-        "aggregation": {
-            "sources": sources, "weights": weights,
-            "conflicts": (agg_report or {}).get("conflicts", []),
-            "provenance": (agg_report or {}).get("provenance", {}),
-            "differentiation": diff,
-        },
-        "last": last,
-    }
-    # Does this design differ from the ones made for OTHER words? Reported, not
-    # yet enforced -- the Mesh Generation agent loop will use it as a gate.
-    try:
-        import diversity as DV
-        built = res.get("parameters") or params
-        out["diversity"] = DV.check(words, built)
-        DV.record(words, built, stem=stem)
-    except Exception as e:
-        out["diversity_error"] = f"{type(e).__name__}: {str(e)[:120]}"
-    m = res.get("mesh") or {}
-    if m.get("files", {}).get("glb"):
-        stem_g = os.path.splitext(os.path.basename(m["files"]["glb"]))[0]
-        # The path is stable across regenerations, so the browser would serve the
-        # PREVIOUS glb from cache and the viewer would show a mesh that is not
-        # the one just made. Tie the URL to the task, so a new mesh is a new URL.
-        out["glb_url"] = f"/mesh/{stem_g}.glb?v={m.get('task_id','')}"
-        out["credits"] = m.get("credits")
-        out["mesh_task"] = m.get("task_id")
-        # A resumed task honestly reports 0 credits, which read as "free" rather
-        # than "you are looking at an older mesh". Say which it is.
-        out["mesh_resumed"] = bool(m.get("resumed"))
-    if res.get("scaled"):
-        out["physical_mm"] = res["scaled"]["physical_mm"]
-        out["facets"] = res["scaled"]["facets"]
-        # Measure the finished mesh against the spec rather than assuming it.
-        # scale_to_last forces the LENGTH, so reporting that alone proves
-        # nothing; the ball-width check is the one that can actually fail.
-        try:
-            from verify_mesh import verify
-            stl = (res.get("mesh") or {}).get("files", {}).get("stl")
-            if stl:
-                scaled_stl = stl.replace(".stl", ".scaled.stl")
-                # GRADE AGAINST THE SPEC THE SHOE WAS ACTUALLY BUILT FROM.
-                # `params` is the raw aggregate; the pipeline runs repair()
-                # over it and builds every component study from the REPAIRED
-                # values. Passing the raw aggregate graded the mesh against
-                # numbers no part of the design ever saw — counter 91.1 mm when
-                # the image was drawn to 77.0 mm — so both the passes and the
-                # failures were measured against fiction.
-                out["verification"] = verify(
-                    scaled_stl if os.path.exists(scaled_stl) else stl, last,
-                    spec=(res.get("parameters") or params))
-        except Exception as e:
-            out["verification_error"] = f"{type(e).__name__}: {str(e)[:120]}"
-    return jsonify(out)
 
 
 if __name__ == "__main__":

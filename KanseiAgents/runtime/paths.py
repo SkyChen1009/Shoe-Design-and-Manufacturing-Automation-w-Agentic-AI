@@ -57,6 +57,13 @@ DESIGNS = os.path.join(GENERATED, "designs")          # design images + index
 MESHES = os.path.join(GENERATED, "meshes")
 OVERLAYS = os.path.join(GENERATED, "overlays")
 
+# ── agents at run time (machine-local, not in git) ─────────────────────
+SESSIONS = os.path.join(DATA, "sessions")             # <sid>.json state, <sid>.events.jsonl
+JOBS = os.path.join(SESSIONS, "jobs")                 # background work an agent started
+REPORTS = os.path.join(SESSIONS, "reports")           # what an agent reports to the Lead
+AGENT_RUNS = os.path.join(DATA, "agent_runs")         # every agent run's full transcript
+APPROVALS = os.path.join(DATA, "approvals.jsonl")     # what the agents asked the admin
+
 for _d in (LEAD, TREND, TRANSLATOR, VISUAL, MESH, RUNTIME):
     if _d not in sys.path:
         sys.path.insert(0, _d)

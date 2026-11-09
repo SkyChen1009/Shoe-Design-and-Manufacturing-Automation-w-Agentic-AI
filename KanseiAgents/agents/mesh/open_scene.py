@@ -25,9 +25,19 @@ VIEWS = {  # (azimuth deg around Z from +X, elevation deg)
 
 
 def open_scene(blend, view="back34"):
-    """Start Blender's window on the scene; returns at once, Blender stays open."""
-    return subprocess.Popen([BLENDER, os.path.abspath(blend), "--python",
-                             os.path.abspath(__file__), "--", view])
+    """Start Blender's window on the scene; returns at once, Blender stays open
+    -- detached: started from an agent's tool server it died with the agent's
+    run, and its log went into the tool server's stdout (2026-11-03)."""
+    cmd = [BLENDER, os.path.abspath(blend), "--python", os.path.abspath(__file__), "--", view]
+    kw = {"stdin": subprocess.DEVNULL, "stdout": subprocess.DEVNULL,
+          "stderr": subprocess.DEVNULL, "close_fds": True}
+    if os.name != "nt":
+        return subprocess.Popen(cmd, start_new_session=True, **kw)
+    detach = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP
+    try:                                  # out of the agent's job, if it lets go
+        return subprocess.Popen(cmd, creationflags=detach | subprocess.CREATE_BREAKAWAY_FROM_JOB, **kw)
+    except OSError:
+        return subprocess.Popen(cmd, creationflags=detach, **kw)
 
 
 if IN_BLENDER:

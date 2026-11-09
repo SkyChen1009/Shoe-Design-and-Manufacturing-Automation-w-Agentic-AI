@@ -31,7 +31,9 @@ record everything else.
 `--repair` repeats review → ban the URL in `kansei_image_exclusions.txt` and
 drop the row → refill → review, up to 3 rounds, because the next candidate can
 fail the same way. Still failing after 3 rounds → stop and tell the admin.
-`poll.fill_and_review` runs the same loop after a reading's fill. When a
+`poll.fill_and_review` (the admin's batch fill) runs the same loop after a
+reading's fill; live, the Translator applies `review.CHECKS` to every
+candidate before it can be committed (`vet_pool`). When a
 repair refilled something, the scope's SD scores are recomputed.
 
 ## When something gets through

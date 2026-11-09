@@ -1,0 +1,64 @@
+{
+  "id": "2cabd09468",
+  "root": "sporty",
+  "poll_version": 1,
+  "positives": [
+    "1:p2",
+    "3:p3"
+  ],
+  "negatives": [
+    "1:p1",
+    "3:p1",
+    "2:p1",
+    "1:p3",
+    "3:p2"
+  ],
+  "notes": {},
+  "sets_seen": [
+    1,
+    2,
+    3
+  ],
+  "means": [
+    "lace-up low-top with traditional sneaker shape",
+    "breathable open mesh upper as the main material",
+    "soft neutral, muted colours: beige, grey, white",
+    "understated, wearable everyday athletic look",
+    "clean contrast sole or trim, not flashy"
+  ],
+  "not_means": [
+    "all-black knit with visible air bubble soles",
+    "shiny metallic silver or futuristic sculpted uppers",
+    "slip-on or strap closures",
+    "suede-heavy retro trainers in strong colours like navy or olive",
+    "chunky statement soles or fashion-forward designs"
+  ],
+  "queries": {
+    "breathable": [
+      "breathable mesh sneaker beige neutral",
+      "grey white breathable mesh running shoe",
+      "breathable lace-up low-top mesh sneaker"
+    ],
+    "modern": [
+      "modern grey white mesh running sneaker",
+      "modern minimalist beige mesh sneaker",
+      "modern neutral lace-up walking shoe"
+    ],
+    "bold": [
+      "bold grey white mesh running sneaker",
+      "bold contrast sole beige mesh sneaker",
+      "bold layered panels neutral running shoe"
+    ],
+    "grippy": [
+      "grippy rubber outsole mesh walking sneaker",
+      "grippy tread grey white running shoe",
+      "beige mesh sneaker grippy black sole"
+    ],
+    "springy": [
+      "springy cushioned grey mesh running shoe",
+      "springy foam midsole neutral mesh sneaker",
+      "springy lightweight beige walking sneaker"
+    ]
+  },
+  "created": "2026-11-06 14:43"
+}

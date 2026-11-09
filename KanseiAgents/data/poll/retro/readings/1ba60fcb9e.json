@@ -1,0 +1,55 @@
+{
+  "id": "1ba60fcb9e",
+  "root": "retro",
+  "poll_version": 1,
+  "positives": [
+    "p2",
+    "p5"
+  ],
+  "negatives": [
+    "p1",
+    "p3",
+    "p4"
+  ],
+  "means": [
+    "vintage running/jogger-style silhouette",
+    "suede and mesh athletic materials",
+    "light or bright two-tone colorways (red/blue, beige/white)",
+    "sporty-casual, lightweight feel"
+  ],
+  "not_means": [
+    "leather construction",
+    "dark black or grey colorways",
+    "basketball or court styling",
+    "high-top silhouettes",
+    "gum-sole lace-up classics"
+  ],
+  "queries": {
+    "chunky": [
+      "chunky retro suede mesh running sneaker",
+      "chunky sole retro jogger sneaker beige",
+      "chunky red blue retro running shoe"
+    ],
+    "vintage": [
+      "vintage suede mesh running sneaker",
+      "vintage 80s jogger sneaker red blue",
+      "vintage beige white suede running shoe"
+    ],
+    "chic": [
+      "chic retro suede mesh sneaker beige",
+      "chic cream suede jogger sneaker",
+      "chic retro running shoe white suede"
+    ],
+    "slim": [
+      "slim retro suede running sneaker",
+      "slim profile vintage jogger sneaker mesh",
+      "slim low-top retro runner shoe beige"
+    ],
+    "colorful": [
+      "colorful retro suede mesh running sneaker",
+      "colorful 80s jogger sneaker red blue",
+      "colorful vintage runner shoe suede panels"
+    ]
+  },
+  "created": "2026-10-29 16:14"
+}

@@ -1,0 +1,311 @@
+{
+  "root": "minimal",
+  "sets": [
+    {
+      "n": 1,
+      "dir": "set1",
+      "created": "2026-11-03 11:31",
+      "queries": [
+        "minimal flexible sneaker",
+        "minimal smooth sneaker",
+        "minimal sleek sneaker",
+        "minimal streamlined sneaker",
+        "minimal light sneaker",
+        "minimal sneaker",
+        "minimal shoe",
+        "minimal sneaker product photo"
+      ],
+      "kinds": [
+        "flexible",
+        "light",
+        "sleek",
+        "smooth",
+        "streamlined"
+      ],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://m.media-amazon.com/images/I/615Y4f7xp6L._AC_UY900_.jpg",
+          "style": "black, athletic, mesh, lightweight, lace-up, casual, flexible",
+          "title": "Amazon.com | Minimalist Barefoot Sneakers for Men Flexible Lightweight Drop  Sole Running ",
+          "phash": "eec29c0cd9b18b17",
+          "kind": "flexible"
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://uniformstandard.com/cdn/shop/files/Series1_TripleWomens_White_1.jpg?v=1754329622&width=2000",
+          "style": "white leather sneaker, low-top, minimalistic design",
+          "title": "Women's Triple White Leather Minimalist Sneakers - Series 1 | UNIFORM STANDARD UK 5 / EU38",
+          "phash": "bfc0c03fb5c03a95",
+          "kind": "smooth"
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://images.squarespace-cdn.com/content/v1/5b608212ec4eb7a5e69c9cc6/1624366517808-P5TGAZ4LVCV9Z89AQQ8X/Everlane-White-Fashion-Minimal-Minimalist-Sleek-Designer-Aesthetic-Sneakers-Shoes.png",
+          "style": "casual, low-top, canvas, white, lace-up, simple, minimalist",
+          "title": "12 Minimal White Sneakers That Match Every Outfit \u2014 The Denizen Co.",
+          "phash": "ea95683e954a956a",
+          "kind": "sleek"
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://alailacarrollstyle.com/cdn/shop/files/Aerodynamic_Minimal_Sneaker_White.jpg?v=1769994810&width=2000",
+          "style": "high-top, white, grey accents, textured, casual, lace-up",
+          "title": "Aerodynamic Minimal Sneaker \u2013 White - 6 / Leather / Female",
+          "phash": "bf91c04e27321bcd",
+          "kind": "streamlined"
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://simpleshoes.com/cdn/shop/files/SS03576025_3.jpg?v=1752875922&width=3840",
+          "style": "casual, low-top, suede, light grey, rubber sole, lace-up",
+          "title": "Simple Shoes - OS Standard Issue - Suede",
+          "phash": "b1c6ce318cce33c9",
+          "kind": "light"
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "dir": "set2",
+      "created": "2026-11-03 11:32",
+      "queries": [
+        "minimal monochrome earth tone sneaker",
+        "minimal futuristic sculptural slip-on sneaker",
+        "minimal vintage 1970s retro runner sneaker"
+      ],
+      "kinds": [],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://www.yankodesign.com/images/design_news/2022/04/auto-draft/03_spacelabs_amrelwan_nike.jpg",
+          "style": "futuristic, minimalist, white, smooth, sculptural, low-profile",
+          "title": "Futuristic Footwear that are the ultimate culmination of fashion and  ergonomics - Yanko D",
+          "phash": "bc13c36c96493997",
+          "kind": ""
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,w_2000,h_2000/global/399028/01/sv01/fnd/PNA/fmt/png/Easy-Rider-Vintage-Sneakers",
+          "style": "retro, running, red, suede, nylon, low-top, casual",
+          "title": "PUMA Easy Rider Vintage Sneakers, Red, 10.5",
+          "phash": "eac2953d6ae2a41d",
+          "kind": ""
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://www.highsnobiety.com/static-assets/dato/1749733703-moncler-palm-angels-palm-lite-panelled-sneakers-0.jpg",
+          "style": "chunky silhouette, mixed materials, beige, black, yellow accents",
+          "title": "Discover and Shop What's Next | Highsnobiety",
+          "phash": "beb1c94c343ac3e1",
+          "kind": ""
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://stupiddope.com/wp-content/uploads/2026/07/Nike-Air-Max-Dolce-00002-1.jpg",
+          "style": "slip-on, athletic, mesh upper, grey, modern, cushioned sole",
+          "title": "Nike Air Max Dolce \u201cMetallic Silver/Black\u201d Revives a Futuristic 2002 Design  | stupidDOPE ",
+          "phash": "ebc0943b9ae46b83",
+          "kind": ""
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://hideandharmony.com/wp-content/uploads/2023/03/recycled-shoe-product-image-017.jpg",
+          "style": "low-top, suede, leather, beige, black, brown, casual",
+          "title": "Men's Earth-Tone Sneaker \u2013 hideandharmony.com",
+          "phash": "e3849c7963869c79",
+          "kind": ""
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "dir": "set3",
+      "created": "2026-11-06 01:37",
+      "queries": [
+        "minimal Japanese wabi-sabi sneaker undyed linen",
+        "minimal monochrome navy knit sock sneaker",
+        "minimal 1970s court sneaker cream terracotta"
+      ],
+      "kinds": [],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://blob.sxv.pl/shops/media/f1000/2025/converse/242464/converse-chuck-70-hi-clay-court-a11749c-68515f5431176.webp",
+          "style": "high-top, canvas, beige, rubber sole, casual, lace-up",
+          "title": "Trainers Converse Chuck '70 Hi 'Clay Court' (A11749C) | WSS",
+          "phash": "e98596728569497b",
+          "kind": ""
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://blob.sxv.pl/shops/media/f1000/2025/adidas/245915/adidas-gazelle-indoor-w-warm-clay-js1397-687a2edff10da.webp",
+          "style": "suede, low-top, casual, pink, white stripes, retro",
+          "title": "Sneakers adidas Gazelle Indoor W 'Warm Clay' (JS1397) | WSS",
+          "phash": "ee81913be0269d79",
+          "kind": ""
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://aurelien-online.com/cdn/shop/files/Aurelien_knit_runner_sneaker_technical_navy_men_1.jpg?v=1738837565&width=2446",
+          "style": "knit upper, casual silhouette, navy color, lightweight, flexible sole",
+          "title": "Navy Active Knit - Navy / 40",
+          "phash": "bc36c0c93f36d0c9",
+          "kind": ""
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://static.ftshp.digital/img/p/1/8/0/6/3/3/7/1806337.jpg",
+          "style": "beige, athletic, mesh, rubber sole, low-top, lace-up",
+          "title": "Men's shoes Asics Gel-Resolution 5 Cream/ Clay Grey (1203A901-100) |  Footshop",
+          "phash": "eb90946bc2e43f98",
+          "kind": ""
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://www.hectormadenshoes.com/cdn/shop/files/brown_cfdfce99-3123-4274-966d-cc738950cb3c.jpg?v=1715942804&width=1946",
+          "style": "retro, low-top, suede, leather, brown, white, casual",
+          "title": "1970s Retro Low Top Skate SneakersGutenberg - Brown / 45 EU / 271-275mm",
+          "phash": "fbc0943f4ae02d87",
+          "kind": ""
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "dir": "set4",
+      "created": "2026-11-06 01:38",
+      "queries": [
+        "minimal laceless elastic sneaker all-black monochrome",
+        "minimal sage green wool felt sneaker",
+        "minimal Japanese velcro strap sneaker cream"
+      ],
+      "kinds": [],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://olivercabell.com/cdn/shop/files/BLACK_PROFILE_ae7e67d6-67c1-48c9-95c2-3b5b5ae31354.jpg?v=1741964682&width=3000",
+          "style": "black, low-top, smooth leather, minimalist design",
+          "title": "Low 1 Laceless | Jet Black Men's / Jet Black / 8",
+          "phash": "bfc0c83f93c82c33",
+          "kind": ""
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://myrqvist.com/cdn/shop/files/Alno_MDBS_02.jpg?v=1774895362&width=1445",
+          "style": "black suede, low profile, casual, slip-on, minimalistic",
+          "title": "Myrqvist Aln\u00f6 Monochrome II Sneakers Black Suede - Size: 42",
+          "phash": "be81c13e93c16cb6",
+          "kind": ""
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://cdn.4f.com.pl/media/catalog/product/4/F/4FRSS26FSNEM020-20S-P-01-MAIN_1438535.jpg?im=Resize=(930,920)",
+          "style": "black, slip-on, knit upper, casual, lightweight, modern",
+          "title": "Men's low slip-on NEONITE sneakers with soft insole - black | 4F:  Sportswear and shoes",
+          "phash": "ea951d6a943be294",
+          "kind": ""
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://uniformstandard.com/cdn/shop/products/Series8PistachioWhitePS1_3be91ca5-8b36-4259-85c6-8abc9d7efb89.jpg?v=1754329562&width=2173",
+          "style": "green suede, low-top, casual, minimalist, white sole",
+          "title": "Men's Pistachio Suede Minimalist Sneakers - Series 8 | UNIFORM STANDARD",
+          "phash": "bfd1c02f33c14c3c",
+          "kind": ""
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "http://www.diverge-sneakers.com/cdn/shop/files/sage_green_premium_canvas_sneakers_landscape_with_sophisticated_silhouette_frontview_1200x1200.jpg?v=1746709494",
+          "style": "casual, low-top, mint green, textured fabric, chunky sole",
+          "title": "V7 Full Color Sage Green by DiVERGE Sneakers",
+          "phash": "b895e13a946a95cd",
+          "kind": ""
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "dir": "set5",
+      "created": "2026-11-06 01:39",
+      "queries": [
+        "minimal translucent rubber sneaker clear sole",
+        "Japanese wabi-sabi minimal undyed linen sneaker",
+        "minimal sneaker bold cobalt blue monochrome"
+      ],
+      "kinds": [],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://images.bloomingdalesassets.com/is/image/BLM/products/3/optimized/14127033_fpx.tif",
+          "style": "white sneaker, black accents, chunky sole, casual",
+          "title": "McQueen Alexander Men's Oversized Transparent Sole Sneakers |  Bloomingdale's Men",
+          "phash": "bfd0601fc1609d3e",
+          "kind": ""
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://otokomaeken.com/wp-content/uploads/2021/03/fbeb71b11a6271ebcfdb880ec331a292.png",
+          "style": "white, athletic, mesh, sleek, modern, minimalistic, transparent sole",
+          "title": "Sneakers with clear soles to give your outfits a touch of sophistication  and a twist! Int",
+          "phash": "bb91c74ab4381ae5",
+          "kind": ""
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://kirakuco.co/cdn/shop/files/s6.jpg?v=1787561545&width=1080",
+          "style": "white leather, low-top, casual, perforated details, red accents",
+          "title": "Akira - Japanese Sneakers \u2013 KIRAKUCO",
+          "phash": "944e49335ec63bc9",
+          "kind": ""
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "http://www.amberjack.shop/cdn/shop/files/Court_Cobalt_left_ac60b118-04dc-4760-ae01-c96a47f41997.webp?v=1781038485",
+          "style": "casual, low-top, leather, navy, suede, white sole",
+          "title": "World's Most Comfortable Low-Top Sneaker in White, 10",
+          "phash": "a2365dc9ea3e94b0",
+          "kind": ""
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://splayshoes.com/cdn/shop/files/FS_Jet_26_1.webp?v=1787857120&width=1000",
+          "style": "black canvas sneaker, low profile, lace-up, casual",
+          "title": "Monochrome Barefoot Shoes Collection | Stylish & Durable \u2013 Splay Shoes",
+          "phash": "bbd0c42f33d04e2e",
+          "kind": ""
+        }
+      ]
+    }
+  ]
+}

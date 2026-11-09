@@ -1,0 +1,56 @@
+{
+  "id": "389b70a792",
+  "root": "fashionable",
+  "poll_version": 1,
+  "positives": [
+    "p1",
+    "p2"
+  ],
+  "negatives": [
+    "p3",
+    "p4",
+    "p5"
+  ],
+  "means": [
+    "black low-profile sporty sneakers",
+    "sleek streamlined athletic silhouette",
+    "subtle textured or mesh surfaces",
+    "understated dark tones with small accent color",
+    "low-top lace-up everyday wear"
+  ],
+  "not_means": [
+    "chunky platform soles",
+    "high-top basketball style",
+    "bold two-tone color blocking",
+    "slip-on loafer-like casual shoes",
+    "soft suede or all-white looks"
+  ],
+  "queries": {
+    "futuristic": [
+      "futuristic black mesh low-top sneaker",
+      "sleek futuristic black running shoe",
+      "futuristic black sneaker with turquoise accents"
+    ],
+    "classy": [
+      "classy black leather low-top sneaker",
+      "classy minimalist black lace-up shoe",
+      "classy textured black leather sneaker"
+    ],
+    "cool": [
+      "cool black mesh sporty sneaker",
+      "cool black low-top sneaker teal accents",
+      "cool sleek black lace-up shoe"
+    ],
+    "athletic": [
+      "athletic black mesh running sneaker",
+      "athletic black low-top training shoe",
+      "athletic black sneaker with turquoise details"
+    ],
+    "narrow": [
+      "narrow black low-top sneaker",
+      "narrow sleek black mesh running shoe",
+      "narrow black leather lace-up sneaker"
+    ]
+  },
+  "created": "2026-11-03 15:36"
+}

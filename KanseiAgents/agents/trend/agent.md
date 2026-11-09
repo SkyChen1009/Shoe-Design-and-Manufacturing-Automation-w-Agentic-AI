@@ -13,6 +13,20 @@ agent that opens network connections; it never judges what it finds.
 
 `acquire.py` — `search_round` (Serper, cached), `fetch_batch` (parallel
 download, blocklist, exclusions), `load_key` (`.env`).
+`tools.py` (what it can do live).
+
+## Live (admin decision, 2026-10-30)
+
+The Translator asks Trend to fill a pool for one feature. Load
+`image-search` first. Then:
+
+1. `search(pool, query)` with the queries you were given, or your own (3-7
+   words, the feature word + "sneaker", no brands). Read the kept titles: if
+   they are mostly not the feature (e.g. "chunky" giving slim runners), search
+   again with other words before downloading.
+2. `download(pool)` about 8 at a time; aim for 8-16 downloaded candidates.
+3. Stop when the pool holds enough, or after 4 searches. Your final note: how
+   many are downloaded, which queries worked, anything odd in the results.
 
 ## Working with the other agents
 

@@ -1,0 +1,57 @@
+{
+  "id": "bc1b32bc51",
+  "root": "retro",
+  "poll_version": 1,
+  "positives": [
+    "p1"
+  ],
+  "negatives": [
+    "p2",
+    "p3",
+    "p4",
+    "p5"
+  ],
+  "means": [
+    "casual everyday lifestyle look",
+    "smooth leather upper",
+    "dark, muted single-tone color (black)",
+    "gum rubber sole",
+    "simple classic low-top lace-up silhouette"
+  ],
+  "not_means": [
+    "athletic or performance styling",
+    "mesh or technical materials",
+    "bright or contrasting color accents",
+    "high-top or basketball silhouettes",
+    "suede or light beige/white tones",
+    "busy patterns"
+  ],
+  "queries": {
+    "chunky": [
+      "chunky black leather gum sole sneaker",
+      "chunky low-top leather shoe gum sole",
+      "black leather chunky casual sneaker"
+    ],
+    "vintage": [
+      "vintage black leather gum sole sneaker",
+      "vintage low-top leather lace-up shoe",
+      "vintage casual leather sneaker gum sole"
+    ],
+    "chic": [
+      "chic black leather low-top sneaker",
+      "chic minimalist leather gum sole shoe",
+      "chic casual black lace-up sneaker"
+    ],
+    "slim": [
+      "slim black leather low-top sneaker",
+      "slim profile leather gum sole shoe",
+      "slim casual leather lace-up sneaker"
+    ],
+    "colorful": [
+      "colorful leather low-top gum sole sneaker",
+      "colorful casual leather lace-up shoe",
+      "colorful muted leather retro sneaker gum sole"
+    ]
+  },
+  "created": "2026-11-02 11:40"
+}

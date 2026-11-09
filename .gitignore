@@ -20,6 +20,9 @@
 KanseiAgents/data/corpus/
 KanseiAgents/data/images/assets/
 KanseiAgents/data/generated/
+# what the agents did in each user's session, and their full transcripts
+KanseiAgents/data/sessions/
+KanseiAgents/data/agent_runs/
 # API response caches: money already spent, but machine-local and large.
 # The small rule judgements (R9/R11/R12) ARE committed; R8's is large.
 KanseiAgents/data/cache/*
@@ -54,6 +57,7 @@ KanseiAgents/ui/vendor/
 *.log
 *.out
 *.err
+*.png
 _backups/
 KanseiAgents/data/images/*.jsonl
 KanseiAgents/data/images/kansei_expert_sheet.csv

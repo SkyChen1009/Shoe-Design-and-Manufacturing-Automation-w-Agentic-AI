@@ -20,6 +20,7 @@ Pro usage is rate-limited per 5-hour window, not billed per token. Callers
 should batch (many words per call) and cache results on disk, as the R4/R5
 gates already do.
 """
+import base64
 import json
 import os
 import re
@@ -39,8 +40,15 @@ class LLMError(RuntimeError):
     pass
 
 
-def _claude():
+def _claude(wait=90):
+    # waits out a Claude Code self-update: the CLI is gone for a few seconds
+    # (2026-11-06; agent.claude_exe does the same for the agents)
+    import time
+    end = time.time() + wait
     exe = shutil.which("claude")
+    while not exe and time.time() < end:
+        time.sleep(3)
+        exe = shutil.which("claude")
     if not exe:
         raise LLMError("the `claude` CLI is not on PATH -- install Claude Code "
                        "and log in with the Pro account")
@@ -48,8 +56,12 @@ def _claude():
 
 
 def ask(prompt, system="You are a precise assistant. Follow the instructions exactly.",
-        model=None, timeout=TIMEOUT_S, json_schema=None):
-    """One prompt in, the model's final text out."""
+        model=None, timeout=TIMEOUT_S, json_schema=None, images=()):
+    """One prompt in, the model's final text out. `images`: (bytes, mime)
+    pairs shown to the model before the prompt (stream-json input, 2026-11-04:
+    the poll reading looks at the user's picks instead of their text)."""
+    if images:
+        return _ask_with_images(prompt, system, model, timeout, images)
     cmd = [_claude(), "-p",
            "--system-prompt", system,
            "--tools", "",
@@ -63,7 +75,7 @@ def ask(prompt, system="You are a precise assistant. Follow the instructions exa
     with tempfile.TemporaryDirectory(prefix="kansei_llm_") as cwd:
         try:
             r = subprocess.run(cmd, input=prompt, capture_output=True, text=True,
-                               encoding="utf-8", timeout=timeout, cwd=cwd)
+                               encoding="utf-8", errors="replace", timeout=timeout, cwd=cwd)
         except subprocess.TimeoutExpired as e:
             raise LLMError(f"claude -p timed out after {timeout}s") from e
     if r.returncode != 0:
@@ -78,6 +90,37 @@ def ask(prompt, system="You are a precise assistant. Follow the instructions exa
     if json_schema is not None and env.get("structured_output") is not None:
         return json.dumps(env["structured_output"])
     return (env.get("result") or "").strip()
+
+
+def _ask_with_images(prompt, system, model, timeout, images):
+    content = [{"type": "image", "source": {"type": "base64", "media_type": m,
+                                            "data": base64.b64encode(b).decode()}}
+               for b, m in images] + [{"type": "text", "text": prompt}]
+    msg = {"type": "user", "message": {"role": "user", "content": content}}
+    cmd = [_claude(), "-p", "--input-format", "stream-json",
+           "--output-format", "stream-json", "--verbose",
+           "--system-prompt", system, "--tools", "", "--setting-sources", "",
+           "--strict-mcp-config", "--no-session-persistence",
+           "--model", model or DEFAULT_MODEL]
+    with tempfile.TemporaryDirectory(prefix="kansei_llm_") as cwd:
+        try:
+            r = subprocess.run(cmd, input=json.dumps(msg) + "\n", capture_output=True,
+                               text=True, encoding="utf-8", errors="replace",
+                               timeout=timeout, cwd=cwd)
+        except subprocess.TimeoutExpired as e:
+            raise LLMError(f"claude -p timed out after {timeout}s") from e
+    if r.returncode != 0:
+        raise LLMError(f"claude -p exited {r.returncode}: {(r.stderr or r.stdout)[:400]}")
+    for line in r.stdout.splitlines():
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if ev.get("type") == "result":
+            if ev.get("is_error") or ev.get("subtype", "success") != "success":
+                raise LLMError(f"claude -p reported an error: {str(ev)[:400]}")
+            return (ev.get("result") or "").strip()
+    raise LLMError(f"no result in the CLI output: {r.stdout[-400:]}")
 
 
 def ask_json(prompt, **kw):

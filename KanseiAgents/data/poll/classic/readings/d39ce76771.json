@@ -1,0 +1,59 @@
+{
+  "id": "d39ce76771",
+  "root": "classic",
+  "poll_version": 1,
+  "positives": [
+    "p3"
+  ],
+  "negatives": [
+    "p1",
+    "p2",
+    "p4",
+    "p5"
+  ],
+  "notes": {
+    "p3": "this look like a vans product, find me more."
+  },
+  "means": [
+    "Vans-style canvas skate/deck sneaker",
+    "white or off-white canvas upper",
+    "low-top lace-up with vulcanized rubber sole and pinstripe foxing",
+    "minimal, timeless casual look",
+    "subtle tan/beige accents, metal eyelets"
+  ],
+  "not_means": [
+    "leather uppers",
+    "chunky cupsole court or retro running sneakers",
+    "big logos or bold contrast stripes",
+    "black or dark leather shoes",
+    "gum soles or dressy leather sneakers"
+  ],
+  "queries": {
+    "clean": [
+      "clean white canvas lace-up sneaker",
+      "clean low-top canvas skate shoe",
+      "clean white vulcanized canvas sneaker"
+    ],
+    "elegant": [
+      "elegant white canvas low-top sneaker",
+      "elegant off-white canvas deck shoe",
+      "elegant minimal canvas lace-up sneaker"
+    ],
+    "versatile": [
+      "versatile white canvas skate sneaker",
+      "versatile low-top canvas lace-up shoe",
+      "versatile off-white vulcanized canvas sneaker"
+    ],
+    "basic": [
+      "basic white canvas low-top sneaker",
+      "basic canvas skate shoe white",
+      "basic vulcanized canvas lace-up sneaker"
+    ],
+    "preppy": [
+      "preppy white canvas deck sneaker",
+      "preppy canvas lace-up shoe navy stripe",
+      "preppy off-white canvas boat-style sneaker"
+    ]
+  },
+  "created": "2026-11-06 01:19"
+}

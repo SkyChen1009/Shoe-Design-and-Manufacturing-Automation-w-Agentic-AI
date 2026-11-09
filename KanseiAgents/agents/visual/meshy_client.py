@@ -52,6 +52,10 @@ os.makedirs(MESH_DIR, exist_ok=True)
 TASKS_FILE = os.path.join(MESH_DIR, "_tasks.jsonl")   # submitted task ids
 
 BASE = "https://api.meshy.ai/openapi/v1/image-to-3d"
+# several views of one shoe (admin, 2026-11-03: the design plus its front, back
+# and outsole views, so the sole and the back are not guessed from one side)
+BASE_MULTI = "https://api.meshy.ai/openapi/v1/multi-image-to-3d"
+MULTI_MODEL = "meshy-7.1"   # the first image is the view the mesh is built facing
 TERMINAL = ("SUCCEEDED", "FAILED", "CANCELED")
 POLL_SECONDS = 5
 POLL_TIMEOUT = 900          # 15 min; generation is typically 1-3
@@ -105,6 +109,28 @@ def submit(image_bytes, mime="image/png", key=None, *,
     r = requests.post(BASE, headers=_headers(key), json=payload, timeout=60)
     if r.status_code >= 400:
         raise RuntimeError(f"meshy submit {r.status_code}: {r.text[:300]}")
+    return r.json().get("result") or r.json().get("id")
+
+
+def submit_multi(images, key=None, *, target_formats=("glb", "stl"), should_texture=True,
+                 should_remesh=True, target_polycount=60000, topology="triangle"):
+    """Create a multi-image-to-3D task from [(bytes, mime)], 1-4 views of one
+    shoe, the main one first. Sent as data URIs: no image is made public."""
+    key = key or load_key()
+    if not key:
+        raise RuntimeError("MESHY_API_KEY not found in environment or crawler/.env")
+    payload = {
+        "image_urls": [f"data:{m};base64,{base64.b64encode(b).decode()}" for b, m in images][:4],
+        "ai_model": MULTI_MODEL,
+        "target_formats": list(target_formats),
+        "should_texture": should_texture,
+        "should_remesh": should_remesh,
+        "target_polycount": target_polycount,
+        "topology": topology,
+    }
+    r = requests.post(BASE_MULTI, headers=_headers(key), json=payload, timeout=120)
+    if r.status_code >= 400:
+        raise RuntimeError(f"meshy multi submit {r.status_code}: {r.text[:300]}")
     return r.json().get("result") or r.json().get("id")
 
 
@@ -162,7 +188,7 @@ def find_task(digest):
     return hit
 
 
-def get(task_id, key=None, retries=4):
+def get(task_id, key=None, retries=4, base=BASE):
     """Fetch a task, tolerating transient network failure.
 
     A poll is a READ. Letting one failed read abort a paid generation was the
@@ -172,7 +198,7 @@ def get(task_id, key=None, retries=4):
     last = None
     for attempt in range(retries):
         try:
-            r = requests.get(f"{BASE}/{task_id}", headers=_headers(key), timeout=60)
+            r = requests.get(f"{base}/{task_id}", headers=_headers(key), timeout=60)
             if r.status_code >= 400:
                 raise RuntimeError(f"meshy get {r.status_code}: {r.text[:300]}")
             return r.json()
@@ -182,7 +208,7 @@ def get(task_id, key=None, retries=4):
     raise RuntimeError(f"meshy get failed after {retries} attempts: {last}")
 
 
-def wait(task_id, key=None, timeout=POLL_TIMEOUT, on_progress=None):
+def wait(task_id, key=None, timeout=POLL_TIMEOUT, on_progress=None, base=BASE):
     """Poll until terminal. Returns the finished task object.
 
     Transient poll failures are survivable and do NOT end the wait -- only the
@@ -193,7 +219,7 @@ def wait(task_id, key=None, timeout=POLL_TIMEOUT, on_progress=None):
     last, fails = None, 0
     while time.time() - started < timeout:
         try:
-            t = get(task_id, key)
+            t = get(task_id, key, base=base)
             fails = 0
         except RuntimeError as e:
             fails += 1
@@ -244,34 +270,43 @@ def download(task, fmt="stl", dest_dir=MESH_DIR, stem=None, retries=3):
 
 def generate(image_path, stem=None, formats=("glb", "stl"), key=None,
              verbose=True, resume=True):
-    """One asset -> mesh files on disk. Costs 30 credits.
+    """One asset -> mesh files on disk. Costs 30 credits. A list of paths
+    (the main view first, at most 4) goes to multi-image-to-3D instead.
 
     `resume` first checks whether a task was already submitted for this stem and
     is still usable. Re-submitting after a crash spends another 30 credits for a
     mesh that already exists.
     """
-    stem = stem or os.path.splitext(os.path.basename(image_path))[0]
-    with open(image_path, "rb") as f:
-        data = f.read()
+    paths = list(image_path) if isinstance(image_path, (list, tuple)) else [image_path]
+    base = BASE_MULTI if len(paths) > 1 else BASE
+    stem = stem or os.path.splitext(os.path.basename(paths[0]))[0]
+    datas = []
+    for p in paths:
+        with open(p, "rb") as f:
+            datas.append(f.read())
+    data = b"".join(datas)
     digest = image_digest(data)
 
     if resume:
         prior = find_task(digest)
         if prior:
             try:
-                t = get(prior, key)
+                t = get(prior, key, base=base)
                 if t.get("status") in ("PENDING", "IN_PROGRESS", "SUCCEEDED"):
                     if verbose:
                         print(f"  resuming task {prior} ({t.get('status')}) "
                               f"— same image, not re-submitting")
                     tid = prior
                     return _finish(tid, t, formats, stem, key, verbose,
-                                   already=True, digest=digest)
+                                   already=True, digest=digest, base=base)
             except Exception:
                 pass                      # unreachable prior task: submit fresh
 
-    mime = "image/png" if image_path.lower().endswith(".png") else "image/jpeg"
-    tid = submit(data, mime, key, target_formats=formats)
+    mimes = ["image/png" if p.lower().endswith(".png") else "image/jpeg" for p in paths]
+    if len(paths) > 1:
+        tid = submit_multi(list(zip(datas, mimes)), key, target_formats=formats)
+    else:
+        tid = submit(data, mimes[0], key, target_formats=formats)
     _remember(stem, tid, digest)          # BEFORE any wait: the credits are spent
     if verbose:
         print(f"  task {tid} submitted")
@@ -280,17 +315,17 @@ def generate(image_path, stem=None, formats=("glb", "stl"), key=None,
         if verbose:
             print(f"    {status} {prog}%")
 
-    t = wait(tid, key, on_progress=_p)
-    return _finish(tid, t, formats, stem, key, verbose)
+    t = wait(tid, key, on_progress=_p, base=base)
+    return _finish(tid, t, formats, stem, key, verbose, base=base)
 
 
-def _finish(tid, t, formats, stem, key, verbose, already=False, digest=None):
+def _finish(tid, t, formats, stem, key, verbose, already=False, digest=None, base=BASE):
     """Wait out a resumed task if needed, then download. Shared by both paths."""
     if t.get("status") in ("PENDING", "IN_PROGRESS"):
         def _p(status, prog):
             if verbose:
                 print(f"    {status} {prog}%")
-        t = wait(tid, key, on_progress=_p)
+        t = wait(tid, key, on_progress=_p, base=base)
     if t.get("status") != "SUCCEEDED":
         err = (t.get("task_error") or {}).get("message", "")
         raise RuntimeError(f"meshy task {tid} {t.get('status')}: {err}")
@@ -303,7 +338,7 @@ def _finish(tid, t, formats, stem, key, verbose, already=False, digest=None):
                 print(f"    ! {fmt}: {e}")
     return {"task_id": tid, "files": out,
             "credits": 0 if already else t.get("consumed_credits"),
-            "resumed": already, "digest": digest,
+            "resumed": already, "digest": digest, "multi_image": base == BASE_MULTI,
             "thumbnail": t.get("thumbnail_url")}
 
 

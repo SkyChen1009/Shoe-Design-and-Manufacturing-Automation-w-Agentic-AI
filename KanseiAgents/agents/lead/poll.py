@@ -16,6 +16,13 @@ DECISIONS (admin)
     Later sets are built automatically (they may spend money) and served
     without waiting for approval; set 1 of retro was approved by the admin.
     After MAX_SETS the poll stops and the user gets the general images.
+  * 2026-10-30: set 1 too is built by the Lead, the first time a user picks a
+    root that has none; the admin spot-checks it afterwards (`approved` stays
+    empty until then). Because nobody approves it first, two things are
+    measured, not left to Claude's pick: every poll image is one the vision
+    call itself says shows the root word (a title alone is not enough), and
+    set 1 is searched once per feature word of the root, so its five come
+    from as many different kinds of the root as there are (`kind`).
   * A user's picks are positives, the rest negatives. Claude turns the
     difference into a short reading (what the user means / does not mean) and
     writes the search queries for the root's five paths. The reading is
@@ -27,7 +34,7 @@ DECISIONS (admin)
 
 DATA  data/poll/<root>/
   manifest.json       {"root", "sets": [{n, dir, created, queries, approved,
-                       images: [{id, file, url, style, title, phash}]}]}
+                       kinds, images: [{id, file, url, style, title, phash, kind}]}]}
   set<n>/p1..p5.png   the five images of set n
   readings/<id>.json  one file per distinct answer
 """
@@ -53,6 +60,7 @@ import image_vetting as T  # noqa: E402
 
 POLL_SIZE = 5
 POOL_TARGET = 20        # vetted candidates to choose the five from
+PER_KIND = 4            # set 1: candidates searched for per feature word
 MAX_SETS = 5            # sets per root a user can page through
 POLL_QUERIES = ("{root} sneaker", "{root} shoe", "{root} sneaker product photo")
 _BUILDING = {}          # root -> lock: one set is built at a time per root
@@ -153,7 +161,7 @@ Hard rules:
 - Judge by how the shoe LOOKS. Product names can mislead: in sneaker retail
   "Retro" often just means a re-release (Air Jordan "Retro").
 
-Candidates:
+{kinds}Candidates:
 {block}
 
 Respond with ONLY JSON, no markdown: {{"chosen": [<numbers>]}}"""
@@ -166,6 +174,13 @@ not offer a near-repeat of any shoe in them.
 
 Earlier sets:
 {sets}
+"""
+
+KINDS_RULE = """
+Each candidate was found searching for one kind of "{root}" ("kind" below):
+{kinds}. Cover as many DIFFERENT kinds as you can -- one shoe per kind is the
+aim -- so every kind of "{root}" a shopper might mean is on offer.
+
 """
 
 NEXT_QUERIES_PROMPT = """A poll asks shoppers what "{root}" means to them, five
@@ -192,6 +207,32 @@ def _describe(sets):
     return "\n".join(f"set {s['n']}: " + " | ".join(
         f"{im.get('style') or '?'} [{(im.get('title') or '')[:50]}]" for im in s["images"])
         for s in sets)
+
+
+def _shows_root(c, root):
+    """The vision call itself says the shoe shows the root word -- a title
+    that merely contains it is not enough for a poll image (admin, 2026-10-30)."""
+    return root.lower() in [w.lower() for w in c.get("words_confirmed") or []]
+
+
+def _gather(root, client, used, hashes, ring, lines, queries, kinds=()):
+    """The candidate pool for a set: PER_KIND from each kind's own search
+    first (set 1: the root's feature words), so the pool spans the root's
+    kinds, then `queries` top it up. Only candidates that show the root."""
+    row = {"L1": root, "L2": "", "L3": ""}
+    pool = []
+    for kind in kinds:
+        got = T.fill_path(row, client, used, hashes, ring=ring, want=PER_KIND,
+                          queries=[f"{root} {kind} sneaker"], style=True, used_lines=lines)
+        pool += [dict(c, kind=kind) for c in got if _shows_root(c, root)]
+    for q in queries:
+        if len(pool) >= POOL_TARGET:
+            break
+        got = T.fill_path(row, client, used, hashes, ring=ring,
+                          want=POOL_TARGET - len(pool), queries=[q], style=True,
+                          used_lines=lines)
+        pool += [c for c in got if _shows_root(c, root)]
+    return pool
 
 
 def build(root, client=None, want_n=None):
@@ -222,9 +263,8 @@ def build(root, client=None, want_n=None):
                 [q.format(root=root) for q in POLL_QUERIES]
         else:
             queries = [q.format(root=root) for q in POLL_QUERIES]
-        row = {"L1": root, "L2": "", "L3": ""}
-        pool = T.fill_path(row, client, used, hashes, ring=ring, want=POOL_TARGET,
-                           queries=queries, style=True, used_lines=lines)
+        kinds = [] if earlier else features_of(root)
+        pool = _gather(root, client, used, hashes, ring, lines, queries, kinds)
         # every user sees these five: apply the Lead's measured checks (lessons.md)
         # before choosing, so a close-up never reaches the poll
         import review
@@ -238,11 +278,14 @@ def build(root, client=None, want_n=None):
                                f"need {POLL_SIZE}")
 
         block = "\n".join(f"{i}. {c.get('style') or '(no description)'}"
-                          f"   [title: {(c.get('title') or '')[:70]}]"
+                          + (f"   (kind: {c['kind']})" if c.get("kind") else "")
+                          + f"   [title: {(c.get('title') or '')[:70]}]"
                           for i, c in enumerate(pool, 1))
         rule = EARLIER_RULE.format(root=root, sets=_describe(earlier)) if earlier else ""
+        found = list(dict.fromkeys(c["kind"] for c in pool if c.get("kind")))
+        krule = KINDS_RULE.format(root=root, kinds=", ".join(found)) if found else ""
         out = llm.ask_json(SELECT_PROMPT.format(root=root, k=POLL_SIZE, block=block,
-                                                earlier=rule))
+                                                earlier=rule, kinds=krule))
         picked = [int(i) for i in (out.get("chosen") or []) if str(i).isdigit()
                   and 1 <= int(i) <= len(pool)]
         picked = list(dict.fromkeys(picked))[:POLL_SIZE]
@@ -251,16 +294,27 @@ def build(root, client=None, want_n=None):
         # answer -- either way a second shoe of a line already in the set is
         # passed over. The pool holds one shoe per known line already; this
         # also covers the top-up and any pool built another way.
-        seen, chosen = set(), []
+        # ONE SHOE PER KIND FIRST (set 1, admin 2026-10-30), measured the same
+        # way: a second shoe of a kind already in the set waits until no other
+        # kind is left to take.
+        seen, kinds_in, chosen, later = set(), set(), [], []
         for i in picked + [i for i in range(1, len(pool) + 1) if i not in picked]:
-            if len(chosen) >= POLL_SIZE:
-                break
+            kind = pool[i - 1].get("kind")
+            if kind and kind in kinds_in:
+                later.append(i)
+                continue
             line = acquire.model_line(pool[i - 1].get("title"))
             if line and line in seen:
                 continue
             seen.add(line)
+            kinds_in.add(kind)
             chosen.append(i)
-        picked = chosen
+        for i in later:
+            line = acquire.model_line(pool[i - 1].get("title"))
+            if not (line and line in seen):
+                seen.add(line)
+                chosen.append(i)
+        picked = chosen[:POLL_SIZE]
 
         final = set_dir(root, n)
         tmp = final + ".tmp"
@@ -273,11 +327,13 @@ def build(root, client=None, want_n=None):
             shutil.copy2(os.path.join(T.ASSETS, c["asset"]), os.path.join(tmp, fn))
             images.append({"id": f"p{k}", "file": fn, "url": c["url"],
                            "style": c.get("style", ""), "title": c.get("title", ""),
-                           "phash": c.get("phash", "")})
+                           "phash": c.get("phash", ""), "kind": c.get("kind", "")})
         shutil.rmtree(final, ignore_errors=True)
         os.replace(tmp, final)
         s = {"n": n, "dir": f"set{n}", "created": time.strftime("%Y-%m-%d %H:%M"),
-             "queries": queries, "approved": None, "images": images}
+             "queries": [f"{root} {k} sneaker" for k in kinds] + queries,
+             "kinds": sorted({im["kind"] for im in images if im["kind"]}),
+             "approved": None, "images": images}
         m["sets"].append(s)
         save_manifest(root, m)
         return s
@@ -292,21 +348,31 @@ def next_set(root, n):
 
 
 # ── 2. a user's reading ────────────────────────────────────────────────
-READ_PROMPT = """A shopper was shown {n} shoes, all described as "{root}", and
-asked which match what "{root}" means to them.
+# THE PICKS ARE SEEN (admin, 2026-11-04): the reading and its search queries
+# were written from each poll image's one-line text description, so nothing
+# that wrote a query had looked at the shoes the user chose. The images now go
+# in first -- the user's picks are the few-shot examples of what to search for.
+READ_PROMPT = """A shopper paged through shoes, all described as "{root}", and
+picked the ones that match what "{root}" means to them. The images above: the
+first {n_pos} are the ones they CHOSE, the other {n_neg} some they saw and did
+NOT choose, in this order.
 
-CHOSEN:
+CHOSEN (text notes, same order):
 {pos}
-
-NOT CHOSEN:
+{words}
+NOT CHOSEN (text notes, same order):
 {neg}
 
 1. In a few short phrases, what does "{root}" mean to this shopper, and what
-   does it not mean? Judge only from the difference between the two groups.
+   does it not mean? Judge from what you SEE differ between the two groups --
+   colours, materials, sole, silhouette, details -- the notes only help.
+   The shopper's own words on a pick, when given, weigh most: what they say
+   they see in it is what they mean.
 2. For each feature word below, write 3 short image-search queries (3-7 words
-   each) that would find shoes that are "{root}" in THIS shopper's sense AND
-   clearly show the feature word. Always include the feature word and the
-   word "sneaker" or "shoe". No brand names.
+   each) that would find shoes like the CHOSEN ones -- their colours,
+   materials and kind of shoe as you see them -- that are "{root}" in THIS
+   shopper's sense AND clearly show the feature word. Always include the
+   feature word and the word "sneaker" or "shoe". No brand names.
 
 Feature words: {features}
 
@@ -320,39 +386,109 @@ def features_of(root):
         return [r["L2"] for r in csv.DictReader(f) if r["L1"] == root]
 
 
-def reading_id(root, version, picked):
+def reading_id(root, version, picked, notes=None):
     raw = f"{root}|v{version}|{','.join(sorted(picked))}"
+    if notes:      # the user's words on the picks (admin 2026-11-05): another reading
+        raw += "|" + json.dumps(notes, sort_keys=True, ensure_ascii=False)
     return hashlib.sha1(raw.encode()).hexdigest()[:10]
 
 
-def read(root, picked, n=1):
-    """Turn a user's picks on set n into a reading. Cached: the same picks on
-    the same set always give the same reading, so users who answer alike
-    share it."""
-    m = get_set(root, n)
-    if not m:
-        raise ValueError(f"{root!r} has no poll set {n}")
-    ids = {im["id"] for im in m["images"]}
-    picked = sorted(set(picked) & ids)
+def clean_notes(notes, picked):
+    """The user's words on their picks (developer mode, admin 2026-11-05):
+    {image id: text}, only picked ids, empty ones dropped."""
+    return {str(k): str(v).strip()[:300] for k, v in (notes or {}).items()
+            if str(k) in set(picked) and str(v).strip()}
+
+
+NEG_MAX = 5     # not-chosen images shown with the picks (admin 2026-11-06:
+                # "沒選的僅需挑選其中五個作為few-shot")
+
+
+def pick_ref(i, n=1):
+    """A poll image id -> (set, image id). "2:p3" is p3 of set 2 (picks across
+    sets, admin 2026-11-06); a bare "p3" is of set `n` (readings before)."""
+    i = str(i)
+    if ":" in i:
+        k, pid = i.split(":", 1)
+        return int(k), pid
+    return int(n or 1), i
+
+
+def pick_file(root, i, n=1):
+    k, pid = pick_ref(i, n)
+    return os.path.join(set_dir(root, k), f"{pid}.png")
+
+
+def _negatives(root, picked, seen):
+    """At most NEG_MAX images the user saw and did not choose: from the sets
+    they picked in first (a choice beside its neighbours says most), then the
+    other sets they paged through, one from each set in turn."""
+    sets = sorted({pick_ref(i)[0] for i in picked})
+    sets += [k for k in sorted({int(x) for x in seen or []}) if k not in sets]
+    pools = []
+    for k in sets:
+        m = get_set(root, k)
+        if m:
+            pools.append([f"{k}:{im['id']}" for im in m["images"] if f"{k}:{im['id']}" not in picked])
+    out = []
+    while len(out) < NEG_MAX and any(pools):
+        for q in pools:
+            if q and len(out) < NEG_MAX:
+                out.append(q.pop(0))
+    return out
+
+
+def _info(root, i):
+    k, pid = pick_ref(i)
+    return next(im for im in get_set(root, k)["images"] if im["id"] == pid)
+
+
+def read(root, picked, n=1, notes=None, seen=None):
+    """Turn a user's picks into a reading. Picks may come from any of the
+    root's sets ("2:p3"; a bare "p3" is of set `n`). With them, Claude sees
+    at most NEG_MAX of the images the user saw and did not choose (`seen`:
+    the sets they paged through). Cached: the same picks, the same not-chosen
+    and the same words give the same reading, so users who answer alike share
+    it. `notes`: the user's own words on a pick (admin 2026-11-05: "若使用者對圖
+    片的理解有想要補充的，可以在選擇某張圖片之後進行文字的說明") -- given to
+    Claude with the images, kept in the reading for the Translator's
+    few-shot."""
+    ok = []
+    for i in picked:
+        k, pid = pick_ref(i, n)
+        m = get_set(root, k)
+        if m and pid in {im["id"] for im in m["images"]}:
+            ok.append(f"{k}:{pid}")
+    picked = sorted(set(ok), key=lambda x: pick_ref(x))
     if not picked:
-        raise ValueError("no images picked -- show the next set instead")
-    rid = reading_id(root, n, picked)
+        raise ValueError("no images picked")
+    notes = clean_notes({f"{pick_ref(k, n)[0]}:{pick_ref(k, n)[1]}": v
+                         for k, v in (notes or {}).items()}, picked)
+    neg_ids = _negatives(root, picked, seen)
+    rid = reading_id(root, "x", picked + ["-" + x for x in neg_ids], notes)
     p = os.path.join(root_dir(root), "readings", rid + ".json")
     if os.path.exists(p):
         with open(p, encoding="utf-8") as f:
             return json.load(f)
 
-    pos = [im for im in m["images"] if im["id"] in picked]
-    neg = [im for im in m["images"] if im["id"] not in picked]
+    pos = [_info(root, i) for i in picked]
+    neg = [_info(root, i) for i in neg_ids]
     feats = features_of(root)
     out = llm.ask_json(READ_PROMPT.format(
-        n=len(m["images"]), root=root, features=", ".join(feats),
+        n_pos=len(pos), n_neg=len(neg), root=root,
+        features=", ".join(feats),
         pos="\n".join(f"- {im['style']}" for im in pos),
-        neg="\n".join(f"- {im['style']}" for im in neg) or "- (none)"))
+        words=("\nTHE SHOPPER'S OWN WORDS on their picks (pick number in the chosen order):\n"
+               + "\n".join(f"- chosen #{j + 1}: {notes[i]}"
+                           for j, i in enumerate(picked) if i in notes) + "\n")
+              if notes else "",
+        neg="\n".join(f"- {im['style']}" for im in neg) or "- (none)"),
+        images=_images(root, picked + neg_ids))
     queries = {f: [q for q in (out.get("queries") or {}).get(f, []) if q][:3]
                for f in feats}
-    r = {"id": rid, "root": root, "poll_version": n,
-         "positives": picked, "negatives": [im["id"] for im in neg],
+    r = {"id": rid, "root": root, "poll_version": pick_ref(picked[0])[0],
+         "positives": picked, "negatives": neg_ids, "notes": notes,
+         "sets_seen": sorted({pick_ref(i)[0] for i in picked + neg_ids}),
          "means": out.get("means") or [], "not_means": out.get("not_means") or [],
          "queries": queries, "created": time.strftime("%Y-%m-%d %H:%M")}
     os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -362,10 +498,9 @@ def read(root, picked, n=1):
 
 
 def _images(root, ids, n=1):
-    d = set_dir(root, n)
     out = []
     for i in ids:
-        fn = os.path.join(d, f"{i}.png")
+        fn = pick_file(root, i, n)
         if os.path.exists(fn):
             with open(fn, "rb") as f:
                 out.append((f.read(), "image/png"))
@@ -456,9 +591,11 @@ if __name__ == "__main__":
             print(f"built set {s['n']}: queries {s['queries']}")
     if len(a) >= 2 and a[0] in ("build", "show"):
         for s in (load_manifest(a[1]) or {"sets": []})["sets"]:
-            print(f"set {s['n']}  approved={bool(s.get('approved'))}")
+            print(f"set {s['n']}  approved={bool(s.get('approved'))}"
+                  + (f"  kinds={','.join(s['kinds'])}" if s.get("kinds") else ""))
             for im in s["images"]:
-                print(f"  {im['id']}  {im['style']}   [{im.get('title', '')[:50]}]")
+                print(f"  {im['id']}  {im.get('kind') or '-':12} {im['style']}"
+                      f"   [{im.get('title', '')[:50]}]")
     elif len(a) >= 4 and a[0] == "read":
         r = read(a[1], a[3:], int(a[2]))
         print(json.dumps(r, indent=2))

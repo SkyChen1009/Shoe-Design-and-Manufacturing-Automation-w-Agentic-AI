@@ -1,0 +1,56 @@
+{
+  "id": "1d9758520a",
+  "root": "minimal",
+  "poll_version": 1,
+  "positives": [
+    "p1"
+  ],
+  "negatives": [
+    "p2",
+    "p3",
+    "p4",
+    "p5"
+  ],
+  "means": [
+    "lightweight athletic build",
+    "breathable mesh upper",
+    "flexible, barely-there feel",
+    "dark/black, understated sporty look",
+    "minimal in weight and structure, not just looks"
+  ],
+  "not_means": [
+    "clean white aesthetic",
+    "classic low-top lifestyle sneaker",
+    "leather, canvas, or suede uppers",
+    "visually simple fashion design",
+    "high-top or textured styling"
+  ],
+  "queries": {
+    "flexible": [
+      "flexible black mesh running shoe",
+      "flexible lightweight athletic mesh sneaker",
+      "black flexible sole training sneaker"
+    ],
+    "smooth": [
+      "smooth black knit mesh sneaker",
+      "smooth seamless lightweight running shoe",
+      "black smooth sock-like athletic shoe"
+    ],
+    "sleek": [
+      "sleek black mesh running sneaker",
+      "sleek lightweight athletic training shoe",
+      "sleek black breathable knit sneaker"
+    ],
+    "streamlined": [
+      "streamlined black mesh running shoe",
+      "streamlined lightweight athletic knit sneaker",
+      "streamlined low-profile black training shoe"
+    ],
+    "light": [
+      "light black mesh running sneaker",
+      "ultra light athletic training shoe",
+      "light breathable black knit sneaker"
+    ]
+  },
+  "created": "2026-11-04 13:05"
+}

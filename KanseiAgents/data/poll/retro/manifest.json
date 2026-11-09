@@ -111,6 +111,177 @@
           "phash": "ee91423f916a9dd0"
         }
       ]
+    },
+    {
+      "n": 3,
+      "dir": "set3",
+      "created": "2026-10-29 16:15",
+      "queries": [
+        "1980s retro white leather court sneaker",
+        "retro metallic silver futuristic sneaker",
+        "pastel retro corduroy slip-on sneaker"
+      ],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://static.nike.com/a/images/t_web_pdp_936_v2/f_auto,u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/fc2ad289-e55b-4a23-ae27-ca4c7eb850e6/WMNS+NIKE+AIR+MAX+MUSE.png",
+          "style": "futuristic, chunky, black, silver, mesh, rubber, athletic",
+          "title": "Nike Women's Air Max Muse - Black | Metallic Silver / 7.5",
+          "phash": "ea84957b62c41f1b"
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://image-cdn.hypb.st/https%3A%2F%2Fbae.hypebeast.com%2Ffiles%2F2020%2F04%2Fnike-daybreak-sail-release-date-price-6.jpg?q=90&w=800&cbr=1&fit=max",
+          "style": "retro, low-top, multi-color, textile, casual, lightweight",
+          "title": "Nike's New Daybreak Features Pastel Corduroy | Hypebae",
+          "phash": "bfc1c03e97e1489c"
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://editorialist.com/thumbnail/600/2024/10/032/875/917/32875917~corduroy%20tan_0.webp?width=600&quality=60",
+          "style": "slip-on, canvas, beige, low-profile, casual, skate-inspired",
+          "title": "Vans Reissue 98 Slip-On Sneakers In Corduroy Tan - 70% Off | Editorialist",
+          "phash": "aae2950d6ae29f25"
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://www.paperkrane.com.au/cdn/shop/files/MINTY_LOWS_DETAILS.png?v=1784696930&width=533",
+          "style": "casual, low-top, leather, pastel colors, textured details",
+          "title": "ALL PK SHOES \u2013 PaperKrane",
+          "phash": "bbc3ed3a9268c42c"
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://p448.com/cdn/shop/files/S26MONZA29-W_MILLE-GREY_ECL01_bb6995c7-4c50-43aa-ac33-0ed596c94289.jpg?v=1783482590&width=3362",
+          "style": "low-top, canvas material, beige color, gum sole",
+          "title": "Monza Corduroy - Cream - Women's Sneaker | P448 \u2013 P448\u00ae",
+          "phash": "bfc03a3bc03ec16a"
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "dir": "set4",
+      "created": "2026-11-06 01:37",
+      "queries": [
+        "retro 80s metallic silver high-top sneaker",
+        "retro translucent jelly Y2K sneaker",
+        "retro denim patchwork platform sneaker"
+      ],
+      "kinds": [],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://www.reebok.com/cdn/shop/files/100272227_SLC_eCom.jpg?v=1786622125",
+          "style": "high-top, metallic, retro, athletic, white, black, gum sole",
+          "title": "Reebok Women's Freestyle Hi Shoes, Size: 6.5, Silver",
+          "phash": "bb91c46e31916aa7",
+          "kind": ""
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://www.shoebacca.com/cdn/shop/files/ALIVEHIGH6-040_3l.jpg?v=1792808832",
+          "style": "high-top, glitter, silver, white, casual, lace-up, sporty",
+          "title": "Vintage Havana Womens Alive Metallic Glitter High Top Sneakers Silver 6.5 Casual",
+          "phash": "eac99536e2ca4af0",
+          "kind": ""
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://images.footlocker.com/is/image/EBFL2/10258947?wid=500&hei=500",
+          "style": "high-top, white leather, retro design, gum sole",
+          "title": "80's High Tops | Foot Locker",
+          "phash": "83007ffff890812f",
+          "kind": ""
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://i.ebayimg.com/images/g/CwUAAOSw1SxjvvdB/s-l1200.png",
+          "style": "high-top, canvas, blue, patchwork, chunky sole, casual",
+          "title": "Womens Converse Chuck Taylor All Star Hi Lugged Sneaker - Denim Patchwork - Size 7 | In St",
+          "phash": "ea95956acd0d3496",
+          "kind": ""
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://img4.dhresource.com/webp/m/0x0/f3/albu/bw/h/29/040f111e-aef8-4184-9cc1-634fed269807.jpg",
+          "style": "chunky silhouette, denim and suede materials, bright colors",
+          "title": "Classic Retro Patchwork Platform Sneakers, Chunky Casual Running Shoes with  Double Laces ",
+          "phash": "ef84c8c69e3962c9",
+          "kind": ""
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "dir": "set5",
+      "created": "2026-11-06 01:38",
+      "queries": [
+        "retro nylon racing sneaker thin sole",
+        "retro trail hiking sneaker earthy tones",
+        "Y2K retro translucent jelly sneaker"
+      ],
+      "kinds": [],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://thekit.wolverineworldwide.com/match/media_lookup/S101837-1003_1/?preset=dw-pdp-mobile",
+          "style": "retro, low-top, mesh, suede, white, gum sole",
+          "title": "Women's Racer 80 Heritage Lifestyle Sneakers by Saucony",
+          "phash": "ab90c46f91e95e94",
+          "kind": ""
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://www.prokeds1949.com/cdn/shop/files/RACER77_biancorossoblu_01.jpg?v=1759152297&width=1500",
+          "style": "retro, low-top, suede, leather, white, red, blue, casual",
+          "title": "Racer 77 in white and red/blue nylon - 40",
+          "phash": "bbc0c83ec13b36c5",
+          "kind": ""
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://cdn.media.amplience.net/i/rb/RP6726F520P-490-E/Ultra-Slim-Retro-Runner-490?$large$&fmt=auto",
+          "style": "sneaker, suede, cream, burgundy, low-top, retro, casual",
+          "title": "rag & bone Ultra Slim Retro Runner Sneakers | Roux Morello",
+          "phash": "bdd3c10e933c1a69",
+          "kind": ""
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://media.neimanmarcus.com/f_auto,q_auto:low,ar_4:5,c_fill,dpr_2.0,w_790/01/nm_4822704_100106_m",
+          "style": "black and white, low-top, suede and leather, retro silhouette",
+          "title": "rag & bone Slim Retro Runner Sneaker Sneakers | Black",
+          "phash": "af91d04e2fb1d04e",
+          "kind": ""
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://image.celine.com/asset/96fcbcc1-06d4-4db8-8919-3fa9fe10282b/364365257C-01VA_1_FALL25_W.tif?V3&im=Resize=(800)",
+          "style": "retro, low-top, suede, leather, cream, grey, casual",
+          "title": "RACER SNEAKER IN NYLON, SUEDE CALFSKIN AND CALFSKIN - VANILLA | CELINE",
+          "phash": "afd0c82fd04e37e0",
+          "kind": ""
+        }
+      ]
     }
   ]
 }

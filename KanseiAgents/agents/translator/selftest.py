@@ -478,7 +478,7 @@ for _ag in _sk.all_agents():
         _missing = sorted(c for c in _cited if c not in _code and c not in
                           ("overrides.json", "manifest.json", "SKILL.md", "lessons.md"))
         eq(f"{_ag}/{_folder}: every cited file exists", _missing, [])
-eq("eight skills across five agents", (_n, len(_sk.all_agents())), (8, 5))
+eq("nine skills across five agents", (_n, len(_sk.all_agents())), (9, 5))
 # the numbers the skills state are the numbers the code uses
 import aggregate as _ag_m, diversity as _dv_m, review as _rv_m, poll as _pl_m
 eq("skill numbers match code",

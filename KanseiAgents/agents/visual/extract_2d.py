@@ -101,6 +101,29 @@ the bottom of the near-side sole.
 
 COMPONENTS = ("sole", "toe_box", "eyelet", "counter", "upper", "vamp")
 
+# APPEARANCE IS REQUIRED, NUMBERS ARE NOT (admin, 2026-11-04: "直到可以把每個部件
+# 的形狀、顏色、材質都提取出來為止，其餘數值的參數非必要提取"). A photo whose
+# proportions cannot be measured (a pair, readings out of order) still gives
+# its six components' shape, material and colour -- the black pair of
+# 2026-11-04 had all 18 and was dropped for its numbers only, and the design
+# took the colours of another user's light-blue shoe. So a landmark failure no
+# longer ends the extraction, and what is missing is counted, not judged.
+APPEARANCE = tuple(f"{c}.{f}" for c in COMPONENTS for f in ("shape", "texture", "color"))
+_UNSEEN = ("not visible", "unknown", "n/a", "unclear", "hidden", "cannot", "not shown",
+           "none visible", "obscured")
+
+
+def appearance_gaps(params):
+    """The appearance fields (6 components x shape, texture = material, colour)
+    an extraction lacks: empty, or a value saying it could not be seen. "none"
+    (no eyelets on a slip-on) is a description, not a gap."""
+    out = []
+    for k in APPEARANCE:
+        v = str((params or {}).get(k) or "").strip().lower()
+        if not v or v in ("-", "?") or any(w in v for w in _UNSEEN):
+            out.append(k)
+    return out
+
 # Parameters that need a second viewpoint. Returned null, never estimated.
 NEEDS_OTHER_VIEW = {
     "global.shoe_width", "sole.rocker_curvature_width", "toe_box.toe_box_width",
@@ -427,6 +450,40 @@ Respond with ONLY JSON, no markdown:
  "vamp_seam_count":,"perforation_density":""}"""
 
 
+def descriptors(client, data, tries=3):
+    """The six components' shape / texture / colour and the counts, straight
+    from the image -- they are not measurements. The call is repeated while
+    an appearance field is still missing (a bad JSON reply, an empty field);
+    what stays missing is reported by `appearance_gaps`."""
+    best = {}
+    for _ in range(tries):
+        try:
+            desc = _call(client, DESCRIPTOR_PROMPT, data, "image/png", 900)
+        except Exception:
+            continue
+        params = {}
+        comps = desc.get("components") or {}
+        for c in COMPONENTS:
+            e = comps.get(c) or {}
+            for field in ("shape", "texture", "color"):
+                v = str(e.get(field, "")).strip()
+                if v:
+                    params[f"{c}.{field}"] = v
+        for src, dst in (("eyelet_pair_count", "eyelet.pair_count"),
+                         ("lacing_pattern", "eyelet.lacing_pattern"),
+                         ("upper_panel_count", "upper.panel_count"),
+                         ("vamp_seam_count", "vamp.seam_count"),
+                         ("perforation_density", "upper.perforation_density")):
+            v = desc.get(src)
+            if v not in (None, ""):
+                params[dst] = v
+        if not best or len(appearance_gaps(params)) < len(appearance_gaps(best)):
+            best = params
+        if not appearance_gaps(best):
+            break
+    return best
+
+
 def _call(client, prompt, image_bytes, mime, max_tokens, model=None):
     b64 = base64.b64encode(image_bytes).decode()
     r = client.chat.completions.create(
@@ -712,8 +769,18 @@ def extract(asset_path, client, use_cache=True, view="near"):
             continue
         runs.append(r)
     if not runs:
-        raise ValueError("every landmark reading violated physical ordering: "
-                         + "; ".join(rejected[0] if rejected else ["no response"]))
+        # no proportions -- the appearance is still read (admin, 2026-11-04)
+        out = {"asset": os.path.basename(asset_path), "view": view,
+               "bbox": box, "facing": sil["facing"],
+               "numbers_failed": "every landmark reading violated physical ordering: "
+                                 + "; ".join(rejected[0] if rejected else ["no response"]),
+               "readings_accepted": 0, "readings_rejected": rejected,
+               "parameters": descriptors(client, data),
+               "unavailable_needs_other_view": sorted(NEEDS_OTHER_VIEW),
+               "extract_version": EXTRACT_VERSION}
+        with open(cpath, "w", encoding="utf-8") as f:
+            json.dump(out, f, indent=2)
+        return out
 
     lm, lm_spread = _median_landmarks(runs)
     lm.update(ground_y=sil["ground_y"], toe_x=sil["toe_x"], heel_x=sil["heel_x"])
@@ -745,7 +812,6 @@ def extract(asset_path, client, use_cache=True, view="near"):
         boxes["_ground_v"] = 1.0
         break
 
-    desc = _call(client, DESCRIPTOR_PROMPT, data, "image/png", 900)
     params, why = derive_from_boxes(boxes, aspect) if boxes else ({}, {})
     lm_params, lm_why, g = derive(lm, box)
     # boxes win where both produce a value: a box edge is a measurement of the
@@ -754,22 +820,7 @@ def extract(asset_path, client, use_cache=True, view="near"):
         params.setdefault(k, v)
         why.setdefault(k, lm_why.get(k, "") + " (landmark fallback)")
 
-    # descriptors and counts straight through -- they are not measurements
-    comps = desc.get("components") or {}
-    for c in COMPONENTS:
-        e = comps.get(c) or {}
-        for field in ("shape", "texture", "color"):
-            v = str(e.get(field, "")).strip()
-            if v:
-                params[f"{c}.{field}"] = v
-    for src, dst in (("eyelet_pair_count", "eyelet.pair_count"),
-                     ("lacing_pattern", "eyelet.lacing_pattern"),
-                     ("upper_panel_count", "upper.panel_count"),
-                     ("vamp_seam_count", "vamp.seam_count"),
-                     ("perforation_density", "upper.perforation_density")):
-        v = desc.get(src)
-        if v not in (None, ""):
-            params[dst] = v
+    params.update(descriptors(client, data))
 
     masks = component_masks(mask, box, {k: _num(v) for k, v in lm.items()})
     seg_dir = os.path.join(OVERLAY, os.path.splitext(os.path.basename(asset_path))[0])

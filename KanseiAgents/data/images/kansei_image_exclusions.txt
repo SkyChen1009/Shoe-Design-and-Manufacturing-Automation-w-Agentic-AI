@@ -41,3 +41,39 @@ https://m.media-amazon.com/images/I/612BG7p8vwL._AC_UY900_.jpg
 
 # lead review 2026-10-28 retro/chic: cut_off_at_right(aspect 0.96)
 https://m.media-amazon.com/images/I/61S5fNQUffL._AC_UY900_.jpg
+
+# lead review 2026-10-30 retro/slim: cut_off_at_left+right(aspect 1.12)
+https://images.quince.com/6If6hKT6JxVt9MNZW9waRX/9b9c448862abee81ffb3634554e1b056/W--410-BLA-221_EDITED.jpg?w=1600&q=50&h=2000&reqOrigin=website-ssr
+
+# rejected in the UI 2026-11-03 on fashionable/futuristic
+d7b9d5ee
+
+# rejected in the UI 2026-11-03 on fashionable/futuristic
+d7b9d5ee
+
+# rejected in the UI 2026-11-04 on minimal/streamlined
+59691b5912d493d5669b4c56bba89b3bb9c5382d.png
+
+# rejected in the UI 2026-11-04 on fashionable/futuristic
+d7b9d5ee4d7a578067a72153d75093e8b6fa3c09.png
+
+# rejected in the UI 2026-11-04 on minimal/light
+c695281594c88ee082f680f3def791d532598c65.png
+
+# rejected in the UI 2026-11-04 on minimal/light
+c695281594c88ee082f680f3def791d532598c65.png
+
+# rejected in the UI 2026-11-04 on minimal/light
+https://m.media-amazon.com/images/I/61Y3yHTZxnL._AC_UY900_.jpg
+
+# rejected in the UI 2026-11-04 on minimal/light
+df5eb791fce379bb54de339ed3363bcdba5756b2.png
+
+# rejected in the UI 2026-11-04 on retro/vintage
+b0d4dccf1f9870a12a3d452f77cf9b2e88835eb2.png
+
+# rejected in the UI 2026-11-05 on retro/vintage
+/asset/f78e7af62b63f9d81518916190224cad0bf69cfe.png
+
+# rejected in the UI 2026-11-05 on retro/chic
+/asset/bb3f5495f999385b58978af8bd75d6e29792b642.png

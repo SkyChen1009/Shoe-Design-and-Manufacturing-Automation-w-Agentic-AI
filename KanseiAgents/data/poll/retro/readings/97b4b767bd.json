@@ -1,0 +1,56 @@
+{
+  "id": "97b4b767bd",
+  "root": "retro",
+  "poll_version": 1,
+  "positives": [
+    "p1",
+    "p2"
+  ],
+  "negatives": [
+    "p3",
+    "p4",
+    "p5"
+  ],
+  "means": [
+    "classic heritage sneaker silhouette",
+    "bold, saturated colors like black, red, and blue",
+    "smooth leather or classic athletic materials",
+    "gum sole and lace-up details",
+    "clean, simple, uncluttered design"
+  ],
+  "not_means": [
+    "high-top basketball styling",
+    "muted or pastel tones like grey, pink, beige",
+    "suede and mesh paneling",
+    "busy patterns or graphic prints",
+    "modern performance-basketball look"
+  ],
+  "queries": {
+    "chunky": [
+      "chunky black leather gum sole sneaker",
+      "chunky retro red blue sneaker",
+      "chunky low-top leather lace-up sneaker"
+    ],
+    "vintage": [
+      "vintage black leather gum sole sneaker",
+      "vintage red blue running sneaker",
+      "vintage low-top leather lace-up shoe"
+    ],
+    "chic": [
+      "chic black leather gum sole sneaker",
+      "chic retro low-top leather sneaker",
+      "chic red blue retro sneaker"
+    ],
+    "slim": [
+      "slim black leather gum sole sneaker",
+      "slim retro red blue sneaker",
+      "slim low-top leather lace-up shoe"
+    ],
+    "colorful": [
+      "colorful red blue retro sneaker",
+      "colorful primary color leather sneaker",
+      "colorful retro low-top gum sole shoe"
+    ]
+  },
+  "created": "2026-10-30 02:21"
+}

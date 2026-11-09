@@ -1,0 +1,56 @@
+{
+  "id": "3ff6d29b12",
+  "root": "retro",
+  "poll_version": 1,
+  "positives": [
+    "p2",
+    "p3"
+  ],
+  "negatives": [
+    "p1",
+    "p4",
+    "p5"
+  ],
+  "means": [
+    "athletic sporty sneaker look",
+    "colorful contrast accents (blue, pink)",
+    "bright or two-tone colorways",
+    "basketball or court-inspired heritage",
+    "mixed athletic materials like leather and mesh"
+  ],
+  "not_means": [
+    "all-black or monochrome dark shoes",
+    "muted neutral earth tones like beige or gum",
+    "plain casual everyday styling",
+    "suede or casual lace-up dress-casual look",
+    "busy patterned high-tops"
+  ],
+  "queries": {
+    "chunky": [
+      "chunky retro sneaker colorful accents",
+      "chunky basketball sneaker pink accents",
+      "chunky retro athletic shoe two-tone"
+    ],
+    "vintage": [
+      "vintage basketball sneaker colorful accents",
+      "vintage athletic sneaker red blue",
+      "vintage court sneaker contrast colors"
+    ],
+    "chic": [
+      "chic retro sneaker pastel accents",
+      "chic grey pink athletic sneaker",
+      "chic retro court shoe colorful trim"
+    ],
+    "slim": [
+      "slim retro running sneaker colorful",
+      "slim low-top sneaker contrast accents",
+      "slim athletic shoe red blue retro"
+    ],
+    "colorful": [
+      "colorful retro basketball sneaker",
+      "colorful low-top athletic sneaker accents",
+      "colorful retro running shoe leather mesh"
+    ]
+  },
+  "created": "2026-10-30 11:26"
+}

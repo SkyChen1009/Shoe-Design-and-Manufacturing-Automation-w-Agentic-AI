@@ -9,8 +9,8 @@ description: Decide whether a step may run on its own or needs the admin, by who
 
 ## Two roles (admin decision, 2026-10-28)
 
-- **admin** — the project owner. Sets the rules, chooses words, approves
-  poll set 1, decides anything that changes the framework.
+- **admin** — the project owner. Sets the rules, chooses words,
+  spot-checks poll sets, decides anything that changes the framework.
 - **user** — an end user of the UI. Picks a root, answers the poll, picks
   features, asks for a design. Never asked to approve spending.
 
@@ -22,19 +22,23 @@ description: Decide whether a step may run on its own or needs the admin, by who
   five paths, the UI's replace button, a poll pool.
 - The Lead's repair loop (`work-review`, up to 3 rounds) and extra search
   rounds.
-- Building the next poll set when a user picks none, and prefetching it.
+- Building the next poll set of a root (up to `MAX_SETS`), added to the Your take page when done.
+- Building poll **set 1** the first time a user picks a root without one
+  (admin, 2026-10-30), once: the admin spot-checks it afterwards. A failed
+  build is not retried on its own; that needs the admin.
 - SD scoring after a fill.
 - Re-deciding cached judgements, measurements, offline tests, page rebuilds.
 
 ## Ask the admin first
 
 - Changing the vocabulary (a swap) or a rule.
-- A new poll **set 1** for a root (what every user sees first).
+- Building set 1 again after it failed.
 - Removing data the admin chose (words, approved sets).
 - Anything outside the list above that spends money.
 
 State what will run, roughly what it costs, and what it changes. One approval
-covers that one action, not later ones.
+covers that one action, not later ones. The same open request is asked once
+(`request_approval` returns the earlier one).
 
 ## Spend as little as possible
 
@@ -56,6 +60,7 @@ covers that one action, not later ones.
 | a user clicks **replace** again and again | each click is a new fill, up to 3 rounds × 20 candidates | **no** |
 | a user clicks **design** again and again | each click is a new generated image, plus extraction of 6 exemplars with gpt-4o the first time | **no** |
 | a user clicks **mesh** | 30 Meshy credits each; the credit balance is finite | **no** |
+| the cavity fails a design's mesh | the Mesh agent makes another design and mesh (an image + 30 Meshy credits each) until one passes, with no cap (admin 2026-11-03) | **no** |
 | many different answers | up to 31 pick combinations × 5 sets × 5 roots readings, each ~US$0.1–0.5 | yes, but large |
 | a hard word under a reading | ~40 vision calls per path, × 3 repair rounds | yes |
 | a deployed server with no login | anyone who reaches it can trigger all of the above | **no** |

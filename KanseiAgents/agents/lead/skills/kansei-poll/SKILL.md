@@ -1,6 +1,6 @@
 ---
 name: kansei-poll
-description: Learn what a kansei root means to THIS user from five-image poll sets shown in one fixed order, turn the picks into a reading, and have the root's five paths filled with images that match it. Use when a user picks a root, answers a poll set, picks none of it, or a poll set has to be built.
+description: Learn what a kansei root means to THIS user from five-image poll sets shown in one fixed order behind a slider, turn the picks into a reading, and have the root's five paths filled with images that match it. Use when a user picks a root, answers the poll, or a poll set has to be built.
 ---
 
 # Kansei poll
@@ -11,28 +11,44 @@ description: Learn what a kansei root means to THIS user from five-image poll se
 ## Poll sets — several per root, one order for everyone (admin, 2026-10-28)
 
 - A root has up to `MAX_SETS` (5) sets of five images, kept in a fixed order.
-  Every user starts at set 1; a user who picks **none** is shown the next set.
   The order never depends on who answered before, so all users see the same
   sets in the same order.
-- After the last set the poll stops and the features show general images.
-- Set 1 is built by the admin and approved before users see it
-  (`approved: {by: "admin", date, version}`; retro's was approved 2026-10-28).
+- **One page per set behind a slider** (admin 2026-11-06: "以拉桿的方式往右邊
+  延伸讓使用者可以選擇"): every set built so far is on the page at once; the
+  slider (or the arrows, or a swipe) turns one set at a time. The user picks
+  across the sets; there is **no "None of these"** — at least one pick to
+  continue. Pick ids are `set:image` (`2:p3`).
+- All five roots had their five sets built on 2026-11-06, so nobody waits; a
+  new root still builds them one by one, each added to the page when done.
+- **Set 1 is built by the Lead** (admin, 2026-10-30; until then the admin
+  built and approved it — retro's was approved 2026-10-28). The first user to
+  pick a root without a poll sees "preparing the question for this word" and
+  gets set 1 when it is built (a few minutes); a second user meanwhile waits
+  on the same build. The admin spot-checks afterwards (`poll.py show <root>`)
+  and records `approved: {by: "admin", date}`. A failed build is not retried
+  automatically: the Lead asks the admin and shows the general images.
 - Later sets are built **automatically** and may spend money (~US$0.2 each):
-  the server builds set n+1 in the background while set n is on screen, so a
-  user who picks none does not wait. They are served without waiting for
-  approval; the admin reviews them with `poll.py show <root>`.
+  the Lead starts set n+1 (`build_poll_set`, a background job) while the
+  sets before are on screen, and adds it to the page when it is done. They are served without
+  waiting for approval; the admin reviews them with `poll.py show <root>`.
 - A set is written to `set<n>.tmp/` and entered in the manifest only when
   complete — a failed build leaves nothing half-done (on 2026-10-28 the old
   in-place refresh moved the approved set away, then failed).
 
 ## Building a set (`poll.py build <root> [n]`)
 
-1. Queries — set 1: `{root} sneaker`, `{root} shoe`, `{root} sneaker product photo`.
+1. Queries — set 1 covers the root's **kinds** (admin, 2026-10-30): one
+   search per feature word, `{root} {feature} sneaker`, `PER_KIND` (4)
+   candidates each, then `{root} sneaker`, `{root} shoe`, `{root} sneaker
+   product photo` top the pool up to 20. Each candidate keeps its `kind`.
    Later sets: Claude writes 3 queries for kinds of the root the earlier sets
    did **not** show (always "sneaker", no brands).
 2. Vet candidates in one call each (photo checks + root shown + a ≤12-word
-   style line) until a pool of 20, excluding every image and every model line
-   an earlier set showed; run the `work-review` checks on the pool.
+   style line), excluding every image and every model line an earlier set
+   showed; run the `work-review` checks on the pool. **A poll image must be
+   one the vision call itself says shows the root** (`words_confirmed`); the
+   title carrying the word, enough for a feature image, is not enough here —
+   no one approves a set before users see it.
 3. Claude picks 5, seeing each candidate's **style line and product title**,
    and — from set 2 on — the earlier sets, with the rule that this set must
    look **clearly different** from all of them (other eras, silhouettes,
@@ -44,40 +60,75 @@ description: Learn what a kansei root means to THIS user from five-image poll se
      exception is one the admin records in `approved.exception`: retro set 1
      keeps its two Jordans (2026-10-28);
    - at most one shoe per silhouette family (basketball, runner, court…);
+   - set 1: **one shoe per kind first**, measured after Claude picks — a
+     second shoe of a kind already in the set is taken only when no other
+     kind is left (`kinds` in the manifest records which were covered);
    - judge by the look, not the name — "Retro" in a product name is usually
      a re-release.
 
 ## A user's answer → a reading
 
-- Picks are positives, the rest of that set negatives. Claude writes a short
-  reading (what the user means / does not mean) and 3 image-search queries per
-  feature word (`poll.py read <root> <set> p1 p3`).
+- Picks are positives, from any of the sets. The negatives are at most
+  **five** shoes the user saw and did not choose (admin 2026-11-06: "沒選的僅
+  需挑選其中五個作為few-shot"): first from the sets they picked in, then from
+  the other sets they paged through, one from each set in turn
+  (`poll._negatives`). Claude writes a short reading (what the user means /
+  does not mean) and 3 image-search queries per feature word
+  (`poll.py read <root> <set> p1 p3` offline). Since 2026-11-04 Claude
+  **sees the poll images**: the picks first, then the rest (`llm.ask(...,
+  images=)`). The picks are the few-shot examples of what to search for, so
+  the queries name the colours, materials and kind of shoe it sees; until
+  then it had only each image's one-line text. Readings written before that
+  stay cached under their id.
+- In developer mode the user may write a few words on each pick (admin
+  2026-11-05: "若使用者對圖片的理解有想要補充的，可以在選擇某張圖片之後進行文字
+  的說明"). They go into the reading prompt as weighing most, are kept in the
+  reading (`notes`) and change its id; `look_picks` gives them to the
+  Translator (`user_words_on_picks`).
+- Each feature's fill (a Translator job) starts with `look_picks`: the
+  Translator looks at the same picks before it gives Trend the queries.
 - **The reading is internal — never shown to the user.**
 - The reading id is a hash of root + set number + picks, so users who answer
   alike share one reading and one search.
 
 ## Filling the paths under a reading
 
-- `poll.fill_and_review(root, reading)`: per path not yet filled under this
-  reading, Trend searches with the reading's queries, Translator judges with
-  that set's five images as references (`image-vetting`, closeness ≥ 4, one
-  shoe model per root), rows go to the **shared** image table tagged
-  `Reading`, then `work-review` runs and anything it rejects is refilled;
-  finally the five found images get their SD score (reference only).
-- **Fills take turns** — one at a time. A second answer waits ("queued"); it
-  must never collide with a running fill (a collision once lost the user's real
-  answer).
+- Live (2026-10-30): `start_fill(root, reading)` starts one **Translator**
+  job per path not yet filled under this reading. Each asks Trend to search
+  (the reading's queries, or its own), judges the candidates with that set's
+  five images as references (`image-vetting`, closeness ≥ 4), applies the
+  `work-review` checks **before** committing, and commits one row to the
+  **shared** image table tagged `Reading` (one shoe model per root, checked at
+  commit). Then the five images get their SD score (reference only).
+- Commits take turns on the image table's lock; at most `AGENT_SLOTS` (3)
+  agent jobs run at once (`runtime/jobs.py`).
+- A feature still missing gets **one** retry with the Lead's own guidance
+  (`start_fill(root, reading, feature, hint)`), then its general image
+  (`release_features`).
+- Before releasing, the Lead **looks at the five together**
+  (`look_features`; admin 2026-11-06): two that a shopper would see as the
+  same shoe (another angle, or the same look) are too alike, and one of them
+  is searched again, told to differ in colour or shape (`start_fill` with a
+  hint; committed with `too_alike`, not banned). Judged by the Lead's eye,
+  not by a rule; at most 3 looks, then released as it is.
+- Offline, the admin's batch route is still `poll.py fill <root> <reading>`
+  (`poll.fill_and_review`).
 
 ## What the user sees meanwhile (ui/template.html)
 
 - From the moment a new answer is sent until its search ends, the features page
   shows **no image from an earlier answer and no general image** — only
   "finding images for your take" placeholders.
-- Each feature switches to its own image when one is found. Only after the
-  search ends does a feature with nothing found show its general image,
-  labelled **general**.
-- Continue is held while searching, so a design is never built from the wrong
-  exemplars. The banner states the real state: queued, n of 5 found, done, error.
+- Each feature switches to its own image when one is found (admin
+  2026-11-06: "先顯示再檢查"); one the Lead has searched again for being too
+  alike is swapped in place. Only when the Lead releases the set does a
+  feature with nothing found show its general image, labelled **general**.
+- Continue is held while searching AND while the Lead checks the five, so a
+  design is never built from the wrong exemplars. The banner states the real
+  state: n of 5 found, checking, done.
+- The page keeps asking for events while the features wait (the last job's
+  end reaches the Lead a moment after the job ends; `_busy` also counts a job
+  ended but not yet reported).
 
 ## Costs
 

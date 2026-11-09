@@ -1,0 +1,56 @@
+{
+  "id": "ad27582598",
+  "root": "minimal",
+  "poll_version": 1,
+  "positives": [
+    "p5"
+  ],
+  "negatives": [
+    "p1",
+    "p2",
+    "p3",
+    "p4"
+  ],
+  "means": [
+    "muted soft neutral tones like light grey",
+    "soft natural textures such as suede",
+    "understated casual low-top silhouette",
+    "quiet tonal look with matching rubber sole",
+    "subtle, refined material rather than stark simplicity"
+  ],
+  "not_means": [
+    "stark bright white",
+    "black or athletic sporty styles",
+    "technical mesh performance materials",
+    "smooth leather or plain canvas basics",
+    "high-top or textured, accented designs"
+  ],
+  "queries": {
+    "flexible": [
+      "flexible grey suede low-top sneaker",
+      "flexible soft suede casual shoe",
+      "light grey suede flexible sneaker"
+    ],
+    "smooth": [
+      "smooth light grey suede sneaker",
+      "smooth tonal grey suede shoe",
+      "smooth soft suede low-top sneaker"
+    ],
+    "sleek": [
+      "sleek light grey suede sneaker",
+      "sleek low-top suede casual shoe",
+      "sleek tonal grey suede sneaker"
+    ],
+    "streamlined": [
+      "streamlined grey suede low-top sneaker",
+      "streamlined tonal suede casual shoe",
+      "streamlined light grey suede sneaker"
+    ],
+    "light": [
+      "light grey suede low-top sneaker",
+      "light soft suede casual shoe",
+      "light neutral suede lace-up sneaker"
+    ]
+  },
+  "created": "2026-11-03 11:37"
+}
