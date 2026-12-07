@@ -1,0 +1,19 @@
+- [KE Engine Project](project_ke_engine.md) — 專案目標與架構；2026-10-22 改為 5 root × 5 L2、Claude Pro、agents/ 結構
+- [Kansei Crawler](project_kansei_crawler.md) — 感性語彙爬蟲架構、資料來源、bottom-up L1 推導與效能vs美學語料偏誤
+- [Kansei Design Mindset](feedback_kansei_design_mindset.md) — 選詞須是可調整的設計維度且是「印象」非純尺寸（thin/flat/puffy 被否決）；使用者隨時抽換 L2，須讀 overrides.json
+- [Keep Structure Minimal](feedback_keep_structure_minimal.md) — 只留必要的；重構時刪舊碼、未追蹤資料移到暫存資料夾而非刪除
+- [Measure Over LLM](feedback_measure_over_llm.md) — 不過度依賴 LLM 判斷；能量測就量測，只對影響參數抽取的規則設關卡；錯誤寫成 Lead 的 lesson/check
+- [Focus: retro](project_focus_retro.md) — 2026-10-29 起先專注 retro；sporty 每條只 1 張圖，暫不補
+- [Cavity: last fitted inside](project_cavity_fit_by_stretch.md) — 2026-10-29 起 mesh 只修一次、絕不拉伸/變形；鞋楦長度優先放入（10-30 起）；11-02 鞋跟對鞋跟杯、cutter 頂抬到鞋殼下 5mm（無填補區）；11-05 交付檢查放寬為只看封閉＋無破洞＋無填料（薄壁、腳能否進、縮放比例不判）；prompt 送參考圖、只給 admin 看
+- [Kansei relevance plan](project_kansei_relevance_plan.md) — mesh 與感性語彙關聯度評估：計劃已定、尚未實作，先問再做
+- [Agents at runtime](feedback_agents_at_runtime.md) — 所有 agent 必須在使用者操作 UI 時以 LLM agent loop 執行；程式只是工具，不准寫死流程
+- [Agentic rollout](project_agentic_rollout.md) — 3 階段改造進度（10-30 完成第1階段 Lead）；Mesh agent 每個選擇最多重生 3 次設計圖（11-03 起空腔失敗的不計，可無限重生）
+- [Design realism first](project_design_realism_first.md) — 11-01 起 2D 設計圖先求真實：刪 TPU/列印條件、材質顏色取自參考鞋、底線是「合理」；cavity 高度 50% 是腳背卡鞋舌
+- [UI keeps state](feedback_ui_keep_state.md) — 往回不重做付費步驟、只有 Start over 清除；spec 只顯示圖與 3D；無圖的 feature 鎖住；全 UI 不准粉紅；改 template 後要跑 build_ui
+- [Blender: show whole solids](feedback_blender_show_whole.md) — 給 admin 看結果要在 Blender 開完整實體（不只剖面），說明一律中文
+- [Outsole drawing](project_outsole_drawing.md) — 11-03：文字搜外鞋底（禁止以圖搜圖）→ 隱藏的正/後/底視圖 → Meshy multi-image → carve_tread 刻 1.2mm 紋路（尺寸不變，唯一准許的 mesh 修改）；UI 不顯示這些
+- [Appearance required](project_appearance_required.md) — 11-04：Visual 必須抽齊 6 部件形狀/顏色/材質（數值非必要）；抽不齊就直接問 Translator（以 Your take 選圖為 few-shot），不設上限、補圖不上 UI；數值失敗只補一輪；補圖要像被拒的圖；Your take 讀圖寫 reading；prompt 寫入理解圖與各部件顏色材質
+- [Dev mode](project_dev_mode.md) — 11-05 使用者/開發者模式；只在選取的 feature 下寫說明；Spec 每輪一卡（六部件摺疊在 2D 前、2D/3D 各有形狀顏色材質 feedback）；送出即停掉 Mesh 並 revise 該設計；每張 2D 自動生六部件圖
+- [Feature variety](project_feature_variety.md) — 11-06 feature 圖先顯示再檢查，Lead 看過五張才放行 Continue；太像的派 Translator 重找（顏色或鞋型要不同），靠 agent 判斷不寫程式關卡
+- [Append only to user-edited files](feedback_append_only_user_decks.md) — 使用者改過的檔案只能新增指定內容，不可重存或動到既有內容；先留備份
+- [Your take slider](project_your_take_slider.md) — 11-06 Your take 一次給全部題組、一頁一組拉桿；可跨組選（2:p3）；無 None of these；reading 只取選的＋最多 5 張沒選的

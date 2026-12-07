@@ -106,3 +106,7 @@ setup claude.txt
 
 # stray empty duplicate; the real table lives in KanseiAgents/
 /kansei_final_ontology.csv
+
+# part-ablation eval env + model weights (setup_eval.ps1), ~9 GB, machine-local
+.venv-eval/
+.cache_eval/

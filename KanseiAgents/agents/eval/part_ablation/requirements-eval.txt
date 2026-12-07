@@ -1,0 +1,19 @@
+# Part-ablation evaluation environment (doc/eval/part_ablation_spec.md).
+# Separate venv (.venv-eval at the repo root); the main pipeline's
+# requirements.txt is untouched.
+#
+# torch / torchvision are NOT listed here: setup_eval.ps1 installs
+#   torch==2.11.0+cu128  torchvision==0.26.0+cu128
+# from https://download.pytorch.org/whl/cu128 first (works on RTX 40xx and 50xx).
+# After install, setup_eval.ps1 writes the exact resolved versions to
+# requirements-eval.lock.txt next to this file.
+
+open-clip-torch==4.2.2     # OpenCLIP ViT-L-14 / laion2b_s32b_b82k
+transformers               # Grounding DINO + DINOv2 (fallback masks)
+huggingface_hub
+numpy
+scipy                      # BCa bootstrap, Kendall tau, connected components
+opencv-python-headless     # mask dilation, random same-area masks
+pillow
+pandas
+matplotlib
