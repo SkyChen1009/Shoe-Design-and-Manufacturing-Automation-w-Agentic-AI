@@ -1,0 +1,67 @@
+{
+  "id": "f67ff85671",
+  "root": "retro",
+  "poll_version": 5,
+  "positives": [
+    "5:p2"
+  ],
+  "negatives": [
+    "5:p1",
+    "1:p1",
+    "2:p1",
+    "3:p1",
+    "4:p1"
+  ],
+  "notes": {
+    "5:p2": "I prefer darker color instead of white."
+  },
+  "sets_seen": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "means": [
+    "1970s jogger / track-runner silhouette: slim, low-profile, low-top",
+    "bold contrasting racing stripes in primary colours (red, blue) on the side panel",
+    "nylon with suede overlays on toe and heel",
+    "thin sawtooth or waffle-style rubber outsole with a contrasting midsole stripe",
+    "prefers this style in a darker base colour (e.g. navy, dark green, black) instead of white"
+  ],
+  "not_means": [
+    "all-white or tonal pale sneakers without colour stripes",
+    "plain black leather court or skate shoes",
+    "canvas shoes with printed floral or hippie patterns",
+    "chunky, futuristic, metallic or air-bubble sneakers",
+    "high-top shoes with velcro straps or metallic finishes"
+  ],
+  "queries": {
+    "chunky": [
+      "chunky retro jogger sneaker navy red stripes",
+      "thick sole vintage runner sneaker dark suede",
+      "chunky 70s running shoe bold side stripes"
+    ],
+    "vintage": [
+      "vintage 70s jogger sneaker navy suede",
+      "vintage track runner shoe red blue stripes",
+      "vintage nylon suede running sneaker dark colorway"
+    ],
+    "chic": [
+      "chic retro low-profile sneaker navy suede",
+      "chic slim jogger shoe dark contrast stripes",
+      "chic vintage runner sneaker dark green suede"
+    ],
+    "slim": [
+      "slim retro running sneaker navy stripes",
+      "slim low-profile jogger shoe dark suede",
+      "slim 70s track sneaker sawtooth sole"
+    ],
+    "colorful": [
+      "colorful retro jogger sneaker dark base stripes",
+      "colorful vintage runner shoe navy red blue",
+      "colorful 70s nylon suede sneaker side stripes"
+    ]
+  },
+  "created": "2026-11-17 18:23"
+}
