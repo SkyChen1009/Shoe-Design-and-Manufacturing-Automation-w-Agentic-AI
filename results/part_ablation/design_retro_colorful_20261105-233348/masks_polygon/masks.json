@@ -1,0 +1,96 @@
+{
+  "design": "design_retro_colorful_20261105-233348",
+  "method": "hand polygons along seams (Claude, 2026-12-08)",
+  "images": {
+    "i2d": {
+      "parts": {
+        "upper": {
+          "method": "polygon",
+          "area": 0.2958
+        },
+        "vamp": {
+          "method": "polygon",
+          "area": 0.1463
+        },
+        "toe_box": {
+          "method": "polygon",
+          "area": 0.1064
+        },
+        "counter": {
+          "method": "polygon",
+          "area": 0.161
+        },
+        "eyelet": {
+          "method": "polygon",
+          "area": 0.0756
+        },
+        "sole": {
+          "method": "polygon",
+          "area": 0.1781
+        }
+      },
+      "laces": 0.0367,
+      "unassigned": 0.0
+    },
+    "r_side": {
+      "parts": {
+        "upper": {
+          "method": "polygon",
+          "area": 0.2688
+        },
+        "vamp": {
+          "method": "polygon",
+          "area": 0.1597
+        },
+        "toe_box": {
+          "method": "polygon",
+          "area": 0.1311
+        },
+        "counter": {
+          "method": "polygon",
+          "area": 0.1473
+        },
+        "eyelet": {
+          "method": "polygon",
+          "area": 0.0778
+        },
+        "sole": {
+          "method": "polygon",
+          "area": 0.1676
+        }
+      },
+      "laces": 0.0476,
+      "unassigned": 0.0
+    },
+    "r_34": {
+      "parts": {
+        "upper": {
+          "method": "polygon",
+          "area": 0.1692
+        },
+        "vamp": {
+          "method": "polygon",
+          "area": 0.1917
+        },
+        "toe_box": {
+          "method": "polygon",
+          "area": 0.2361
+        },
+        "counter": {
+          "method": "polygon",
+          "area": 0.1197
+        },
+        "eyelet": {
+          "method": "polygon",
+          "area": 0.1161
+        },
+        "sole": {
+          "method": "polygon",
+          "area": 0.0962
+        }
+      },
+      "laces": 0.071,
+      "unassigned": 0.0
+    }
+  }
+}

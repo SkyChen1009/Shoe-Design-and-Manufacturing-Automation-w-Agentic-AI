@@ -1,0 +1,114 @@
+{
+  "design": "design_retro_colorful_20261105-233348",
+  "method": "spec S2: PerSAM -> Grounded SAM + DINOv2",
+  "images": {
+    "i2d": {
+      "parts": {
+        "upper": {
+          "method": "PerSAM",
+          "area": 0.0838
+        },
+        "vamp": {
+          "method": "none",
+          "persam_share": 0.9481,
+          "area": 0.0
+        },
+        "toe_box": {
+          "method": "Grounded SAM",
+          "box_score": 0.271,
+          "dinov2_sim": 0.1878,
+          "persam_share": 0.9494,
+          "area": 0.1414
+        },
+        "counter": {
+          "method": "Grounded SAM",
+          "box_score": 0.273,
+          "dinov2_sim": 0.304,
+          "persam_share": 0.9494,
+          "area": 0.0211
+        },
+        "eyelet": {
+          "method": "Grounded SAM",
+          "box_score": 0.421,
+          "dinov2_sim": 0.4928,
+          "persam_share": 0.9494,
+          "area": 0.1034
+        },
+        "sole": {
+          "method": "none",
+          "persam_share": 0.9483,
+          "area": 0.0
+        }
+      },
+      "unassigned": 0.6503
+    },
+    "r_side": {
+      "parts": {
+        "upper": {
+          "method": "PerSAM",
+          "area": 0.1149
+        },
+        "vamp": {
+          "method": "none",
+          "persam_share": 0.9788,
+          "area": 0.0
+        },
+        "toe_box": {
+          "method": "Grounded SAM",
+          "box_score": 0.245,
+          "dinov2_sim": 0.2263,
+          "persam_share": 0.9842,
+          "area": 0.0251
+        },
+        "counter": {
+          "method": "Grounded SAM",
+          "box_score": 0.305,
+          "dinov2_sim": 0.4552,
+          "persam_share": 0.9791,
+          "area": 0.1367
+        },
+        "eyelet": {
+          "method": "PerSAM",
+          "area": 0.1578
+        },
+        "sole": {
+          "method": "PerSAM",
+          "area": 0.0
+        }
+      },
+      "unassigned": 0.5655
+    },
+    "r_34": {
+      "parts": {
+        "upper": {
+          "method": "PerSAM",
+          "area": 0.0001
+        },
+        "vamp": {
+          "method": "PerSAM",
+          "area": 0.1538
+        },
+        "toe_box": {
+          "method": "PerSAM",
+          "area": 0.0
+        },
+        "counter": {
+          "method": "PerSAM",
+          "area": 0.0
+        },
+        "eyelet": {
+          "method": "Grounded SAM",
+          "box_score": 0.294,
+          "dinov2_sim": 0.3315,
+          "persam_share": 0.9843,
+          "area": 0.1034
+        },
+        "sole": {
+          "method": "PerSAM",
+          "area": 0.0
+        }
+      },
+      "unassigned": 0.7426
+    }
+  }
+}

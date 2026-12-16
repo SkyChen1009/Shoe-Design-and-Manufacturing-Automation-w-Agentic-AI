@@ -7,7 +7,7 @@ metadata:
   originSessionId: 8642351e-b98d-486e-85e5-a3f3659fc56e
 ---
 
-KE engine 專案（工作目錄 D:\KE engine）。
+KE engine 專案（工作目錄 D:\Sky\KE engine）。
 
 **起點資料**：兩份文件——(1) 余銘丰/吳珏《基於感性工學的運動鞋造型智能設計探究》(2023) 提供手動感性工學流程；(2)《Preparation for 0625.pdf》是把該流程升級為多 Agent 自動化閉環的 10 週執行計劃 (Week1-3 基礎建設 / Week4-6 2D&3D 生物力學模擬與製造 / Week7-10 管線優化與閉環稽核)。
 

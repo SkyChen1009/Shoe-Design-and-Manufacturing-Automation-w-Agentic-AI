@@ -1,0 +1,138 @@
+{
+  "design": "design_minimal_light_20261106-120358",
+  "method": "spec S2: PerSAM -> Grounded SAM + DINOv2",
+  "images": {
+    "i2d": {
+      "parts": {
+        "upper": {
+          "method": "Grounded SAM",
+          "box_score": 0.217,
+          "dinov2_sim": 0.4118,
+          "persam_share": 0.9546,
+          "area": 0.0411
+        },
+        "vamp": {
+          "method": "none",
+          "persam_share": 0.952,
+          "area": 0.0
+        },
+        "toe_box": {
+          "method": "Grounded SAM",
+          "box_score": 0.275,
+          "dinov2_sim": 0.407,
+          "persam_share": 0.9558,
+          "area": 0.0106
+        },
+        "counter": {
+          "method": "Grounded SAM",
+          "box_score": 0.234,
+          "dinov2_sim": 0.32,
+          "persam_share": 0.952,
+          "area": 0.0001
+        },
+        "eyelet": {
+          "method": "Grounded SAM",
+          "box_score": 0.416,
+          "dinov2_sim": 0.1828,
+          "persam_share": 0.9563,
+          "area": 0.0052
+        },
+        "sole": {
+          "method": "none",
+          "persam_share": 0.953,
+          "area": 0.0
+        }
+      },
+      "unassigned": 0.9431
+    },
+    "r_side": {
+      "parts": {
+        "upper": {
+          "method": "Grounded SAM",
+          "box_score": 0.23,
+          "dinov2_sim": 0.4347,
+          "persam_share": 0.9084,
+          "area": 0.0729
+        },
+        "vamp": {
+          "method": "Grounded SAM",
+          "box_score": 0.205,
+          "dinov2_sim": 0.1673,
+          "persam_share": 0.9809,
+          "area": 0.001
+        },
+        "toe_box": {
+          "method": "Grounded SAM",
+          "box_score": 0.269,
+          "dinov2_sim": 0.3177,
+          "persam_share": 0.9808,
+          "area": 0.0072
+        },
+        "counter": {
+          "method": "Grounded SAM",
+          "box_score": 0.226,
+          "dinov2_sim": 0.1418,
+          "persam_share": 0.9813,
+          "area": 0.0077
+        },
+        "eyelet": {
+          "method": "Grounded SAM",
+          "box_score": 0.265,
+          "dinov2_sim": 0.2279,
+          "persam_share": 0.9813,
+          "area": 0.0056
+        },
+        "sole": {
+          "method": "PerSAM",
+          "area": 0.3451
+        }
+      },
+      "unassigned": 0.5605
+    },
+    "r_34": {
+      "parts": {
+        "upper": {
+          "method": "Grounded SAM",
+          "box_score": 0.216,
+          "dinov2_sim": 0.4448,
+          "persam_share": 0.9884,
+          "area": 0.0041
+        },
+        "vamp": {
+          "method": "Grounded SAM",
+          "box_score": 0.276,
+          "dinov2_sim": 0.0492,
+          "persam_share": 0.9903,
+          "area": 0.0432
+        },
+        "toe_box": {
+          "method": "Grounded SAM",
+          "box_score": 0.271,
+          "dinov2_sim": 0.1641,
+          "persam_share": 0.9887,
+          "area": 0.0119
+        },
+        "counter": {
+          "method": "Grounded SAM",
+          "box_score": 0.238,
+          "dinov2_sim": 0.1562,
+          "persam_share": 0.9915,
+          "area": 0.0002
+        },
+        "eyelet": {
+          "method": "Grounded SAM",
+          "box_score": 0.432,
+          "dinov2_sim": 0.0733,
+          "persam_share": 0.9881,
+          "area": 0.1627
+        },
+        "sole": {
+          "method": "none",
+          "persam_share": 0.9916,
+          "area": 0.0
+        }
+      },
+      "unassigned": 0.7779
+    }
+  }
+}

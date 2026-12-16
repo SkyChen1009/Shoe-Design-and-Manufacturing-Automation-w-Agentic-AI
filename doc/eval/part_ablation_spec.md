@@ -1,6 +1,6 @@
 # 部件級 Ablation 實驗：實作規格（v1，2026-12-07）
 
-> 給 VS Code 的 Claude Code 讀的交接文件。依 `D:\KE engine\CLAUDE.md`：**每一步用中文說明並先徵求 Sky 同意再執行**。
+> 給 VS Code 的 Claude Code 讀的交接文件。依 `D:\Sky\KE engine\CLAUDE.md`：**每一步用中文說明並先徵求 Sky 同意再執行**。
 > 理論與文獻背景見 Claude Doc「Kansei Engine 評估 survey」議題二第 6 節：
 > https://claude.ai/code/artifact/e5547974-78a0-4c75-8fc5-1124c1ac31ec
 
@@ -59,7 +59,7 @@ make_views 的 front/back/bottom 三張參考視圖、人工評分、回饋路�
 KanseiAgents/agents/eval/part_ablation/
   requirements-eval.txt   # 獨立環境，不動主 pipeline 的 requirements.txt
   config.py               # 三雙鞋、視角、門檻、prompt 模板、隨機種子
-  render.py               # Blender（D:\Blender\blender.exe, headless）EEVEE/Workbench 渲染
+  render.py               # Blender（runtime/paths.py 的 BLENDER，可用 BLENDER_EXE 覆寫；headless）EEVEE/Workbench 渲染
   align.py                # 側視相機對齊（剪影 IoU 最佳化）
   masks.py                # 部件遮罩：PerSAM → 備案
   inpaint.py              # LaMa

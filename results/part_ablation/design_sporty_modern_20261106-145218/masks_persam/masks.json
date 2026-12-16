@@ -1,0 +1,106 @@
+{
+  "design": "design_sporty_modern_20261106-145218",
+  "method": "spec S2: PerSAM -> Grounded SAM + DINOv2",
+  "images": {
+    "i2d": {
+      "parts": {
+        "upper": {
+          "method": "Grounded SAM",
+          "box_score": 0.208,
+          "dinov2_sim": 0.4809,
+          "persam_share": 0.9625,
+          "area": 0.0154
+        },
+        "vamp": {
+          "method": "none",
+          "persam_share": 0.963,
+          "area": 0.0
+        },
+        "toe_box": {
+          "method": "Grounded SAM",
+          "box_score": 0.287,
+          "dinov2_sim": 0.3111,
+          "persam_share": 0.9631,
+          "area": 0.0199
+        },
+        "counter": {
+          "method": "Grounded SAM",
+          "box_score": 0.249,
+          "dinov2_sim": 0.3029,
+          "persam_share": 0.9629,
+          "area": 0.4023
+        },
+        "eyelet": {
+          "method": "Grounded SAM",
+          "box_score": 0.209,
+          "dinov2_sim": 0.3934,
+          "persam_share": 0.9588,
+          "area": 0.0198
+        },
+        "sole": {
+          "method": "PerSAM",
+          "area": 0.0034
+        }
+      },
+      "unassigned": 0.5391
+    },
+    "r_side": {
+      "parts": {
+        "upper": {
+          "method": "PerSAM",
+          "area": 0.0
+        },
+        "vamp": {
+          "method": "PerSAM",
+          "area": 0.0001
+        },
+        "toe_box": {
+          "method": "PerSAM",
+          "area": 0.0
+        },
+        "counter": {
+          "method": "PerSAM",
+          "area": 0.0006
+        },
+        "eyelet": {
+          "method": "PerSAM",
+          "area": 0.4185
+        },
+        "sole": {
+          "method": "PerSAM",
+          "area": 0.0
+        }
+      },
+      "unassigned": 0.5807
+    },
+    "r_34": {
+      "parts": {
+        "upper": {
+          "method": "PerSAM",
+          "area": 0.0
+        },
+        "vamp": {
+          "method": "PerSAM",
+          "area": 0.0
+        },
+        "toe_box": {
+          "method": "PerSAM",
+          "area": 0.3067
+        },
+        "counter": {
+          "method": "PerSAM",
+          "area": 0.0
+        },
+        "eyelet": {
+          "method": "PerSAM",
+          "area": 0.0174
+        },
+        "sole": {
+          "method": "PerSAM",
+          "area": 0.0
+        }
+      },
+      "unassigned": 0.6759
+    }
+  }
+}

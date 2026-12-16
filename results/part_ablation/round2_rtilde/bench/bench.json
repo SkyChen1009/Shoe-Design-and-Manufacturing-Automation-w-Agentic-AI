@@ -1,0 +1,171 @@
+{
+  "variants": {
+    "polygon": {
+      "pooled_sd": 0.008669374020148479,
+      "delta": 0.017338748040296958,
+      "cells": 54
+    },
+    "point": {
+      "pooled_sd": 0.008542008198652074,
+      "delta": 0.01708401639730415,
+      "cells": 54
+    },
+    "persam": {
+      "pooled_sd": 0.004949899960411316,
+      "delta": 0.009899799920822632,
+      "cells": 54
+    },
+    "mean": {
+      "pooled_sd": 0.006160640217835881,
+      "delta": 0.012321280435671761,
+      "cells": 54
+    },
+    "blur": {
+      "pooled_sd": 0.00650755912331225,
+      "delta": 0.0130151182466245,
+      "cells": 54
+    },
+    "white": {
+      "pooled_sd": 0.00843344795316895,
+      "delta": 0.0168668959063379,
+      "cells": 54
+    },
+    "wb": {
+      "pooled_sd": 0.00797919164428432,
+      "delta": 0.01595838328856864,
+      "cells": 36
+    }
+  },
+  "summary": [
+    {
+      "variant": "point",
+      "what": "遮罩：點提示（第一輪）",
+      "delta": 0.01708401639730415,
+      "cells": 54,
+      "judge_agree": 0.8333333333333334,
+      "kappa": 0.6152019002375297,
+      "spearman": 0.6725748046502762,
+      "pearson": 0.8104900109297336,
+      "sign_agree": 0.6851851851851852,
+      "kendall_tau_mean": 0.5555555555555556,
+      "scale_ratio": 0.7272862606024937,
+      "carry_base": 4,
+      "carry_other": 3,
+      "undecided_other": 12
+    },
+    {
+      "variant": "persam",
+      "what": "遮罩：規格 PerSAM→Grounded SAM",
+      "delta": 0.009899799920822632,
+      "cells": 50,
+      "judge_agree": 0.62,
+      "kappa": 0.10546139359698695,
+      "spearman": 0.27078031212484993,
+      "pearson": 0.41433927529260717,
+      "sign_agree": 0.62,
+      "kendall_tau_mean": 0.13333333333333328,
+      "scale_ratio": 0.4146232977308454,
+      "carry_base": 3,
+      "carry_other": 8,
+      "undecided_other": 5
+    },
+    {
+      "variant": "mean",
+      "what": "填補：周圍平均色",
+      "delta": 0.012321280435671761,
+      "cells": 54,
+      "judge_agree": 0.5740740740740741,
+      "kappa": 0.22082810539523212,
+      "spearman": 0.6337716790546978,
+      "pearson": 0.7398560721792314,
+      "sign_agree": 0.6666666666666666,
+      "kendall_tau_mean": 0.6148148148148148,
+      "scale_ratio": 1.013692111934952,
+      "carry_base": 4,
+      "carry_other": 5,
+      "undecided_other": 21
+    },
+    {
+      "variant": "blur",
+      "what": "填補：高斯模糊",
+      "delta": 0.0130151182466245,
+      "cells": 54,
+      "judge_agree": 0.7222222222222222,
+      "kappa": 0.4201861130994989,
+      "spearman": 0.4848866018677338,
+      "pearson": 0.7512760036269275,
+      "sign_agree": 0.5925925925925926,
+      "kendall_tau_mean": 0.3925925925925926,
+      "scale_ratio": 0.892794285699344,
+      "carry_base": 4,
+      "carry_other": 6,
+      "undecided_other": 13
+    },
+    {
+      "variant": "white",
+      "what": "填補：白色",
+      "delta": 0.0168668959063379,
+      "cells": 54,
+      "judge_agree": 0.7037037037037037,
+      "kappa": 0.3604737231680236,
+      "spearman": 0.5550981513245663,
+      "pearson": 0.6410389530488578,
+      "sign_agree": 0.6851851851851852,
+      "kendall_tau_mean": 0.437037037037037,
+      "scale_ratio": 1.081167988359461,
+      "carry_base": 4,
+      "carry_other": 5,
+      "undecided_other": 10
+    },
+    {
+      "variant": "wb",
+      "what": "渲染：Workbench",
+      "delta": 0.01595838328856864,
+      "cells": 36,
+      "judge_agree": 0.6111111111111112,
+      "kappa": 0.24888226527570798,
+      "spearman": 0.7258687258687259,
+      "pearson": 0.8145979218836026,
+      "sign_agree": 0.8055555555555556,
+      "kendall_tau_mean": 0.5111111111111111,
+      "scale_ratio": 1.2730388859070223,
+      "carry_base": 3,
+      "carry_other": 2,
+      "undecided_other": 12
+    }
+  ],
+  "delta_sensitivity": [
+    {
+      "rule": "δ = 1×SD",
+      "承載": 10,
+      "抵消": 3,
+      "不影響": 20,
+      "無法判定": 21,
+      "agree_with_2sd": 0.5
+    },
+    {
+      "rule": "δ = 2×SD",
+      "承載": 4,
+      "抵消": 1,
+      "不影響": 39,
+      "無法判定": 10,
+      "agree_with_2sd": 1.0
+    },
+    {
+      "rule": "δ = 3×SD",
+      "承載": 1,
+      "抵消": 0,
+      "不影響": 46,
+      "無法判定": 7,
+      "agree_with_2sd": 0.7962962962962963
+    },
+    {
+      "rule": "δ = 2×SD（每張圖自己的）",
+      "承載": 4,
+      "抵消": 1,
+      "不影響": 34,
+      "無法判定": 15,
+      "agree_with_2sd": 0.8703703703703703
+    }
+  ]
+}

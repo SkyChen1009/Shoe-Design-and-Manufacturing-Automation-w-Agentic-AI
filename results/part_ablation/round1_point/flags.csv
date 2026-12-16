@@ -1,0 +1,79 @@
+﻿design,image,part,flag,reason
+design_retro_chic_20261117-183857,i2d,upper,遮罩存疑(d),目視：upper 含 collar 與兩條飾條（規格的 collar 屬 counter）
+design_retro_chic_20261117-183857,r_side,upper,遮罩存疑(d),目視：upper 含 collar 與兩條飾條（規格的 collar 屬 counter）
+design_retro_chic_20261117-183857,r_34,upper,遮罩存疑(d),目視：upper 含 collar 與兩條飾條（規格的 collar 屬 counter）
+design_retro_chic_20261117-183857,i2d,sole,遮罩存疑(d),目視：i2d 的 sole 含少量地面陰影
+design_retro_chic_20261117-183857,r_side,sole,遮罩存疑(d),目視：i2d 的 sole 含少量地面陰影
+design_retro_chic_20261117-183857,r_34,sole,遮罩存疑(d),目視：i2d 的 sole 含少量地面陰影
+design_minimal_light_20261106-120358,i2d,upper,未指派高(35%),
+design_minimal_light_20261106-120358,r_side,upper,未指派高(35%),
+design_minimal_light_20261106-120358,r_34,upper,遮罩存疑(c 覆蓋 47%),
+design_minimal_light_20261106-120358,r_34,upper,未指派高(22%),
+design_minimal_light_20261106-120358,i2d,vamp,遮罩存疑(a),
+design_minimal_light_20261106-120358,i2d,vamp,遮罩存疑(d),目視：vamp 只切到鞋帶旁的碎片，前段鞋面大多未指派
+design_minimal_light_20261106-120358,i2d,vamp,低可見,
+design_minimal_light_20261106-120358,i2d,vamp,未指派高(35%),
+design_minimal_light_20261106-120358,r_side,vamp,遮罩存疑(a),
+design_minimal_light_20261106-120358,r_side,vamp,遮罩存疑(b IoU 0.00),
+design_minimal_light_20261106-120358,r_side,vamp,遮罩存疑(d),目視：vamp 只切到鞋帶旁的碎片，前段鞋面大多未指派
+design_minimal_light_20261106-120358,r_side,vamp,低可見,
+design_minimal_light_20261106-120358,r_side,vamp,未指派高(35%),
+design_minimal_light_20261106-120358,r_34,vamp,遮罩存疑(a),
+design_minimal_light_20261106-120358,r_34,vamp,遮罩存疑(b IoU 0.08),
+design_minimal_light_20261106-120358,r_34,vamp,遮罩存疑(c 覆蓋 47%),
+design_minimal_light_20261106-120358,r_34,vamp,遮罩存疑(d),目視：vamp 只切到鞋帶旁的碎片，前段鞋面大多未指派
+design_minimal_light_20261106-120358,r_34,vamp,未指派高(22%),
+design_minimal_light_20261106-120358,i2d,toe_box,未指派高(35%),
+design_minimal_light_20261106-120358,r_side,toe_box,未指派高(35%),
+design_minimal_light_20261106-120358,r_34,toe_box,遮罩存疑(c 覆蓋 47%),
+design_minimal_light_20261106-120358,r_34,toe_box,未指派高(22%),
+design_minimal_light_20261106-120358,i2d,counter,未指派高(35%),
+design_minimal_light_20261106-120358,r_side,counter,未指派高(35%),
+design_minimal_light_20261106-120358,r_34,counter,遮罩存疑(c 覆蓋 47%),
+design_minimal_light_20261106-120358,r_34,counter,未指派高(22%),
+design_minimal_light_20261106-120358,i2d,eyelet,遮罩存疑(d),目視：eyelet 只切到鞋眼列上的小片
+design_minimal_light_20261106-120358,i2d,eyelet,低可見,
+design_minimal_light_20261106-120358,i2d,eyelet,未指派高(35%),
+design_minimal_light_20261106-120358,r_side,eyelet,遮罩存疑(b IoU 0.16),
+design_minimal_light_20261106-120358,r_side,eyelet,遮罩存疑(d),目視：eyelet 只切到鞋眼列上的小片
+design_minimal_light_20261106-120358,r_side,eyelet,低可見,
+design_minimal_light_20261106-120358,r_side,eyelet,未指派高(35%),
+design_minimal_light_20261106-120358,r_34,eyelet,遮罩存疑(c 覆蓋 47%),
+design_minimal_light_20261106-120358,r_34,eyelet,遮罩存疑(d),目視：eyelet 只切到鞋眼列上的小片
+design_minimal_light_20261106-120358,r_34,eyelet,未指派高(22%),
+design_minimal_light_20261106-120358,i2d,sole,未指派高(35%),
+design_minimal_light_20261106-120358,r_side,sole,未指派高(35%),
+design_minimal_light_20261106-120358,r_34,sole,遮罩存疑(c 覆蓋 47%),
+design_minimal_light_20261106-120358,r_34,sole,未指派高(22%),
+design_sporty_modern_20261106-145218,i2d,upper,遮罩存疑(d),目視：upper 只切到後段一條裝飾條，不是整片 quarter
+design_sporty_modern_20261106-145218,i2d,upper,未指派高(22%),
+design_sporty_modern_20261106-145218,r_side,upper,遮罩存疑(b IoU 0.28),
+design_sporty_modern_20261106-145218,r_side,upper,遮罩存疑(d),目視：upper 只切到後段一條裝飾條，不是整片 quarter
+design_sporty_modern_20261106-145218,r_side,upper,未指派高(22%),
+design_sporty_modern_20261106-145218,r_34,upper,遮罩存疑(b IoU 0.22),
+design_sporty_modern_20261106-145218,r_34,upper,遮罩存疑(d),目視：upper 只切到後段一條裝飾條，不是整片 quarter
+design_sporty_modern_20261106-145218,r_34,upper,未指派高(28%),
+design_sporty_modern_20261106-145218,i2d,vamp,未指派高(22%),
+design_sporty_modern_20261106-145218,r_side,vamp,未指派高(22%),
+design_sporty_modern_20261106-145218,r_34,vamp,未指派高(28%),
+design_sporty_modern_20261106-145218,i2d,toe_box,未指派高(22%),
+design_sporty_modern_20261106-145218,r_side,toe_box,未指派高(22%),
+design_sporty_modern_20261106-145218,r_34,toe_box,未指派高(28%),
+design_sporty_modern_20261106-145218,i2d,counter,未指派高(22%),
+design_sporty_modern_20261106-145218,r_side,counter,未指派高(22%),
+design_sporty_modern_20261106-145218,r_34,counter,低可見,
+design_sporty_modern_20261106-145218,r_34,counter,未指派高(28%),
+design_sporty_modern_20261106-145218,i2d,eyelet,遮罩存疑(a),
+design_sporty_modern_20261106-145218,i2d,eyelet,遮罩存疑(d),目視：eyelet 遮罩是中段鞋面網布的一大塊，不是鞋眼片
+design_sporty_modern_20261106-145218,i2d,eyelet,未指派高(22%),
+design_sporty_modern_20261106-145218,r_side,eyelet,遮罩存疑(a),
+design_sporty_modern_20261106-145218,r_side,eyelet,遮罩存疑(b IoU 0.06),
+design_sporty_modern_20261106-145218,r_side,eyelet,遮罩存疑(d),目視：eyelet 遮罩是中段鞋面網布的一大塊，不是鞋眼片
+design_sporty_modern_20261106-145218,r_side,eyelet,未指派高(22%),
+design_sporty_modern_20261106-145218,r_34,eyelet,遮罩存疑(a),
+design_sporty_modern_20261106-145218,r_34,eyelet,遮罩存疑(b IoU 0.03),
+design_sporty_modern_20261106-145218,r_34,eyelet,遮罩存疑(d),目視：eyelet 遮罩是中段鞋面網布的一大塊，不是鞋眼片
+design_sporty_modern_20261106-145218,r_34,eyelet,未指派高(28%),
+design_sporty_modern_20261106-145218,i2d,sole,未指派高(22%),
+design_sporty_modern_20261106-145218,r_side,sole,未指派高(22%),
+design_sporty_modern_20261106-145218,r_34,sole,未指派高(28%),

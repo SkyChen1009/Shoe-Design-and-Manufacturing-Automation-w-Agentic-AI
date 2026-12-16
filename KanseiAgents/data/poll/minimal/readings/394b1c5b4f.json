@@ -1,0 +1,72 @@
+{
+  "id": "394b1c5b4f",
+  "root": "minimal",
+  "poll_version": 1,
+  "positives": [
+    "1:p2",
+    "1:p3",
+    "2:p1",
+    "4:p1",
+    "4:p2"
+  ],
+  "negatives": [
+    "1:p1",
+    "2:p2",
+    "4:p3",
+    "3:p1",
+    "5:p1"
+  ],
+  "notes": {},
+  "sets_seen": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "means": [
+    "monochrome or tonal: one solid colour, often all-white or all-black",
+    "clean smooth upper (leather, suede, plain canvas) with almost no panels or overlays",
+    "low-top, low-profile silhouette",
+    "flat, slim, plain cupsole or flat sole with no bulk",
+    "no visible logos, stripes or contrasting accents",
+    "quiet, refined, sculptural lines"
+  ],
+  "not_means": [
+    "athletic or sporty performance looks (mesh, technical overlays)",
+    "bright colours or retro running styling",
+    "contrasting accents, logos or stripes",
+    "chunky, bubble or air-cushion soles",
+    "high-top silhouettes",
+    "lugged, toe-shaped or heavily textured outsoles",
+    "knit sock-like athletic uppers"
+  ],
+  "queries": {
+    "flexible": [
+      "flexible white leather low-top sneaker",
+      "flexible black suede slip-on sneaker",
+      "flexible plain white canvas sneaker"
+    ],
+    "smooth": [
+      "smooth white leather minimalist sneaker",
+      "smooth black leather low-top sneaker",
+      "smooth all-white tonal leather shoe"
+    ],
+    "sleek": [
+      "sleek all-white leather low-top sneaker",
+      "sleek black leather slip-on sneaker",
+      "sleek monochrome black suede sneaker"
+    ],
+    "streamlined": [
+      "streamlined white leather low-profile sneaker",
+      "streamlined black laceless leather sneaker",
+      "streamlined tonal suede slip-on shoe"
+    ],
+    "light": [
+      "light white canvas low-top sneaker",
+      "light minimalist white leather sneaker",
+      "light black suede slip-on shoe"
+    ]
+  },
+  "created": "2026-12-08 18:05"
+}

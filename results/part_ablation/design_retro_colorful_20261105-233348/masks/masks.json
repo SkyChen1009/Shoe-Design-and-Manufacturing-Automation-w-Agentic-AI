@@ -1,0 +1,314 @@
+{
+  "design": "design_retro_colorful_20261105-233348",
+  "method": "anatomical point prompts (+PerSAM sole)",
+  "stations_uv": {
+    "toe_box": [
+      0.07,
+      0.35
+    ],
+    "vamp": [
+      0.3,
+      0.6
+    ],
+    "upper": [
+      0.74,
+      0.55
+    ],
+    "counter": [
+      0.93,
+      0.32
+    ],
+    "eyelet": [
+      0.55,
+      0.8
+    ]
+  },
+  "lace_u": 0.4,
+  "images": {
+    "i2d": {
+      "parts": {
+        "sole": {
+          "method": "bottom-band points (PerSAM rejected)",
+          "area": 0.3388,
+          "extra_points": 0
+        },
+        "toe_box": {
+          "method": "point",
+          "station": [
+            922,
+            544
+          ],
+          "dinov2_sim": 0.6228,
+          "sam_score": 0.7931,
+          "candidates": 1,
+          "area": 0.0884,
+          "extra_points": 0
+        },
+        "vamp": {
+          "method": "point (relaxed)",
+          "station": [
+            701,
+            481
+          ],
+          "dinov2_sim": 0.1695,
+          "sam_score": 0.6497,
+          "candidates": 3,
+          "area": 0.0506,
+          "extra_points": 0
+        },
+        "upper": {
+          "method": "point",
+          "station": [
+            278,
+            518
+          ],
+          "dinov2_sim": 0.325,
+          "sam_score": 0.7712,
+          "candidates": 2,
+          "area": 0.0705,
+          "extra_points": 0
+        },
+        "counter": {
+          "method": "point",
+          "station": [
+            95,
+            529
+          ],
+          "dinov2_sim": 0.377,
+          "sam_score": 0.8161,
+          "candidates": 2,
+          "area": 0.2033,
+          "extra_points": 0
+        },
+        "eyelet": {
+          "method": "point",
+          "station": [
+            460,
+            346
+          ],
+          "dinov2_sim": 0.0717,
+          "sam_score": 0.4911,
+          "candidates": 1,
+          "area": 0.0125,
+          "extra_points": 0
+        }
+      },
+      "laces": {
+        "point": [
+          605,
+          410
+        ],
+        "found": true,
+        "solidity": 0.369,
+        "share": 0.0132
+      },
+      "toe_left": false,
+      "snapped": {},
+      "reassigned": [],
+      "unassigned": 0.236,
+      "transfer_cover": null
+    },
+    "r_side": {
+      "parts": {
+        "sole": {
+          "method": "i2d labels transferred (aligned views)",
+          "sam_method": "PerSAM",
+          "sam_iou": 0.309,
+          "sam_area": 0.1578,
+          "area": 0.3388,
+          "extra_points": 0
+        },
+        "toe_box": {
+          "method": "i2d labels transferred (aligned views)",
+          "station": [
+            940,
+            614
+          ],
+          "dinov2_sim": 0.4793,
+          "sam_score": 0.8616,
+          "candidates": 2,
+          "sam_method": "point",
+          "sam_iou": 0.67,
+          "sam_area": 0.1146,
+          "area": 0.0876,
+          "extra_points": 3
+        },
+        "vamp": {
+          "method": "i2d labels transferred (aligned views)",
+          "station": [
+            714,
+            547
+          ],
+          "dinov2_sim": 0.3177,
+          "sam_score": 0.7831,
+          "candidates": 2,
+          "sam_method": "point (relaxed)",
+          "sam_iou": 0.032,
+          "sam_area": 0.0359,
+          "area": 0.0506,
+          "extra_points": 3
+        },
+        "upper": {
+          "method": "i2d labels transferred (aligned views)",
+          "station": [
+            282,
+            525
+          ],
+          "dinov2_sim": 0.2098,
+          "sam_score": 0.8887,
+          "candidates": 2,
+          "sam_method": "point",
+          "sam_iou": 0.578,
+          "sam_area": 0.0678,
+          "area": 0.0705,
+          "extra_points": 3
+        },
+        "counter": {
+          "method": "i2d labels transferred (aligned views)",
+          "station": [
+            96,
+            540
+          ],
+          "dinov2_sim": 0.4626,
+          "sam_score": 0.8894,
+          "candidates": 3,
+          "sam_method": "point",
+          "sam_iou": 0.645,
+          "sam_area": 0.2142,
+          "area": 0.203,
+          "extra_points": 3
+        },
+        "eyelet": {
+          "method": "i2d labels transferred (aligned views)",
+          "station": [
+            469,
+            382
+          ],
+          "dinov2_sim": 0.3137,
+          "sam_score": 0.6273,
+          "candidates": 1,
+          "sam_method": "point",
+          "sam_iou": 0.128,
+          "sam_area": 0.0798,
+          "area": 0.0125,
+          "extra_points": 1
+        }
+      },
+      "laces": {
+        "point": [
+          616,
+          420
+        ],
+        "found": true,
+        "solidity": 0.393,
+        "share": 0.0338
+      },
+      "toe_left": false,
+      "snapped": {},
+      "reassigned": [],
+      "unassigned": 0.2249,
+      "transfer_cover": null
+    },
+    "r_34": {
+      "parts": {
+        "sole": {
+          "method": "r_side labels through the mesh (58% of fg), SAM elsewhere",
+          "sam_method": "PerSAM",
+          "sam_iou": 0.176,
+          "sam_area": 0.1538,
+          "area": 0.2603,
+          "extra_points": 0
+        },
+        "toe_box": {
+          "method": "r_side labels through the mesh (58% of fg), SAM elsewhere",
+          "station": [
+            752.4,
+            860.9
+          ],
+          "dinov2_sim": 0.6166,
+          "sam_score": 0.7562,
+          "candidates": 3,
+          "sam_method": "point",
+          "sam_iou": 0.008,
+          "sam_area": 0.001,
+          "area": 0.1022,
+          "extra_points": 3
+        },
+        "vamp": {
+          "method": "r_side labels through the mesh (58% of fg), SAM elsewhere",
+          "station": [
+            531.9,
+            681.0
+          ],
+          "dinov2_sim": 0.3574,
+          "sam_score": 0.8357,
+          "candidates": 1,
+          "sam_method": "point (relaxed)",
+          "sam_iou": 0.694,
+          "sam_area": 0.1217,
+          "area": 0.1106,
+          "extra_points": 3
+        },
+        "upper": {
+          "method": "r_side labels through the mesh (58% of fg), SAM elsewhere",
+          "station": [
+            172.1,
+            464.5
+          ],
+          "dinov2_sim": 0.2043,
+          "sam_score": 0.8605,
+          "candidates": 2,
+          "sam_method": "point",
+          "sam_iou": 0.638,
+          "sam_area": 0.034,
+          "area": 0.038,
+          "extra_points": 3
+        },
+        "counter": {
+          "method": "r_side labels through the mesh (58% of fg), SAM elsewhere",
+          "station": [
+            50.8,
+            394.1
+          ],
+          "dinov2_sim": 0.4992,
+          "sam_score": 0.8423,
+          "candidates": 2,
+          "sam_method": "point",
+          "sam_iou": 0.586,
+          "sam_area": 0.111,
+          "area": 0.103,
+          "extra_points": 3
+        },
+        "eyelet": {
+          "method": "r_side labels through the mesh (58% of fg), SAM elsewhere",
+          "station": [
+            368.1,
+            331.3
+          ],
+          "dinov2_sim": 0.1676,
+          "sam_score": 0.7861,
+          "candidates": 3,
+          "sam_method": "point",
+          "sam_iou": 0.541,
+          "sam_area": 0.0883,
+          "area": 0.0651,
+          "extra_points": 1
+        }
+      },
+      "laces": {
+        "point": [
+          586.5,
+          415.1
+        ],
+        "found": true,
+        "solidity": 0.351,
+        "share": 0.01
+      },
+      "toe_left": null,
+      "snapped": {},
+      "reassigned": [],
+      "unassigned": 0.278,
+      "transfer_cover": 0.5768169536545155
+    }
+  }
+}

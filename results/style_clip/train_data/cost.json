@@ -1,0 +1,18 @@
+{
+ "serper_live_queries": 258,
+ "tokens": {
+  "gpt-4o-mini": [
+   45476935,
+   138806
+  ],
+  "gpt-4.1-mini": [
+   1396130,
+   90535
+  ]
+ },
+ "calls": {
+  "gpt-4o-mini": 1724,
+  "gpt-4.1-mini": 745
+ },
+ "usd_estimate": 8.3821
+}

@@ -1,0 +1,96 @@
+{
+  "design": "design_minimal_streamlined_20261208-181344",
+  "method": "hand polygons along seams (Claude, 2026-12-08)",
+  "images": {
+    "i2d": {
+      "parts": {
+        "upper": {
+          "method": "polygon",
+          "area": 0.1529
+        },
+        "vamp": {
+          "method": "polygon",
+          "area": 0.2997
+        },
+        "toe_box": {
+          "method": "polygon",
+          "area": 0.0477
+        },
+        "counter": {
+          "method": "polygon",
+          "area": 0.0988
+        },
+        "eyelet": {
+          "method": "polygon",
+          "area": 0.0
+        },
+        "sole": {
+          "method": "polygon",
+          "area": 0.3947
+        }
+      },
+      "laces": 0.0,
+      "unassigned": 0.0061
+    },
+    "r_side": {
+      "parts": {
+        "upper": {
+          "method": "polygon",
+          "area": 0.1032
+        },
+        "vamp": {
+          "method": "polygon",
+          "area": 0.3542
+        },
+        "toe_box": {
+          "method": "polygon",
+          "area": 0.0456
+        },
+        "counter": {
+          "method": "polygon",
+          "area": 0.128
+        },
+        "eyelet": {
+          "method": "polygon",
+          "area": 0.0
+        },
+        "sole": {
+          "method": "polygon",
+          "area": 0.3691
+        }
+      },
+      "laces": 0.0,
+      "unassigned": 0.0
+    },
+    "r_34": {
+      "parts": {
+        "upper": {
+          "method": "polygon",
+          "area": 0.1293
+        },
+        "vamp": {
+          "method": "polygon",
+          "area": 0.3515
+        },
+        "toe_box": {
+          "method": "polygon",
+          "area": 0.1063
+        },
+        "counter": {
+          "method": "polygon",
+          "area": 0.1233
+        },
+        "eyelet": {
+          "method": "polygon",
+          "area": 0.0
+        },
+        "sole": {
+          "method": "polygon",
+          "area": 0.2897
+        }
+      },
+      "laces": 0.0,
+      "unassigned": 0.0
+    }
+  }
+}

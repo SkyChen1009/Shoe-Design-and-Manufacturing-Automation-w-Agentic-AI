@@ -1,0 +1,2837 @@
+[
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "i2d",
+  "item": "original",
+  "cos": {
+   "classic": 0.2886,
+   "fashionable": 0.287,
+   "minimal": 0.2702,
+   "sporty": 0.297,
+   "retro": 0.2963
+  },
+  "p": {
+   "classic": 0.179,
+   "fashionable": 0.165,
+   "minimal": 0.031,
+   "sporty": 0.297,
+   "retro": 0.329
+  },
+  "cos_sneaker": 0.2636
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "i2d",
+  "item": "white",
+  "cos": {
+   "classic": 0.1946,
+   "fashionable": 0.1874,
+   "minimal": 0.1926,
+   "sporty": 0.1821,
+   "retro": 0.1928
+  },
+  "p": {
+   "classic": 0.295,
+   "fashionable": 0.144,
+   "minimal": 0.235,
+   "sporty": 0.087,
+   "retro": 0.239
+  },
+  "cos_sneaker": 0.2008
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "i2d",
+  "item": "all_removed",
+  "cos": {
+   "classic": 0.2884,
+   "fashionable": 0.2881,
+   "minimal": 0.2892,
+   "sporty": 0.298,
+   "retro": 0.2812
+  },
+  "p": {
+   "classic": 0.171,
+   "fashionable": 0.156,
+   "minimal": 0.188,
+   "sporty": 0.408,
+   "retro": 0.077
+  },
+  "cos_sneaker": 0.3153
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "i2d",
+  "item": "loo_upper",
+  "cos": {
+   "classic": 0.2848,
+   "fashionable": 0.2965,
+   "minimal": 0.2978,
+   "sporty": 0.2898,
+   "retro": 0.2765
+  },
+  "p": {
+   "classic": 0.122,
+   "fashionable": 0.359,
+   "minimal": 0.245,
+   "sporty": 0.22,
+   "retro": 0.054
+  },
+  "cos_sneaker": 0.2701
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "i2d",
+  "item": "random_upper",
+  "cos": {
+   "classic": 0.2657,
+   "fashionable": 0.2773,
+   "minimal": 0.2664,
+   "sporty": 0.2835,
+   "retro": 0.265
+  },
+  "p": {
+   "classic": 0.111,
+   "fashionable": 0.342,
+   "minimal": 0.083,
+   "sporty": 0.331,
+   "retro": 0.132
+  },
+  "cos_sneaker": 0.2611
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "i2d",
+  "item": "loo_vamp",
+  "cos": {
+   "classic": 0.2826,
+   "fashionable": 0.2866,
+   "minimal": 0.2725,
+   "sporty": 0.2944,
+   "retro": 0.288
+  },
+  "p": {
+   "classic": 0.15,
+   "fashionable": 0.24,
+   "minimal": 0.052,
+   "sporty": 0.31,
+   "retro": 0.248
+  },
+  "cos_sneaker": 0.2654
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "i2d",
+  "item": "random_vamp",
+  "cos": {
+   "classic": 0.2772,
+   "fashionable": 0.2756,
+   "minimal": 0.2562,
+   "sporty": 0.2863,
+   "retro": 0.2862
+  },
+  "p": {
+   "classic": 0.162,
+   "fashionable": 0.166,
+   "minimal": 0.029,
+   "sporty": 0.289,
+   "retro": 0.354
+  },
+  "cos_sneaker": 0.2549
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "i2d",
+  "item": "loo_toe_box",
+  "cos": {
+   "classic": 0.2848,
+   "fashionable": 0.2841,
+   "minimal": 0.2695,
+   "sporty": 0.294,
+   "retro": 0.2944
+  },
+  "p": {
+   "classic": 0.161,
+   "fashionable": 0.164,
+   "minimal": 0.036,
+   "sporty": 0.29,
+   "retro": 0.349
+  },
+  "cos_sneaker": 0.2653
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "i2d",
+  "item": "random_toe_box",
+  "cos": {
+   "classic": 0.2804,
+   "fashionable": 0.2856,
+   "minimal": 0.2688,
+   "sporty": 0.2929,
+   "retro": 0.2866
+  },
+  "p": {
+   "classic": 0.143,
+   "fashionable": 0.256,
+   "minimal": 0.042,
+   "sporty": 0.306,
+   "retro": 0.253
+  },
+  "cos_sneaker": 0.2641
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "i2d",
+  "item": "loo_counter",
+  "cos": {
+   "classic": 0.27,
+   "fashionable": 0.2756,
+   "minimal": 0.2541,
+   "sporty": 0.2835,
+   "retro": 0.2756
+  },
+  "p": {
+   "classic": 0.153,
+   "fashionable": 0.245,
+   "minimal": 0.036,
+   "sporty": 0.317,
+   "retro": 0.249
+  },
+  "cos_sneaker": 0.2529
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "i2d",
+  "item": "random_counter",
+  "cos": {
+   "classic": 0.2871,
+   "fashionable": 0.2877,
+   "minimal": 0.2711,
+   "sporty": 0.298,
+   "retro": 0.2921
+  },
+  "p": {
+   "classic": 0.171,
+   "fashionable": 0.198,
+   "minimal": 0.039,
+   "sporty": 0.324,
+   "retro": 0.268
+  },
+  "cos_sneaker": 0.2644
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "i2d",
+  "item": "loo_eyelet",
+  "cos": {
+   "classic": 0.2824,
+   "fashionable": 0.2821,
+   "minimal": 0.2697,
+   "sporty": 0.2921,
+   "retro": 0.29
+  },
+  "p": {
+   "classic": 0.165,
+   "fashionable": 0.182,
+   "minimal": 0.039,
+   "sporty": 0.299,
+   "retro": 0.314
+  },
+  "cos_sneaker": 0.2621
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "i2d",
+  "item": "random_eyelet",
+  "cos": {
+   "classic": 0.2915,
+   "fashionable": 0.2936,
+   "minimal": 0.2773,
+   "sporty": 0.3008,
+   "retro": 0.2967
+  },
+  "p": {
+   "classic": 0.177,
+   "fashionable": 0.22,
+   "minimal": 0.044,
+   "sporty": 0.305,
+   "retro": 0.254
+  },
+  "cos_sneaker": 0.2679
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "i2d",
+  "item": "loo_sole",
+  "cos": {
+   "classic": 0.2651,
+   "fashionable": 0.2718,
+   "minimal": 0.2472,
+   "sporty": 0.2789,
+   "retro": 0.2653
+  },
+  "p": {
+   "classic": 0.165,
+   "fashionable": 0.26,
+   "minimal": 0.028,
+   "sporty": 0.39,
+   "retro": 0.157
+  },
+  "cos_sneaker": 0.2533
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "i2d",
+  "item": "random_sole",
+  "cos": {
+   "classic": 0.2823,
+   "fashionable": 0.2811,
+   "minimal": 0.2638,
+   "sporty": 0.2951,
+   "retro": 0.2893
+  },
+  "p": {
+   "classic": 0.146,
+   "fashionable": 0.163,
+   "minimal": 0.041,
+   "sporty": 0.346,
+   "retro": 0.304
+  },
+  "cos_sneaker": 0.2644
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_side",
+  "item": "original",
+  "cos": {
+   "classic": 0.2785,
+   "fashionable": 0.2756,
+   "minimal": 0.2496,
+   "sporty": 0.2843,
+   "retro": 0.2838
+  },
+  "p": {
+   "classic": 0.195,
+   "fashionable": 0.196,
+   "minimal": 0.01,
+   "sporty": 0.296,
+   "retro": 0.303
+  },
+  "cos_sneaker": 0.2542
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_side",
+  "item": "white",
+  "cos": {
+   "classic": 0.1946,
+   "fashionable": 0.1874,
+   "minimal": 0.1926,
+   "sporty": 0.1821,
+   "retro": 0.1928
+  },
+  "p": {
+   "classic": 0.295,
+   "fashionable": 0.144,
+   "minimal": 0.235,
+   "sporty": 0.087,
+   "retro": 0.239
+  },
+  "cos_sneaker": 0.2008
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_side",
+  "item": "all_removed",
+  "cos": {
+   "classic": 0.2717,
+   "fashionable": 0.2721,
+   "minimal": 0.2762,
+   "sporty": 0.2732,
+   "retro": 0.2627
+  },
+  "p": {
+   "classic": 0.177,
+   "fashionable": 0.209,
+   "minimal": 0.297,
+   "sporty": 0.233,
+   "retro": 0.084
+  },
+  "cos_sneaker": 0.2951
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_side",
+  "item": "loo_upper",
+  "cos": {
+   "classic": 0.2808,
+   "fashionable": 0.2987,
+   "minimal": 0.2879,
+   "sporty": 0.2852,
+   "retro": 0.2771
+  },
+  "p": {
+   "classic": 0.11,
+   "fashionable": 0.474,
+   "minimal": 0.156,
+   "sporty": 0.188,
+   "retro": 0.071
+  },
+  "cos_sneaker": 0.2683
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_side",
+  "item": "random_upper",
+  "cos": {
+   "classic": 0.2799,
+   "fashionable": 0.2979,
+   "minimal": 0.2853,
+   "sporty": 0.2958,
+   "retro": 0.2766
+  },
+  "p": {
+   "classic": 0.096,
+   "fashionable": 0.417,
+   "minimal": 0.105,
+   "sporty": 0.307,
+   "retro": 0.075
+  },
+  "cos_sneaker": 0.2848
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_side",
+  "item": "loo_vamp",
+  "cos": {
+   "classic": 0.2707,
+   "fashionable": 0.2825,
+   "minimal": 0.2558,
+   "sporty": 0.2833,
+   "retro": 0.2725
+  },
+  "p": {
+   "classic": 0.122,
+   "fashionable": 0.357,
+   "minimal": 0.024,
+   "sporty": 0.316,
+   "retro": 0.18
+  },
+  "cos_sneaker": 0.2591
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_side",
+  "item": "random_vamp",
+  "cos": {
+   "classic": 0.2771,
+   "fashionable": 0.2773,
+   "minimal": 0.2543,
+   "sporty": 0.2843,
+   "retro": 0.2845
+  },
+  "p": {
+   "classic": 0.171,
+   "fashionable": 0.204,
+   "minimal": 0.017,
+   "sporty": 0.296,
+   "retro": 0.313
+  },
+  "cos_sneaker": 0.2592
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_side",
+  "item": "loo_toe_box",
+  "cos": {
+   "classic": 0.281,
+   "fashionable": 0.2763,
+   "minimal": 0.2545,
+   "sporty": 0.2869,
+   "retro": 0.2897
+  },
+  "p": {
+   "classic": 0.187,
+   "fashionable": 0.153,
+   "minimal": 0.012,
+   "sporty": 0.288,
+   "retro": 0.36
+  },
+  "cos_sneaker": 0.2593
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_side",
+  "item": "random_toe_box",
+  "cos": {
+   "classic": 0.2893,
+   "fashionable": 0.2867,
+   "minimal": 0.2596,
+   "sporty": 0.292,
+   "retro": 0.3031
+  },
+  "p": {
+   "classic": 0.146,
+   "fashionable": 0.157,
+   "minimal": 0.008,
+   "sporty": 0.246,
+   "retro": 0.444
+  },
+  "cos_sneaker": 0.267
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_side",
+  "item": "loo_counter",
+  "cos": {
+   "classic": 0.2853,
+   "fashionable": 0.2894,
+   "minimal": 0.2656,
+   "sporty": 0.2929,
+   "retro": 0.2879
+  },
+  "p": {
+   "classic": 0.174,
+   "fashionable": 0.262,
+   "minimal": 0.024,
+   "sporty": 0.307,
+   "retro": 0.232
+  },
+  "cos_sneaker": 0.2722
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_side",
+  "item": "random_counter",
+  "cos": {
+   "classic": 0.2804,
+   "fashionable": 0.2824,
+   "minimal": 0.258,
+   "sporty": 0.2889,
+   "retro": 0.2836
+  },
+  "p": {
+   "classic": 0.171,
+   "fashionable": 0.227,
+   "minimal": 0.022,
+   "sporty": 0.326,
+   "retro": 0.254
+  },
+  "cos_sneaker": 0.2653
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_side",
+  "item": "loo_eyelet",
+  "cos": {
+   "classic": 0.2685,
+   "fashionable": 0.2719,
+   "minimal": 0.2515,
+   "sporty": 0.2801,
+   "retro": 0.2697
+  },
+  "p": {
+   "classic": 0.174,
+   "fashionable": 0.261,
+   "minimal": 0.023,
+   "sporty": 0.327,
+   "retro": 0.216
+  },
+  "cos_sneaker": 0.2523
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_side",
+  "item": "random_eyelet",
+  "cos": {
+   "classic": 0.2782,
+   "fashionable": 0.2809,
+   "minimal": 0.2532,
+   "sporty": 0.2879,
+   "retro": 0.2809
+  },
+  "p": {
+   "classic": 0.176,
+   "fashionable": 0.262,
+   "minimal": 0.013,
+   "sporty": 0.317,
+   "retro": 0.232
+  },
+  "cos_sneaker": 0.2572
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_side",
+  "item": "loo_sole",
+  "cos": {
+   "classic": 0.2649,
+   "fashionable": 0.268,
+   "minimal": 0.2454,
+   "sporty": 0.2713,
+   "retro": 0.261
+  },
+  "p": {
+   "classic": 0.216,
+   "fashionable": 0.261,
+   "minimal": 0.027,
+   "sporty": 0.329,
+   "retro": 0.166
+  },
+  "cos_sneaker": 0.2527
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_side",
+  "item": "random_sole",
+  "cos": {
+   "classic": 0.2905,
+   "fashionable": 0.2862,
+   "minimal": 0.2637,
+   "sporty": 0.2938,
+   "retro": 0.3038
+  },
+  "p": {
+   "classic": 0.159,
+   "fashionable": 0.126,
+   "minimal": 0.014,
+   "sporty": 0.253,
+   "retro": 0.448
+  },
+  "cos_sneaker": 0.2742
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_34",
+  "item": "original",
+  "cos": {
+   "classic": 0.2779,
+   "fashionable": 0.2787,
+   "minimal": 0.2491,
+   "sporty": 0.2919,
+   "retro": 0.2787
+  },
+  "p": {
+   "classic": 0.202,
+   "fashionable": 0.215,
+   "minimal": 0.01,
+   "sporty": 0.381,
+   "retro": 0.191
+  },
+  "cos_sneaker": 0.2588
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_34",
+  "item": "white",
+  "cos": {
+   "classic": 0.1946,
+   "fashionable": 0.1874,
+   "minimal": 0.1926,
+   "sporty": 0.1821,
+   "retro": 0.1928
+  },
+  "p": {
+   "classic": 0.295,
+   "fashionable": 0.144,
+   "minimal": 0.235,
+   "sporty": 0.087,
+   "retro": 0.239
+  },
+  "cos_sneaker": 0.2008
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_34",
+  "item": "all_removed",
+  "cos": {
+   "classic": 0.268,
+   "fashionable": 0.2677,
+   "minimal": 0.2757,
+   "sporty": 0.2739,
+   "retro": 0.2621
+  },
+  "p": {
+   "classic": 0.136,
+   "fashionable": 0.151,
+   "minimal": 0.333,
+   "sporty": 0.293,
+   "retro": 0.088
+  },
+  "cos_sneaker": 0.2903
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_34",
+  "item": "loo_upper",
+  "cos": {
+   "classic": 0.281,
+   "fashionable": 0.2992,
+   "minimal": 0.2765,
+   "sporty": 0.2929,
+   "retro": 0.2742
+  },
+  "p": {
+   "classic": 0.113,
+   "fashionable": 0.495,
+   "minimal": 0.05,
+   "sporty": 0.29,
+   "retro": 0.052
+  },
+  "cos_sneaker": 0.2696
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_34",
+  "item": "random_upper",
+  "cos": {
+   "classic": 0.2804,
+   "fashionable": 0.2826,
+   "minimal": 0.2518,
+   "sporty": 0.2917,
+   "retro": 0.2788
+  },
+  "p": {
+   "classic": 0.194,
+   "fashionable": 0.221,
+   "minimal": 0.017,
+   "sporty": 0.393,
+   "retro": 0.176
+  },
+  "cos_sneaker": 0.2673
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_34",
+  "item": "loo_vamp",
+  "cos": {
+   "classic": 0.2692,
+   "fashionable": 0.28,
+   "minimal": 0.2484,
+   "sporty": 0.2896,
+   "retro": 0.2723
+  },
+  "p": {
+   "classic": 0.112,
+   "fashionable": 0.306,
+   "minimal": 0.015,
+   "sporty": 0.41,
+   "retro": 0.157
+  },
+  "cos_sneaker": 0.2618
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_34",
+  "item": "random_vamp",
+  "cos": {
+   "classic": 0.2687,
+   "fashionable": 0.2835,
+   "minimal": 0.2504,
+   "sporty": 0.2879,
+   "retro": 0.2674
+  },
+  "p": {
+   "classic": 0.108,
+   "fashionable": 0.379,
+   "minimal": 0.017,
+   "sporty": 0.399,
+   "retro": 0.097
+  },
+  "cos_sneaker": 0.2632
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_34",
+  "item": "loo_toe_box",
+  "cos": {
+   "classic": 0.2774,
+   "fashionable": 0.2869,
+   "minimal": 0.2483,
+   "sporty": 0.2887,
+   "retro": 0.2807
+  },
+  "p": {
+   "classic": 0.158,
+   "fashionable": 0.309,
+   "minimal": 0.009,
+   "sporty": 0.321,
+   "retro": 0.202
+  },
+  "cos_sneaker": 0.2628
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_34",
+  "item": "random_toe_box",
+  "cos": {
+   "classic": 0.2846,
+   "fashionable": 0.2952,
+   "minimal": 0.2818,
+   "sporty": 0.2993,
+   "retro": 0.2789
+  },
+  "p": {
+   "classic": 0.144,
+   "fashionable": 0.368,
+   "minimal": 0.075,
+   "sporty": 0.329,
+   "retro": 0.085
+  },
+  "cos_sneaker": 0.2772
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_34",
+  "item": "loo_counter",
+  "cos": {
+   "classic": 0.2714,
+   "fashionable": 0.2834,
+   "minimal": 0.2477,
+   "sporty": 0.2947,
+   "retro": 0.2729
+  },
+  "p": {
+   "classic": 0.106,
+   "fashionable": 0.299,
+   "minimal": 0.013,
+   "sporty": 0.456,
+   "retro": 0.126
+  },
+  "cos_sneaker": 0.2646
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_34",
+  "item": "random_counter",
+  "cos": {
+   "classic": 0.271,
+   "fashionable": 0.2786,
+   "minimal": 0.2465,
+   "sporty": 0.2859,
+   "retro": 0.2692
+  },
+  "p": {
+   "classic": 0.159,
+   "fashionable": 0.308,
+   "minimal": 0.014,
+   "sporty": 0.384,
+   "retro": 0.135
+  },
+  "cos_sneaker": 0.2568
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_34",
+  "item": "loo_eyelet",
+  "cos": {
+   "classic": 0.274,
+   "fashionable": 0.2818,
+   "minimal": 0.2497,
+   "sporty": 0.2962,
+   "retro": 0.276
+  },
+  "p": {
+   "classic": 0.133,
+   "fashionable": 0.253,
+   "minimal": 0.011,
+   "sporty": 0.445,
+   "retro": 0.159
+  },
+  "cos_sneaker": 0.2636
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_34",
+  "item": "random_eyelet",
+  "cos": {
+   "classic": 0.2748,
+   "fashionable": 0.2814,
+   "minimal": 0.2526,
+   "sporty": 0.2931,
+   "retro": 0.2738
+  },
+  "p": {
+   "classic": 0.159,
+   "fashionable": 0.284,
+   "minimal": 0.014,
+   "sporty": 0.403,
+   "retro": 0.14
+  },
+  "cos_sneaker": 0.2609
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_34",
+  "item": "loo_sole",
+  "cos": {
+   "classic": 0.2573,
+   "fashionable": 0.2651,
+   "minimal": 0.2374,
+   "sporty": 0.2725,
+   "retro": 0.2517
+  },
+  "p": {
+   "classic": 0.17,
+   "fashionable": 0.282,
+   "minimal": 0.023,
+   "sporty": 0.417,
+   "retro": 0.109
+  },
+  "cos_sneaker": 0.2477
+ },
+ {
+  "design": "retro",
+  "root": "retro",
+  "image": "r_34",
+  "item": "random_sole",
+  "cos": {
+   "classic": 0.2734,
+   "fashionable": 0.2802,
+   "minimal": 0.2486,
+   "sporty": 0.2924,
+   "retro": 0.2719
+  },
+  "p": {
+   "classic": 0.15,
+   "fashionable": 0.281,
+   "minimal": 0.014,
+   "sporty": 0.426,
+   "retro": 0.129
+  },
+  "cos_sneaker": 0.2607
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "i2d",
+  "item": "original",
+  "cos": {
+   "classic": 0.2709,
+   "fashionable": 0.263,
+   "minimal": 0.27,
+   "sporty": 0.28,
+   "retro": 0.2314
+  },
+  "p": {
+   "classic": 0.307,
+   "fashionable": 0.128,
+   "minimal": 0.196,
+   "sporty": 0.363,
+   "retro": 0.005
+  },
+  "cos_sneaker": 0.2511
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "i2d",
+  "item": "white",
+  "cos": {
+   "classic": 0.1946,
+   "fashionable": 0.1874,
+   "minimal": 0.1926,
+   "sporty": 0.1821,
+   "retro": 0.1928
+  },
+  "p": {
+   "classic": 0.295,
+   "fashionable": 0.144,
+   "minimal": 0.235,
+   "sporty": 0.087,
+   "retro": 0.239
+  },
+  "cos_sneaker": 0.2008
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "i2d",
+  "item": "all_removed",
+  "cos": {
+   "classic": 0.1532,
+   "fashionable": 0.1431,
+   "minimal": 0.166,
+   "sporty": 0.1389,
+   "retro": 0.1406
+  },
+  "p": {
+   "classic": 0.18,
+   "fashionable": 0.092,
+   "minimal": 0.597,
+   "sporty": 0.078,
+   "retro": 0.053
+  },
+  "cos_sneaker": 0.1722
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "i2d",
+  "item": "loo_upper",
+  "cos": {
+   "classic": 0.2768,
+   "fashionable": 0.2766,
+   "minimal": 0.2874,
+   "sporty": 0.2798,
+   "retro": 0.2351
+  },
+  "p": {
+   "classic": 0.202,
+   "fashionable": 0.162,
+   "minimal": 0.375,
+   "sporty": 0.258,
+   "retro": 0.003
+  },
+  "cos_sneaker": 0.2576
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "i2d",
+  "item": "random_upper",
+  "cos": {
+   "classic": 0.2777,
+   "fashionable": 0.2825,
+   "minimal": 0.2941,
+   "sporty": 0.2893,
+   "retro": 0.2345
+  },
+  "p": {
+   "classic": 0.122,
+   "fashionable": 0.174,
+   "minimal": 0.413,
+   "sporty": 0.29,
+   "retro": 0.001
+  },
+  "cos_sneaker": 0.268
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "i2d",
+  "item": "loo_vamp",
+  "cos": {
+   "classic": 0.2693,
+   "fashionable": 0.268,
+   "minimal": 0.2678,
+   "sporty": 0.2831,
+   "retro": 0.2299
+  },
+  "p": {
+   "classic": 0.241,
+   "fashionable": 0.192,
+   "minimal": 0.152,
+   "sporty": 0.411,
+   "retro": 0.005
+  },
+  "cos_sneaker": 0.2521
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "i2d",
+  "item": "random_vamp",
+  "cos": {
+   "classic": 0.2732,
+   "fashionable": 0.2653,
+   "minimal": 0.2733,
+   "sporty": 0.2813,
+   "retro": 0.2336
+  },
+  "p": {
+   "classic": 0.309,
+   "fashionable": 0.126,
+   "minimal": 0.21,
+   "sporty": 0.35,
+   "retro": 0.005
+  },
+  "cos_sneaker": 0.2517
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "i2d",
+  "item": "loo_toe_box",
+  "cos": {
+   "classic": 0.2735,
+   "fashionable": 0.2664,
+   "minimal": 0.2703,
+   "sporty": 0.2815,
+   "retro": 0.2384
+  },
+  "p": {
+   "classic": 0.325,
+   "fashionable": 0.138,
+   "minimal": 0.171,
+   "sporty": 0.357,
+   "retro": 0.009
+  },
+  "cos_sneaker": 0.2536
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "i2d",
+  "item": "random_toe_box",
+  "cos": {
+   "classic": 0.2712,
+   "fashionable": 0.2644,
+   "minimal": 0.2706,
+   "sporty": 0.2806,
+   "retro": 0.2311
+  },
+  "p": {
+   "classic": 0.297,
+   "fashionable": 0.141,
+   "minimal": 0.194,
+   "sporty": 0.363,
+   "retro": 0.005
+  },
+  "cos_sneaker": 0.2518
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "i2d",
+  "item": "loo_counter",
+  "cos": {
+   "classic": 0.2796,
+   "fashionable": 0.2701,
+   "minimal": 0.2877,
+   "sporty": 0.2839,
+   "retro": 0.2457
+  },
+  "p": {
+   "classic": 0.257,
+   "fashionable": 0.098,
+   "minimal": 0.357,
+   "sporty": 0.282,
+   "retro": 0.007
+  },
+  "cos_sneaker": 0.2652
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "i2d",
+  "item": "random_counter",
+  "cos": {
+   "classic": 0.2738,
+   "fashionable": 0.2697,
+   "minimal": 0.277,
+   "sporty": 0.2789,
+   "retro": 0.234
+  },
+  "p": {
+   "classic": 0.283,
+   "fashionable": 0.166,
+   "minimal": 0.248,
+   "sporty": 0.299,
+   "retro": 0.005
+  },
+  "cos_sneaker": 0.2542
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "i2d",
+  "item": "loo_eyelet",
+  "cos": {
+   "classic": 0.2656,
+   "fashionable": 0.264,
+   "minimal": 0.2801,
+   "sporty": 0.2746,
+   "retro": 0.2191
+  },
+  "p": {
+   "classic": 0.157,
+   "fashionable": 0.138,
+   "minimal": 0.414,
+   "sporty": 0.29,
+   "retro": 0.001
+  },
+  "cos_sneaker": 0.2489
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "i2d",
+  "item": "random_eyelet",
+  "cos": {
+   "classic": 0.2699,
+   "fashionable": 0.2687,
+   "minimal": 0.273,
+   "sporty": 0.2804,
+   "retro": 0.2306
+  },
+  "p": {
+   "classic": 0.236,
+   "fashionable": 0.19,
+   "minimal": 0.215,
+   "sporty": 0.355,
+   "retro": 0.004
+  },
+  "cos_sneaker": 0.2518
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "i2d",
+  "item": "loo_sole",
+  "cos": {
+   "classic": 0.276,
+   "fashionable": 0.2669,
+   "minimal": 0.2649,
+   "sporty": 0.2755,
+   "retro": 0.2447
+  },
+  "p": {
+   "classic": 0.435,
+   "fashionable": 0.13,
+   "minimal": 0.105,
+   "sporty": 0.311,
+   "retro": 0.018
+  },
+  "cos_sneaker": 0.2635
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "i2d",
+  "item": "random_sole",
+  "cos": {
+   "classic": 0.2942,
+   "fashionable": 0.3004,
+   "minimal": 0.2986,
+   "sporty": 0.3089,
+   "retro": 0.2605
+  },
+  "p": {
+   "classic": 0.143,
+   "fashionable": 0.25,
+   "minimal": 0.172,
+   "sporty": 0.431,
+   "retro": 0.004
+  },
+  "cos_sneaker": 0.2891
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_side",
+  "item": "original",
+  "cos": {
+   "classic": 0.2832,
+   "fashionable": 0.2795,
+   "minimal": 0.2875,
+   "sporty": 0.2905,
+   "retro": 0.2505
+  },
+  "p": {
+   "classic": 0.227,
+   "fashionable": 0.153,
+   "minimal": 0.279,
+   "sporty": 0.334,
+   "retro": 0.007
+  },
+  "cos_sneaker": 0.263
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_side",
+  "item": "white",
+  "cos": {
+   "classic": 0.1946,
+   "fashionable": 0.1874,
+   "minimal": 0.1926,
+   "sporty": 0.1821,
+   "retro": 0.1928
+  },
+  "p": {
+   "classic": 0.295,
+   "fashionable": 0.144,
+   "minimal": 0.235,
+   "sporty": 0.087,
+   "retro": 0.239
+  },
+  "cos_sneaker": 0.2008
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_side",
+  "item": "all_removed",
+  "cos": {
+   "classic": 0.1827,
+   "fashionable": 0.1749,
+   "minimal": 0.195,
+   "sporty": 0.1755,
+   "retro": 0.1791
+  },
+  "p": {
+   "classic": 0.161,
+   "fashionable": 0.081,
+   "minimal": 0.543,
+   "sporty": 0.109,
+   "retro": 0.106
+  },
+  "cos_sneaker": 0.2032
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_side",
+  "item": "loo_upper",
+  "cos": {
+   "classic": 0.2819,
+   "fashionable": 0.2901,
+   "minimal": 0.302,
+   "sporty": 0.2894,
+   "retro": 0.2521
+  },
+  "p": {
+   "classic": 0.093,
+   "fashionable": 0.185,
+   "minimal": 0.49,
+   "sporty": 0.228,
+   "retro": 0.004
+  },
+  "cos_sneaker": 0.269
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_side",
+  "item": "random_upper",
+  "cos": {
+   "classic": 0.2876,
+   "fashionable": 0.2802,
+   "minimal": 0.2946,
+   "sporty": 0.2888,
+   "retro": 0.2599
+  },
+  "p": {
+   "classic": 0.268,
+   "fashionable": 0.115,
+   "minimal": 0.339,
+   "sporty": 0.265,
+   "retro": 0.013
+  },
+  "cos_sneaker": 0.2694
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_side",
+  "item": "loo_vamp",
+  "cos": {
+   "classic": 0.2842,
+   "fashionable": 0.284,
+   "minimal": 0.2871,
+   "sporty": 0.2939,
+   "retro": 0.2515
+  },
+  "p": {
+   "classic": 0.211,
+   "fashionable": 0.19,
+   "minimal": 0.237,
+   "sporty": 0.356,
+   "retro": 0.007
+  },
+  "cos_sneaker": 0.2642
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_side",
+  "item": "random_vamp",
+  "cos": {
+   "classic": 0.2819,
+   "fashionable": 0.2774,
+   "minimal": 0.2877,
+   "sporty": 0.2884,
+   "retro": 0.2499
+  },
+  "p": {
+   "classic": 0.222,
+   "fashionable": 0.144,
+   "minimal": 0.31,
+   "sporty": 0.317,
+   "retro": 0.008
+  },
+  "cos_sneaker": 0.2614
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_side",
+  "item": "loo_toe_box",
+  "cos": {
+   "classic": 0.2843,
+   "fashionable": 0.2809,
+   "minimal": 0.2849,
+   "sporty": 0.2911,
+   "retro": 0.2532
+  },
+  "p": {
+   "classic": 0.25,
+   "fashionable": 0.168,
+   "minimal": 0.224,
+   "sporty": 0.349,
+   "retro": 0.01
+  },
+  "cos_sneaker": 0.2648
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_side",
+  "item": "random_toe_box",
+  "cos": {
+   "classic": 0.2799,
+   "fashionable": 0.2808,
+   "minimal": 0.2828,
+   "sporty": 0.2906,
+   "retro": 0.2462
+  },
+  "p": {
+   "classic": 0.203,
+   "fashionable": 0.186,
+   "minimal": 0.222,
+   "sporty": 0.382,
+   "retro": 0.006
+  },
+  "cos_sneaker": 0.2623
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_side",
+  "item": "loo_counter",
+  "cos": {
+   "classic": 0.2808,
+   "fashionable": 0.279,
+   "minimal": 0.2885,
+   "sporty": 0.2939,
+   "retro": 0.2563
+  },
+  "p": {
+   "classic": 0.19,
+   "fashionable": 0.139,
+   "minimal": 0.27,
+   "sporty": 0.388,
+   "retro": 0.013
+  },
+  "cos_sneaker": 0.2691
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_side",
+  "item": "random_counter",
+  "cos": {
+   "classic": 0.2915,
+   "fashionable": 0.2963,
+   "minimal": 0.2983,
+   "sporty": 0.304,
+   "retro": 0.2609
+  },
+  "p": {
+   "classic": 0.155,
+   "fashionable": 0.223,
+   "minimal": 0.252,
+   "sporty": 0.364,
+   "retro": 0.006
+  },
+  "cos_sneaker": 0.2763
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_side",
+  "item": "loo_eyelet",
+  "cos": {
+   "classic": 0.2681,
+   "fashionable": 0.2719,
+   "minimal": 0.2838,
+   "sporty": 0.2773,
+   "retro": 0.2329
+  },
+  "p": {
+   "classic": 0.116,
+   "fashionable": 0.183,
+   "minimal": 0.415,
+   "sporty": 0.283,
+   "retro": 0.003
+  },
+  "cos_sneaker": 0.2603
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_side",
+  "item": "random_eyelet",
+  "cos": {
+   "classic": 0.2838,
+   "fashionable": 0.2799,
+   "minimal": 0.287,
+   "sporty": 0.2897,
+   "retro": 0.2507
+  },
+  "p": {
+   "classic": 0.252,
+   "fashionable": 0.158,
+   "minimal": 0.258,
+   "sporty": 0.324,
+   "retro": 0.008
+  },
+  "cos_sneaker": 0.2623
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_side",
+  "item": "loo_sole",
+  "cos": {
+   "classic": 0.2629,
+   "fashionable": 0.2634,
+   "minimal": 0.2705,
+   "sporty": 0.2749,
+   "retro": 0.2333
+  },
+  "p": {
+   "classic": 0.19,
+   "fashionable": 0.158,
+   "minimal": 0.289,
+   "sporty": 0.354,
+   "retro": 0.01
+  },
+  "cos_sneaker": 0.2566
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_side",
+  "item": "random_sole",
+  "cos": {
+   "classic": 0.2809,
+   "fashionable": 0.2889,
+   "minimal": 0.3033,
+   "sporty": 0.2915,
+   "retro": 0.2491
+  },
+  "p": {
+   "classic": 0.079,
+   "fashionable": 0.161,
+   "minimal": 0.515,
+   "sporty": 0.242,
+   "retro": 0.003
+  },
+  "cos_sneaker": 0.2759
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_34",
+  "item": "original",
+  "cos": {
+   "classic": 0.273,
+   "fashionable": 0.2763,
+   "minimal": 0.2715,
+   "sporty": 0.2892,
+   "retro": 0.2345
+  },
+  "p": {
+   "classic": 0.196,
+   "fashionable": 0.215,
+   "minimal": 0.139,
+   "sporty": 0.446,
+   "retro": 0.004
+  },
+  "cos_sneaker": 0.2656
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_34",
+  "item": "white",
+  "cos": {
+   "classic": 0.1946,
+   "fashionable": 0.1874,
+   "minimal": 0.1926,
+   "sporty": 0.1821,
+   "retro": 0.1928
+  },
+  "p": {
+   "classic": 0.295,
+   "fashionable": 0.144,
+   "minimal": 0.235,
+   "sporty": 0.087,
+   "retro": 0.239
+  },
+  "cos_sneaker": 0.2008
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_34",
+  "item": "all_removed",
+  "cos": {
+   "classic": 0.2897,
+   "fashionable": 0.2888,
+   "minimal": 0.3016,
+   "sporty": 0.2979,
+   "retro": 0.2742
+  },
+  "p": {
+   "classic": 0.133,
+   "fashionable": 0.098,
+   "minimal": 0.426,
+   "sporty": 0.318,
+   "retro": 0.024
+  },
+  "cos_sneaker": 0.315
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_34",
+  "item": "loo_upper",
+  "cos": {
+   "classic": 0.2729,
+   "fashionable": 0.2908,
+   "minimal": 0.2767,
+   "sporty": 0.295,
+   "retro": 0.2439
+  },
+  "p": {
+   "classic": 0.104,
+   "fashionable": 0.362,
+   "minimal": 0.113,
+   "sporty": 0.416,
+   "retro": 0.005
+  },
+  "cos_sneaker": 0.2712
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_34",
+  "item": "random_upper",
+  "cos": {
+   "classic": 0.2884,
+   "fashionable": 0.2933,
+   "minimal": 0.2938,
+   "sporty": 0.3015,
+   "retro": 0.2516
+  },
+  "p": {
+   "classic": 0.183,
+   "fashionable": 0.228,
+   "minimal": 0.215,
+   "sporty": 0.371,
+   "retro": 0.004
+  },
+  "cos_sneaker": 0.2834
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_34",
+  "item": "loo_vamp",
+  "cos": {
+   "classic": 0.28,
+   "fashionable": 0.2888,
+   "minimal": 0.2813,
+   "sporty": 0.297,
+   "retro": 0.244
+  },
+  "p": {
+   "classic": 0.157,
+   "fashionable": 0.263,
+   "minimal": 0.141,
+   "sporty": 0.434,
+   "retro": 0.004
+  },
+  "cos_sneaker": 0.2721
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_34",
+  "item": "random_vamp",
+  "cos": {
+   "classic": 0.2752,
+   "fashionable": 0.2777,
+   "minimal": 0.2738,
+   "sporty": 0.2919,
+   "retro": 0.2363
+  },
+  "p": {
+   "classic": 0.198,
+   "fashionable": 0.208,
+   "minimal": 0.141,
+   "sporty": 0.449,
+   "retro": 0.004
+  },
+  "cos_sneaker": 0.2679
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_34",
+  "item": "loo_toe_box",
+  "cos": {
+   "classic": 0.2836,
+   "fashionable": 0.2885,
+   "minimal": 0.279,
+   "sporty": 0.299,
+   "retro": 0.248
+  },
+  "p": {
+   "classic": 0.194,
+   "fashionable": 0.239,
+   "minimal": 0.107,
+   "sporty": 0.454,
+   "retro": 0.005
+  },
+  "cos_sneaker": 0.2785
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_34",
+  "item": "random_toe_box",
+  "cos": {
+   "classic": 0.2707,
+   "fashionable": 0.2803,
+   "minimal": 0.2781,
+   "sporty": 0.2932,
+   "retro": 0.2376
+  },
+  "p": {
+   "classic": 0.108,
+   "fashionable": 0.218,
+   "minimal": 0.188,
+   "sporty": 0.483,
+   "retro": 0.004
+  },
+  "cos_sneaker": 0.2743
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_34",
+  "item": "loo_counter",
+  "cos": {
+   "classic": 0.2911,
+   "fashionable": 0.2889,
+   "minimal": 0.2946,
+   "sporty": 0.2989,
+   "retro": 0.2514
+  },
+  "p": {
+   "classic": 0.256,
+   "fashionable": 0.162,
+   "minimal": 0.244,
+   "sporty": 0.334,
+   "retro": 0.004
+  },
+  "cos_sneaker": 0.2792
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_34",
+  "item": "random_counter",
+  "cos": {
+   "classic": 0.2807,
+   "fashionable": 0.2809,
+   "minimal": 0.2789,
+   "sporty": 0.2902,
+   "retro": 0.2417
+  },
+  "p": {
+   "classic": 0.261,
+   "fashionable": 0.204,
+   "minimal": 0.163,
+   "sporty": 0.368,
+   "retro": 0.005
+  },
+  "cos_sneaker": 0.2703
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_34",
+  "item": "loo_eyelet",
+  "cos": {
+   "classic": 0.2751,
+   "fashionable": 0.2754,
+   "minimal": 0.2728,
+   "sporty": 0.2864,
+   "retro": 0.2362
+  },
+  "p": {
+   "classic": 0.242,
+   "fashionable": 0.196,
+   "minimal": 0.155,
+   "sporty": 0.402,
+   "retro": 0.005
+  },
+  "cos_sneaker": 0.2655
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_34",
+  "item": "random_eyelet",
+  "cos": {
+   "classic": 0.2828,
+   "fashionable": 0.2846,
+   "minimal": 0.28,
+   "sporty": 0.2964,
+   "retro": 0.2447
+  },
+  "p": {
+   "classic": 0.224,
+   "fashionable": 0.214,
+   "minimal": 0.138,
+   "sporty": 0.42,
+   "retro": 0.004
+  },
+  "cos_sneaker": 0.2714
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_34",
+  "item": "loo_sole",
+  "cos": {
+   "classic": 0.2759,
+   "fashionable": 0.2814,
+   "minimal": 0.2802,
+   "sporty": 0.2832,
+   "retro": 0.244
+  },
+  "p": {
+   "classic": 0.197,
+   "fashionable": 0.286,
+   "minimal": 0.211,
+   "sporty": 0.299,
+   "retro": 0.007
+  },
+  "cos_sneaker": 0.2681
+ },
+ {
+  "design": "minimal",
+  "root": "minimal",
+  "image": "r_34",
+  "item": "random_sole",
+  "cos": {
+   "classic": 0.2883,
+   "fashionable": 0.2951,
+   "minimal": 0.291,
+   "sporty": 0.303,
+   "retro": 0.2513
+  },
+  "p": {
+   "classic": 0.171,
+   "fashionable": 0.266,
+   "minimal": 0.163,
+   "sporty": 0.398,
+   "retro": 0.003
+  },
+  "cos_sneaker": 0.2844
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "i2d",
+  "item": "original",
+  "cos": {
+   "classic": 0.2303,
+   "fashionable": 0.2405,
+   "minimal": 0.2341,
+   "sporty": 0.2562,
+   "retro": 0.1964
+  },
+  "p": {
+   "classic": 0.068,
+   "fashionable": 0.144,
+   "minimal": 0.115,
+   "sporty": 0.67,
+   "retro": 0.003
+  },
+  "cos_sneaker": 0.2351
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "i2d",
+  "item": "white",
+  "cos": {
+   "classic": 0.1946,
+   "fashionable": 0.1874,
+   "minimal": 0.1926,
+   "sporty": 0.1821,
+   "retro": 0.1928
+  },
+  "p": {
+   "classic": 0.295,
+   "fashionable": 0.144,
+   "minimal": 0.235,
+   "sporty": 0.087,
+   "retro": 0.239
+  },
+  "cos_sneaker": 0.2008
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "i2d",
+  "item": "all_removed",
+  "cos": {
+   "classic": 0.2801,
+   "fashionable": 0.2844,
+   "minimal": 0.2928,
+   "sporty": 0.2931,
+   "retro": 0.2713
+  },
+  "p": {
+   "classic": 0.098,
+   "fashionable": 0.147,
+   "minimal": 0.362,
+   "sporty": 0.347,
+   "retro": 0.047
+  },
+  "cos_sneaker": 0.3112
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "i2d",
+  "item": "loo_upper",
+  "cos": {
+   "classic": 0.2312,
+   "fashionable": 0.2531,
+   "minimal": 0.2412,
+   "sporty": 0.2643,
+   "retro": 0.2012
+  },
+  "p": {
+   "classic": 0.035,
+   "fashionable": 0.215,
+   "minimal": 0.097,
+   "sporty": 0.651,
+   "retro": 0.002
+  },
+  "cos_sneaker": 0.2382
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "i2d",
+  "item": "random_upper",
+  "cos": {
+   "classic": 0.2616,
+   "fashionable": 0.2731,
+   "minimal": 0.2689,
+   "sporty": 0.2862,
+   "retro": 0.2333
+  },
+  "p": {
+   "classic": 0.066,
+   "fashionable": 0.178,
+   "minimal": 0.127,
+   "sporty": 0.625,
+   "retro": 0.004
+  },
+  "cos_sneaker": 0.2702
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "i2d",
+  "item": "loo_vamp",
+  "cos": {
+   "classic": 0.2407,
+   "fashionable": 0.253,
+   "minimal": 0.2482,
+   "sporty": 0.2694,
+   "retro": 0.2108
+  },
+  "p": {
+   "classic": 0.055,
+   "fashionable": 0.135,
+   "minimal": 0.121,
+   "sporty": 0.686,
+   "retro": 0.003
+  },
+  "cos_sneaker": 0.2506
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "i2d",
+  "item": "random_vamp",
+  "cos": {
+   "classic": 0.2304,
+   "fashionable": 0.2424,
+   "minimal": 0.2355,
+   "sporty": 0.258,
+   "retro": 0.1966
+  },
+  "p": {
+   "classic": 0.059,
+   "fashionable": 0.148,
+   "minimal": 0.113,
+   "sporty": 0.678,
+   "retro": 0.002
+  },
+  "cos_sneaker": 0.2351
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "i2d",
+  "item": "loo_toe_box",
+  "cos": {
+   "classic": 0.2344,
+   "fashionable": 0.2449,
+   "minimal": 0.2405,
+   "sporty": 0.2682,
+   "retro": 0.2067
+  },
+  "p": {
+   "classic": 0.041,
+   "fashionable": 0.107,
+   "minimal": 0.094,
+   "sporty": 0.755,
+   "retro": 0.003
+  },
+  "cos_sneaker": 0.2428
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "i2d",
+  "item": "random_toe_box",
+  "cos": {
+   "classic": 0.2309,
+   "fashionable": 0.2426,
+   "minimal": 0.236,
+   "sporty": 0.2583,
+   "retro": 0.1965
+  },
+  "p": {
+   "classic": 0.061,
+   "fashionable": 0.146,
+   "minimal": 0.113,
+   "sporty": 0.679,
+   "retro": 0.002
+  },
+  "cos_sneaker": 0.2358
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "i2d",
+  "item": "loo_counter",
+  "cos": {
+   "classic": 0.2342,
+   "fashionable": 0.249,
+   "minimal": 0.2369,
+   "sporty": 0.2629,
+   "retro": 0.2022
+  },
+  "p": {
+   "classic": 0.048,
+   "fashionable": 0.182,
+   "minimal": 0.082,
+   "sporty": 0.686,
+   "retro": 0.002
+  },
+  "cos_sneaker": 0.2397
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "i2d",
+  "item": "random_counter",
+  "cos": {
+   "classic": 0.2271,
+   "fashionable": 0.2397,
+   "minimal": 0.2313,
+   "sporty": 0.2558,
+   "retro": 0.1963
+  },
+  "p": {
+   "classic": 0.056,
+   "fashionable": 0.149,
+   "minimal": 0.099,
+   "sporty": 0.694,
+   "retro": 0.003
+  },
+  "cos_sneaker": 0.2348
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "i2d",
+  "item": "loo_eyelet",
+  "cos": {
+   "classic": 0.2283,
+   "fashionable": 0.2426,
+   "minimal": 0.2376,
+   "sporty": 0.2585,
+   "retro": 0.1964
+  },
+  "p": {
+   "classic": 0.047,
+   "fashionable": 0.142,
+   "minimal": 0.128,
+   "sporty": 0.681,
+   "retro": 0.002
+  },
+  "cos_sneaker": 0.2382
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "i2d",
+  "item": "random_eyelet",
+  "cos": {
+   "classic": 0.2331,
+   "fashionable": 0.2444,
+   "minimal": 0.235,
+   "sporty": 0.2601,
+   "retro": 0.2006
+  },
+  "p": {
+   "classic": 0.061,
+   "fashionable": 0.154,
+   "minimal": 0.091,
+   "sporty": 0.691,
+   "retro": 0.003
+  },
+  "cos_sneaker": 0.2375
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "i2d",
+  "item": "loo_sole",
+  "cos": {
+   "classic": 0.2524,
+   "fashionable": 0.2661,
+   "minimal": 0.257,
+   "sporty": 0.2752,
+   "retro": 0.2269
+  },
+  "p": {
+   "classic": 0.066,
+   "fashionable": 0.246,
+   "minimal": 0.114,
+   "sporty": 0.568,
+   "retro": 0.006
+  },
+  "cos_sneaker": 0.2691
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "i2d",
+  "item": "random_sole",
+  "cos": {
+   "classic": 0.2632,
+   "fashionable": 0.2871,
+   "minimal": 0.277,
+   "sporty": 0.2977,
+   "retro": 0.2413
+  },
+  "p": {
+   "classic": 0.022,
+   "fashionable": 0.244,
+   "minimal": 0.094,
+   "sporty": 0.638,
+   "retro": 0.002
+  },
+  "cos_sneaker": 0.2932
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_side",
+  "item": "original",
+  "cos": {
+   "classic": 0.2307,
+   "fashionable": 0.2356,
+   "minimal": 0.2344,
+   "sporty": 0.2559,
+   "retro": 0.1986
+  },
+  "p": {
+   "classic": 0.096,
+   "fashionable": 0.091,
+   "minimal": 0.109,
+   "sporty": 0.7,
+   "retro": 0.003
+  },
+  "cos_sneaker": 0.2398
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_side",
+  "item": "white",
+  "cos": {
+   "classic": 0.1946,
+   "fashionable": 0.1874,
+   "minimal": 0.1926,
+   "sporty": 0.1821,
+   "retro": 0.1928
+  },
+  "p": {
+   "classic": 0.295,
+   "fashionable": 0.144,
+   "minimal": 0.235,
+   "sporty": 0.087,
+   "retro": 0.239
+  },
+  "cos_sneaker": 0.2008
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_side",
+  "item": "all_removed",
+  "cos": {
+   "classic": 0.2784,
+   "fashionable": 0.2708,
+   "minimal": 0.2905,
+   "sporty": 0.2695,
+   "retro": 0.2681
+  },
+  "p": {
+   "classic": 0.194,
+   "fashionable": 0.077,
+   "minimal": 0.586,
+   "sporty": 0.074,
+   "retro": 0.069
+  },
+  "cos_sneaker": 0.3017
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_side",
+  "item": "loo_upper",
+  "cos": {
+   "classic": 0.2421,
+   "fashionable": 0.2622,
+   "minimal": 0.2538,
+   "sporty": 0.2765,
+   "retro": 0.2179
+  },
+  "p": {
+   "classic": 0.04,
+   "fashionable": 0.173,
+   "minimal": 0.084,
+   "sporty": 0.699,
+   "retro": 0.003
+  },
+  "cos_sneaker": 0.2584
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_side",
+  "item": "random_upper",
+  "cos": {
+   "classic": 0.2732,
+   "fashionable": 0.2803,
+   "minimal": 0.286,
+   "sporty": 0.2946,
+   "retro": 0.2392
+  },
+  "p": {
+   "classic": 0.088,
+   "fashionable": 0.134,
+   "minimal": 0.243,
+   "sporty": 0.532,
+   "retro": 0.002
+  },
+  "cos_sneaker": 0.2921
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_side",
+  "item": "loo_vamp",
+  "cos": {
+   "classic": 0.2606,
+   "fashionable": 0.2659,
+   "minimal": 0.2697,
+   "sporty": 0.285,
+   "retro": 0.2332
+  },
+  "p": {
+   "classic": 0.085,
+   "fashionable": 0.096,
+   "minimal": 0.17,
+   "sporty": 0.645,
+   "retro": 0.005
+  },
+  "cos_sneaker": 0.2787
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_side",
+  "item": "random_vamp",
+  "cos": {
+   "classic": 0.2298,
+   "fashionable": 0.2404,
+   "minimal": 0.2377,
+   "sporty": 0.2594,
+   "retro": 0.2001
+  },
+  "p": {
+   "classic": 0.067,
+   "fashionable": 0.106,
+   "minimal": 0.11,
+   "sporty": 0.715,
+   "retro": 0.003
+  },
+  "cos_sneaker": 0.2414
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_side",
+  "item": "loo_toe_box",
+  "cos": {
+   "classic": 0.2465,
+   "fashionable": 0.2538,
+   "minimal": 0.2514,
+   "sporty": 0.2761,
+   "retro": 0.2158
+  },
+  "p": {
+   "classic": 0.062,
+   "fashionable": 0.086,
+   "minimal": 0.094,
+   "sporty": 0.756,
+   "retro": 0.003
+  },
+  "cos_sneaker": 0.2589
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_side",
+  "item": "random_toe_box",
+  "cos": {
+   "classic": 0.2342,
+   "fashionable": 0.2411,
+   "minimal": 0.2395,
+   "sporty": 0.2611,
+   "retro": 0.2026
+  },
+  "p": {
+   "classic": 0.079,
+   "fashionable": 0.096,
+   "minimal": 0.114,
+   "sporty": 0.708,
+   "retro": 0.003
+  },
+  "cos_sneaker": 0.2431
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_side",
+  "item": "loo_counter",
+  "cos": {
+   "classic": 0.2428,
+   "fashionable": 0.246,
+   "minimal": 0.247,
+   "sporty": 0.2675,
+   "retro": 0.2107
+  },
+  "p": {
+   "classic": 0.087,
+   "fashionable": 0.082,
+   "minimal": 0.119,
+   "sporty": 0.708,
+   "retro": 0.003
+  },
+  "cos_sneaker": 0.2545
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_side",
+  "item": "random_counter",
+  "cos": {
+   "classic": 0.2258,
+   "fashionable": 0.2325,
+   "minimal": 0.2328,
+   "sporty": 0.2508,
+   "retro": 0.1941
+  },
+  "p": {
+   "classic": 0.086,
+   "fashionable": 0.107,
+   "minimal": 0.134,
+   "sporty": 0.669,
+   "retro": 0.003
+  },
+  "cos_sneaker": 0.2354
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_side",
+  "item": "loo_eyelet",
+  "cos": {
+   "classic": 0.2306,
+   "fashionable": 0.2379,
+   "minimal": 0.2379,
+   "sporty": 0.2588,
+   "retro": 0.1995
+  },
+  "p": {
+   "classic": 0.075,
+   "fashionable": 0.089,
+   "minimal": 0.117,
+   "sporty": 0.716,
+   "retro": 0.003
+  },
+  "cos_sneaker": 0.2426
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_side",
+  "item": "random_eyelet",
+  "cos": {
+   "classic": 0.234,
+   "fashionable": 0.2402,
+   "minimal": 0.2384,
+   "sporty": 0.2601,
+   "retro": 0.2018
+  },
+  "p": {
+   "classic": 0.086,
+   "fashionable": 0.097,
+   "minimal": 0.11,
+   "sporty": 0.704,
+   "retro": 0.003
+  },
+  "cos_sneaker": 0.243
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_side",
+  "item": "loo_sole",
+  "cos": {
+   "classic": 0.2357,
+   "fashionable": 0.2491,
+   "minimal": 0.2519,
+   "sporty": 0.263,
+   "retro": 0.205
+  },
+  "p": {
+   "classic": 0.043,
+   "fashionable": 0.151,
+   "minimal": 0.232,
+   "sporty": 0.57,
+   "retro": 0.003
+  },
+  "cos_sneaker": 0.2504
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_side",
+  "item": "random_sole",
+  "cos": {
+   "classic": 0.2656,
+   "fashionable": 0.2822,
+   "minimal": 0.2843,
+   "sporty": 0.2968,
+   "retro": 0.2476
+  },
+  "p": {
+   "classic": 0.039,
+   "fashionable": 0.166,
+   "minimal": 0.187,
+   "sporty": 0.603,
+   "retro": 0.005
+  },
+  "cos_sneaker": 0.2936
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_34",
+  "item": "original",
+  "cos": {
+   "classic": 0.2277,
+   "fashionable": 0.2339,
+   "minimal": 0.2238,
+   "sporty": 0.2561,
+   "retro": 0.1892
+  },
+  "p": {
+   "classic": 0.067,
+   "fashionable": 0.097,
+   "minimal": 0.052,
+   "sporty": 0.783,
+   "retro": 0.001
+  },
+  "cos_sneaker": 0.2313
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_34",
+  "item": "white",
+  "cos": {
+   "classic": 0.1946,
+   "fashionable": 0.1874,
+   "minimal": 0.1926,
+   "sporty": 0.1821,
+   "retro": 0.1928
+  },
+  "p": {
+   "classic": 0.295,
+   "fashionable": 0.144,
+   "minimal": 0.235,
+   "sporty": 0.087,
+   "retro": 0.239
+  },
+  "cos_sneaker": 0.2008
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_34",
+  "item": "all_removed",
+  "cos": {
+   "classic": 0.2823,
+   "fashionable": 0.2831,
+   "minimal": 0.2986,
+   "sporty": 0.281,
+   "retro": 0.2709
+  },
+  "p": {
+   "classic": 0.135,
+   "fashionable": 0.121,
+   "minimal": 0.585,
+   "sporty": 0.112,
+   "retro": 0.046
+  },
+  "cos_sneaker": 0.3075
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_34",
+  "item": "loo_upper",
+  "cos": {
+   "classic": 0.2329,
+   "fashionable": 0.2582,
+   "minimal": 0.2347,
+   "sporty": 0.2713,
+   "retro": 0.2033
+  },
+  "p": {
+   "classic": 0.02,
+   "fashionable": 0.219,
+   "minimal": 0.026,
+   "sporty": 0.733,
+   "retro": 0.001
+  },
+  "cos_sneaker": 0.2469
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_34",
+  "item": "random_upper",
+  "cos": {
+   "classic": 0.2371,
+   "fashionable": 0.2506,
+   "minimal": 0.2472,
+   "sporty": 0.2698,
+   "retro": 0.2009
+  },
+  "p": {
+   "classic": 0.04,
+   "fashionable": 0.115,
+   "minimal": 0.115,
+   "sporty": 0.729,
+   "retro": 0.001
+  },
+  "cos_sneaker": 0.2503
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_34",
+  "item": "loo_vamp",
+  "cos": {
+   "classic": 0.2376,
+   "fashionable": 0.2481,
+   "minimal": 0.2421,
+   "sporty": 0.2735,
+   "retro": 0.2057
+  },
+  "p": {
+   "classic": 0.034,
+   "fashionable": 0.075,
+   "minimal": 0.052,
+   "sporty": 0.838,
+   "retro": 0.001
+  },
+  "cos_sneaker": 0.2547
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_34",
+  "item": "random_vamp",
+  "cos": {
+   "classic": 0.2433,
+   "fashionable": 0.2507,
+   "minimal": 0.2424,
+   "sporty": 0.2677,
+   "retro": 0.2043
+  },
+  "p": {
+   "classic": 0.073,
+   "fashionable": 0.144,
+   "minimal": 0.075,
+   "sporty": 0.706,
+   "retro": 0.002
+  },
+  "cos_sneaker": 0.2498
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_34",
+  "item": "loo_toe_box",
+  "cos": {
+   "classic": 0.2288,
+   "fashionable": 0.2349,
+   "minimal": 0.2276,
+   "sporty": 0.2591,
+   "retro": 0.1897
+  },
+  "p": {
+   "classic": 0.054,
+   "fashionable": 0.087,
+   "minimal": 0.057,
+   "sporty": 0.801,
+   "retro": 0.001
+  },
+  "cos_sneaker": 0.2365
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_34",
+  "item": "random_toe_box",
+  "cos": {
+   "classic": 0.2265,
+   "fashionable": 0.2355,
+   "minimal": 0.2236,
+   "sporty": 0.2579,
+   "retro": 0.1889
+  },
+  "p": {
+   "classic": 0.052,
+   "fashionable": 0.097,
+   "minimal": 0.046,
+   "sporty": 0.804,
+   "retro": 0.001
+  },
+  "cos_sneaker": 0.2337
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_34",
+  "item": "loo_counter",
+  "cos": {
+   "classic": 0.2377,
+   "fashionable": 0.2506,
+   "minimal": 0.2373,
+   "sporty": 0.2683,
+   "retro": 0.2004
+  },
+  "p": {
+   "classic": 0.042,
+   "fashionable": 0.147,
+   "minimal": 0.051,
+   "sporty": 0.759,
+   "retro": 0.001
+  },
+  "cos_sneaker": 0.2492
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_34",
+  "item": "random_counter",
+  "cos": {
+   "classic": 0.2258,
+   "fashionable": 0.2337,
+   "minimal": 0.2243,
+   "sporty": 0.2559,
+   "retro": 0.1873
+  },
+  "p": {
+   "classic": 0.058,
+   "fashionable": 0.094,
+   "minimal": 0.056,
+   "sporty": 0.791,
+   "retro": 0.001
+  },
+  "cos_sneaker": 0.2324
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_34",
+  "item": "loo_eyelet",
+  "cos": {
+   "classic": 0.2318,
+   "fashionable": 0.2418,
+   "minimal": 0.2311,
+   "sporty": 0.2622,
+   "retro": 0.1938
+  },
+  "p": {
+   "classic": 0.054,
+   "fashionable": 0.112,
+   "minimal": 0.056,
+   "sporty": 0.777,
+   "retro": 0.001
+  },
+  "cos_sneaker": 0.2379
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_34",
+  "item": "random_eyelet",
+  "cos": {
+   "classic": 0.2248,
+   "fashionable": 0.2322,
+   "minimal": 0.2223,
+   "sporty": 0.2542,
+   "retro": 0.1865
+  },
+  "p": {
+   "classic": 0.062,
+   "fashionable": 0.099,
+   "minimal": 0.053,
+   "sporty": 0.785,
+   "retro": 0.001
+  },
+  "cos_sneaker": 0.229
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_34",
+  "item": "loo_sole",
+  "cos": {
+   "classic": 0.226,
+   "fashionable": 0.2378,
+   "minimal": 0.2381,
+   "sporty": 0.2517,
+   "retro": 0.1935
+  },
+  "p": {
+   "classic": 0.051,
+   "fashionable": 0.182,
+   "minimal": 0.199,
+   "sporty": 0.566,
+   "retro": 0.002
+  },
+  "cos_sneaker": 0.2392
+ },
+ {
+  "design": "sporty",
+  "root": "sporty",
+  "image": "r_34",
+  "item": "random_sole",
+  "cos": {
+   "classic": 0.2362,
+   "fashionable": 0.2552,
+   "minimal": 0.2416,
+   "sporty": 0.2722,
+   "retro": 0.2077
+  },
+  "p": {
+   "classic": 0.03,
+   "fashionable": 0.153,
+   "minimal": 0.054,
+   "sporty": 0.761,
+   "retro": 0.002
+  },
+  "cos_sneaker": 0.2524
+ }
+]

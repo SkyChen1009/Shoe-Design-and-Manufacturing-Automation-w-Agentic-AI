@@ -7,7 +7,7 @@ metadata:
   originSessionId: a92fbdaf-7119-4dae-9864-d7d106d8030e
 ---
 
-KE engine 感性語彙爬蟲系統（`D:\KE engine\crawler\`）。
+KE engine 感性語彙爬蟲系統（`D:\Sky\KE engine\crawler\`）。
 
 **模組**：lexicon.py（20 對/40 L1 種子詞 + 147 變體）、fetcher.py（來源註冊表 + 快取，可續跑）、analyze.py（HTML→text、精確詞頻、句窗共現、corpus_units 計數）、adjectives.py（開放形容詞發現 + 大寫比例濾除專有名詞）、run_crawl.py（主控，輸出 5 CSV + manifest）、derive_l1.py（bottom-up L1 推導）。
 
@@ -19,7 +19,7 @@ KE engine 感性語彙爬蟲系統（`D:\KE engine\crawler\`）。
 **Why**：語料來源多為效能評測站（RunRepeat/WearTesters/DoctorsOfRunning），談「感受」而非「外觀」。原本指派的 40 詞偏美學（top-down），語料偏效能（bottom-up），兩者互補、單獨都不完整。資料獨立確認了 13 個指派詞。
 **How to apply**：若要平衡美學詞，需加入時尚/街頭風格語料（Hypebeast、Highsnobiety、GQ sneaker、品牌行銷頁）。決策點：純 bottom-up（20 全來自資料）／混合（效能來自資料+美學補足）／分兩軸（Performance Kansei + Aesthetic Kansei 各自 top-N）。
 
-**輸出檔**（皆在 D:\KE engine）：kansei_pairs_ranked.csv、kansei_l1_frequency.csv、kansei_ontology_l1_l2_l3.csv、kansei_relevance_ranked.csv（PMI 式相關度）、kansei_images.csv、kansei_L1_derived.csv、kansei_L1_candidates.csv、kansei_L1_crosscheck.csv、crawl_manifest.json。**最終兩軸**：kansei_L1_final.csv（20 對，6 both+7 aesthetic+7 performance）、kansei_axis_performance.csv、kansei_axis_aesthetic.csv、kansei_final_frequency.csv、kansei_final_ontology.csv（1000 列，40/40 枝全滿 31 節點）、kansei_final_relevance.csv。人可讀總結：Kansei_Dataset_IO_Summary.md。
+**輸出檔**（皆在 D:\Sky\KE engine）：kansei_pairs_ranked.csv、kansei_l1_frequency.csv、kansei_ontology_l1_l2_l3.csv、kansei_relevance_ranked.csv（PMI 式相關度）、kansei_images.csv、kansei_L1_derived.csv、kansei_L1_candidates.csv、kansei_L1_crosscheck.csv、crawl_manifest.json。**最終兩軸**：kansei_L1_final.csv（20 對，6 both+7 aesthetic+7 performance）、kansei_axis_performance.csv、kansei_axis_aesthetic.csv、kansei_final_frequency.csv、kansei_final_ontology.csv（1000 列，40/40 枝全滿 31 節點）、kansei_final_relevance.csv。人可讀總結：Kansei_Dataset_IO_Summary.md。
 
 **兩軸實作細節**：軸別分類**依頁面美學詞密度**（AESTHETIC_MARKERS 每千字命中）而非來源——因為 RunRepeat guide 頁其實仍是效能文本（中位美學密度僅 0.8/1k）。門檻 4.0/1k → 103 美學頁 / 978 效能頁。合併時字級去重（同一詞不可出現在兩對）+ 保留美學槽位。程式：derive_l1.py（select_axis_files/DOMAIN_ANTONYMS 已擴充美學反義）、merge_axes.py、rebuild_final.py。
 **兩軸限制**：美學軸只自動配出 13 對；語料中存在但未配成對的美學詞（sleek/minimalist/iconic）因反義稀少而漏掉。要完整美學覆蓋需專門時尚語料（Hypebeast/Highsnobiety 需 JS render，或品牌行銷頁）。最終語料 986 頁、33,325 描述（269% of 12,400）、6,149 圖。

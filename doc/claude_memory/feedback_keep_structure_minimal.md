@@ -9,4 +9,4 @@ Keep the KE engine structure simple and only what is necessary ("不要把結構
 
 **Why:** the user found the old tree (skills/<name>/scripts nesting, 12 reference docs, a 41-root build chain kept after the switch to 5 roots) hard to supervise; they want a framework a reviewer can read.
 
-**How to apply:** propose a delete/move list and get approval first (project rule: ask before each step, in Chinese). Never `rm -rf` untracked data — move it to a holding folder (e.g. `D:\KE engine\_removed_YYYYMMDD\`) and let the user delete it. Docker is kept on purpose (deployment to other machines). See [[project-ke-engine]].
+**How to apply:** propose a delete/move list and get approval first (project rule: ask before each step, in Chinese). Never `rm -rf` untracked data — move it to a holding folder (e.g. `D:\Sky\KE engine\_removed_YYYYMMDD\`) and let the user delete it. Docker is kept on purpose (deployment to other machines). See [[project-ke-engine]].

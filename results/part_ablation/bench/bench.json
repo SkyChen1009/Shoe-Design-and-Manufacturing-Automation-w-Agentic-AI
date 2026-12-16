@@ -1,0 +1,85 @@
+{
+  "variants": {
+    "polygon": 54,
+    "point": 54,
+    "persam": 54,
+    "mean": 54,
+    "blur": 54,
+    "white": 54,
+    "wb": 36
+  },
+  "summary": [
+    {
+      "variant": "point",
+      "what": "遮罩：點提示（第一輪）",
+      "cells": 51,
+      "images": 9,
+      "spearman": 0.6394570135746606,
+      "pearson": 0.7320819745394295,
+      "sign_agree": 0.7450980392156863,
+      "kendall_tau_mean": 0.4592592592592592,
+      "top_part_agree": 0.6666666666666666,
+      "scale_ratio": 0.5434523978271586
+    },
+    {
+      "variant": "persam",
+      "what": "遮罩：規格 PerSAM→Grounded SAM",
+      "cells": 47,
+      "images": 9,
+      "spearman": 0.13795097132284923,
+      "pearson": 0.06836583315534994,
+      "sign_agree": 0.7446808510638298,
+      "kendall_tau_mean": 0.014814814814814805,
+      "top_part_agree": 0.1111111111111111,
+      "scale_ratio": 0.47300618278654677
+    },
+    {
+      "variant": "mean",
+      "what": "填補：周圍平均色",
+      "cells": 51,
+      "images": 9,
+      "spearman": 0.8176470588235294,
+      "pearson": 0.7676583859510624,
+      "sign_agree": 0.7843137254901961,
+      "kendall_tau_mean": 0.4740740740740741,
+      "top_part_agree": 0.3333333333333333,
+      "scale_ratio": 1.0426366570120438
+    },
+    {
+      "variant": "blur",
+      "what": "填補：高斯模糊",
+      "cells": 51,
+      "images": 9,
+      "spearman": 0.8231674208144796,
+      "pearson": 0.8494721131013722,
+      "sign_agree": 0.803921568627451,
+      "kendall_tau_mean": 0.42962962962962964,
+      "top_part_agree": 0.4444444444444444,
+      "scale_ratio": 0.9033652860529812
+    },
+    {
+      "variant": "white",
+      "what": "填補：白色",
+      "cells": 51,
+      "images": 9,
+      "spearman": 0.7893212669683258,
+      "pearson": 0.8347270970968199,
+      "sign_agree": 0.8235294117647058,
+      "kendall_tau_mean": 0.4148148148148148,
+      "top_part_agree": 0.3333333333333333,
+      "scale_ratio": 1.0570895853447129
+    },
+    {
+      "variant": "wb",
+      "what": "渲染：Workbench",
+      "cells": 34,
+      "images": 6,
+      "spearman": 0.735064935064935,
+      "pearson": 0.803361261797851,
+      "sign_agree": 0.7647058823529411,
+      "kendall_tau_mean": 0.6333333333333333,
+      "top_part_agree": 0.5,
+      "scale_ratio": 1.1471341258361394
+    }
+  ]
+}

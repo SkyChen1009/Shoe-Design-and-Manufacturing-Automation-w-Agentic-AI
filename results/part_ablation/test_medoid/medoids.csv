@@ -1,0 +1,11 @@
+﻿design,root,cluster,medoid,size,members,cos_design_full,is_user_pick,boot_rate_reselected
+design_retro_colorful_20261105-233348,retro,1,set1/p4,3,set1/p3 set1/p4 set3/p1,0.45776277780532837,False,0.285
+design_retro_colorful_20261105-233348,retro,2,set5/p2,12,set1/p1 set1/p2 set1/p5 set2/p2 set2/p5 set3/p2 set3/p5 set5/p1 set5/p2 set5/p3 set5/p4 set5/p5,0.8460677862167358,False,0.57
+design_retro_colorful_20261105-233348,retro,3,set4/p4,7,set2/p1 set2/p4 set3/p3 set3/p4 set4/p2 set4/p4 set4/p5,0.48089516162872314,False,0.3
+design_retro_colorful_20261105-233348,retro,4,set4/p1,3,set2/p3 set4/p1 set4/p3,0.5516477823257446,False,0.465
+design_sporty_modern_20261210-211546,sporty,1,set5/p5,10,set1/p3 set1/p5 set2/p5 set3/p1 set3/p2 set4/p2 set4/p3 set4/p4 set5/p4 set5/p5,0.6056454181671143,False,0.49
+design_sporty_modern_20261210-211546,sporty,2,set1/p4,7,set1/p1 set1/p2 set1/p4 set2/p1 set2/p4 set4/p1 set4/p5,0.5694882869720459,False,0.52
+design_sporty_modern_20261210-211546,sporty,3,set2/p3,5,set2/p2 set2/p3 set3/p5 set5/p1 set5/p2,0.4507805109024048,False,0.39
+design_sporty_modern_20261210-211546,sporty,4,set5/p3,3,set3/p3 set3/p4 set5/p3,0.5634196400642395,True,0.11
+design_minimal_streamlined_20261208-181344,minimal,1,set2/p3,6,set2/p2 set2/p3 set2/p4 set3/p4 set4/p3 set5/p2,0.5349633693695068,False,0.155
+design_minimal_streamlined_20261208-181344,minimal,2,set4/p4,18,set1/p1 set1/p2 set1/p3 set1/p4 set1/p5 set2/p5 set3/p1 set3/p2 set3/p3 set3/p5 set4/p1 set4/p2 set4/p4 set4/p5 set5/p1 set5/p3 set5/p4 set5/p5,0.7658587694168091,False,0.27

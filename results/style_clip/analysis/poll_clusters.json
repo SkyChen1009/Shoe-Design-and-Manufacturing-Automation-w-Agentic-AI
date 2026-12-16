@@ -1,0 +1,334 @@
+{
+ "base": {
+  "classic": {
+   "pair_sim_mean": 0.543,
+   "pair_sim_min": 0.339,
+   "pair_sim_max": 0.901,
+   "silhouette_by_k": {
+    "2": 0.063,
+    "3": 0.068,
+    "4": 0.104,
+    "5": 0.085,
+    "6": 0.112
+   },
+   "best_k": 6,
+   "cluster_sizes": [
+    7,
+    5,
+    4,
+    5,
+    2,
+    2
+   ],
+   "medoids": [
+    "classic\\set5\\p2.png",
+    "classic\\set1\\p3.png",
+    "classic\\set3\\p2.png",
+    "classic\\set4\\p2.png",
+    "classic\\set3\\p1.png",
+    "classic\\set5\\p5.png"
+   ],
+   "medoid_bootstrap_rate": [
+    0.48,
+    0.4,
+    0.22,
+    0.48,
+    0.47,
+    0.57
+   ]
+  },
+  "fashionable": {
+   "pair_sim_mean": 0.566,
+   "pair_sim_min": 0.355,
+   "pair_sim_max": 0.847,
+   "silhouette_by_k": {
+    "2": 0.095,
+    "3": 0.09,
+    "4": 0.107,
+    "5": 0.12,
+    "6": 0.13
+   },
+   "best_k": 6,
+   "cluster_sizes": [
+    9,
+    1,
+    4,
+    4,
+    3,
+    4
+   ],
+   "medoids": [
+    "fashionable\\set4\\p4.png",
+    "fashionable\\set4\\p5.png",
+    "fashionable\\set3\\p2.png",
+    "fashionable\\set4\\p2.png",
+    "fashionable\\set1\\p2.png",
+    "fashionable\\set5\\p1.png"
+   ],
+   "medoid_bootstrap_rate": [
+    0.58,
+    0.48,
+    0.34,
+    0.51,
+    0.54,
+    0.4
+   ]
+  },
+  "minimal": {
+   "pair_sim_mean": 0.577,
+   "pair_sim_min": 0.326,
+   "pair_sim_max": 0.813,
+   "silhouette_by_k": {
+    "2": 0.072,
+    "3": 0.064,
+    "4": 0.073,
+    "5": 0.077,
+    "6": 0.074
+   },
+   "best_k": 5,
+   "cluster_sizes": [
+    4,
+    8,
+    10,
+    2,
+    1
+   ],
+   "medoids": [
+    "minimal\\set2\\p3.png",
+    "minimal\\set1\\p2.png",
+    "minimal\\set5\\p5.png",
+    "minimal\\set3\\p2.png",
+    "minimal\\set2\\p1.png"
+   ],
+   "medoid_bootstrap_rate": [
+    0.31,
+    0.5,
+    0.58,
+    0.6,
+    0.58
+   ]
+  },
+  "retro": {
+   "pair_sim_mean": 0.545,
+   "pair_sim_min": 0.373,
+   "pair_sim_max": 0.785,
+   "silhouette_by_k": {
+    "2": 0.143,
+    "3": 0.139,
+    "4": 0.125,
+    "5": 0.129,
+    "6": 0.106
+   },
+   "best_k": 2,
+   "cluster_sizes": [
+    10,
+    15
+   ],
+   "medoids": [
+    "retro\\set4\\p5.png",
+    "retro\\set5\\p2.png"
+   ],
+   "medoid_bootstrap_rate": [
+    0.22,
+    0.6
+   ]
+  },
+  "sporty": {
+   "pair_sim_mean": 0.511,
+   "pair_sim_min": 0.307,
+   "pair_sim_max": 0.732,
+   "silhouette_by_k": {
+    "2": 0.068,
+    "3": 0.063,
+    "4": 0.065,
+    "5": 0.084,
+    "6": 0.076
+   },
+   "best_k": 5,
+   "cluster_sizes": [
+    7,
+    4,
+    7,
+    4,
+    3
+   ],
+   "medoids": [
+    "sporty\\set3\\p1.png",
+    "sporty\\set2\\p3.png",
+    "sporty\\set1\\p4.png",
+    "sporty\\set5\\p5.png",
+    "sporty\\set3\\p4.png"
+   ],
+   "medoid_bootstrap_rate": [
+    0.3,
+    0.35,
+    0.63,
+    0.48,
+    0.46
+   ]
+  }
+ },
+ "finetuned": {
+  "classic": {
+   "pair_sim_mean": 0.562,
+   "pair_sim_min": 0.363,
+   "pair_sim_max": 0.891,
+   "silhouette_by_k": {
+    "2": 0.056,
+    "3": 0.039,
+    "4": 0.122,
+    "5": 0.135,
+    "6": 0.105
+   },
+   "best_k": 5,
+   "cluster_sizes": [
+    7,
+    5,
+    7,
+    4,
+    2
+   ],
+   "medoids": [
+    "classic\\set5\\p4.png",
+    "classic\\set3\\p2.png",
+    "classic\\set4\\p2.png",
+    "classic\\set2\\p4.png",
+    "classic\\set3\\p1.png"
+   ],
+   "medoid_bootstrap_rate": [
+    0.23,
+    0.22,
+    0.4,
+    0.34,
+    0.32
+   ]
+  },
+  "fashionable": {
+   "pair_sim_mean": 0.58,
+   "pair_sim_min": 0.37,
+   "pair_sim_max": 0.853,
+   "silhouette_by_k": {
+    "2": 0.117,
+    "3": 0.099,
+    "4": 0.108,
+    "5": 0.111,
+    "6": 0.132
+   },
+   "best_k": 6,
+   "cluster_sizes": [
+    8,
+    4,
+    4,
+    1,
+    4,
+    4
+   ],
+   "medoids": [
+    "fashionable\\set4\\p4.png",
+    "fashionable\\set3\\p2.png",
+    "fashionable\\set1\\p2.png",
+    "fashionable\\set4\\p5.png",
+    "fashionable\\set5\\p1.png",
+    "fashionable\\set4\\p2.png"
+   ],
+   "medoid_bootstrap_rate": [
+    0.57,
+    0.36,
+    0.48,
+    0.59,
+    0.52,
+    0.51
+   ]
+  },
+  "minimal": {
+   "pair_sim_mean": 0.592,
+   "pair_sim_min": 0.373,
+   "pair_sim_max": 0.85,
+   "silhouette_by_k": {
+    "2": 0.114,
+    "3": 0.062,
+    "4": 0.088,
+    "5": 0.075,
+    "6": 0.098
+   },
+   "best_k": 2,
+   "cluster_sizes": [
+    10,
+    15
+   ],
+   "medoids": [
+    "minimal\\set1\\p5.png",
+    "minimal\\set4\\p1.png"
+   ],
+   "medoid_bootstrap_rate": [
+    0.16,
+    0.5
+   ]
+  },
+  "retro": {
+   "pair_sim_mean": 0.554,
+   "pair_sim_min": 0.389,
+   "pair_sim_max": 0.812,
+   "silhouette_by_k": {
+    "2": 0.145,
+    "3": 0.16,
+    "4": 0.14,
+    "5": 0.125,
+    "6": 0.136
+   },
+   "best_k": 3,
+   "cluster_sizes": [
+    6,
+    7,
+    12
+   ],
+   "medoids": [
+    "retro\\set4\\p1.png",
+    "retro\\set2\\p4.png",
+    "retro\\set5\\p2.png"
+   ],
+   "medoid_bootstrap_rate": [
+    0.44,
+    0.18,
+    0.64
+   ]
+  },
+  "sporty": {
+   "pair_sim_mean": 0.532,
+   "pair_sim_min": 0.334,
+   "pair_sim_max": 0.779,
+   "silhouette_by_k": {
+    "2": 0.061,
+    "3": 0.055,
+    "4": 0.063,
+    "5": 0.06,
+    "6": 0.086
+   },
+   "best_k": 6,
+   "cluster_sizes": [
+    5,
+    3,
+    5,
+    1,
+    5,
+    6
+   ],
+   "medoids": [
+    "sporty\\set5\\p5.png",
+    "sporty\\set3\\p4.png",
+    "sporty\\set1\\p4.png",
+    "sporty\\set4\\p5.png",
+    "sporty\\set2\\p3.png",
+    "sporty\\set4\\p3.png"
+   ],
+   "medoid_bootstrap_rate": [
+    0.48,
+    0.52,
+    0.45,
+    0.37,
+    0.42,
+    0.36
+   ]
+  }
+ }
+}
