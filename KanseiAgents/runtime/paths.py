@@ -6,12 +6,50 @@ module reaches this file with the same four lines (walk up to `.kansei_root`,
 add `runtime/` to sys.path, `import paths as P`). Importing it also puts every
 agent folder on sys.path, so cross-agent imports are plain `import acquire`.
 """
+import glob
 import os
+import shutil
 import sys
 
 RUNTIME = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(RUNTIME)                       # KanseiAgents/
+REPO = os.path.dirname(ROOT)                          # the git checkout
 ENV_DIR = ROOT                                        # .env lives here
+
+# ── external files and programs ────────────────────────────────────────
+LAST_OBJ = os.path.join(REPO, "shoe-last-template.obj")   # Git LFS, 121 MB
+
+
+def _env_file(name):
+    try:
+        with open(os.path.join(ENV_DIR, ".env"), encoding="utf-8") as f:
+            for line in f:
+                k, _, v = line.strip().partition("=")
+                if k.strip() == name and v.strip():
+                    return v.strip().strip('"')
+    except OSError:
+        pass
+    return None
+
+
+def find_blender():
+    """blender.exe: BLENDER_EXE (environment, then .env), then PATH, then the
+    usual install folders. Never hard-code it in a script."""
+    for name in ("BLENDER_EXE", "KE_BLENDER"):
+        v = os.environ.get(name) or _env_file(name)
+        if v:
+            return v
+    exe = shutil.which("blender")
+    if exe:
+        return exe
+    for c in sorted(glob.glob(r"C:\Program Files\Blender Foundation\*\blender.exe"),
+                    reverse=True) + [r"D:\Blender\blender.exe"]:
+        if os.path.exists(c):
+            return c
+    return "blender"
+
+
+BLENDER = find_blender()
 
 # ── agents (code) ──────────────────────────────────────────────────────
 AGENTS = os.path.join(ROOT, "agents")

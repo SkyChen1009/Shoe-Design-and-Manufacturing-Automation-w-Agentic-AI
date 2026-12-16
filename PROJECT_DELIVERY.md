@@ -2,7 +2,7 @@
 
 **An agent-based pipeline that turns the words people use to describe shoes into a shoe you can print.**
 
-NTHU PRL · rewritten 2026-10-22 · describes the tree at `D:\KE engine`
+NTHU PRL · rewritten 2026-10-22 · describes the tree at `D:\Sky\KE engine`
 
 > **Who this is for.** A researcher joining or taking over the project. §1–§4
 > describe what exists and why; §5 is the honest state; §6 is the plan.

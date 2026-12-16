@@ -34,7 +34,12 @@ try:
 except ImportError:
     IN_BLENDER = False
 
-BLENDER = os.environ.get("BLENDER_EXE", r"D:\Blender\blender.exe")
+if IN_BLENDER:
+    BLENDER = None         # already inside Blender
+else:                      # where blender.exe is: runtime/paths.py (BLENDER_EXE overrides)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "runtime"))
+    import paths as _P     # noqa: E402
+    BLENDER = _P.BLENDER
 DEPTH_MM = 1.2      # how far the ground between the lugs is recessed
 RIM_MM = 4.0        # the outer band of the sole that stays whole
 GRID_MM = 0.4       # the stamp's grid (a 0.4 mm nozzle draws no finer)

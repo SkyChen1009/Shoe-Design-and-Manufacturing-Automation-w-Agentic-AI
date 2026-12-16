@@ -22,7 +22,12 @@ try:
 except ImportError:
     IN_BLENDER = False
 
-BLENDER = os.environ.get("BLENDER_EXE", r"D:\Blender\blender.exe")
+if IN_BLENDER:
+    BLENDER = None         # already inside Blender
+else:                      # where blender.exe is: runtime/paths.py (BLENDER_EXE overrides)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "runtime"))
+    import paths as _P     # noqa: E402
+    BLENDER = _P.BLENDER
 SIZE = 480
 VIEWS = tuple((f"{az:03d}", (math.cos(math.radians(az)), math.sin(math.radians(az)), 0.36))
               for az in range(0, 360, 30)) + (("top", (0.001, 0, 1)), ("bottom", (0.001, 0, -1)))

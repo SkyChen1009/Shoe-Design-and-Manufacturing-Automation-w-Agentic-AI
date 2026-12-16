@@ -78,17 +78,27 @@ large and machine-local, so they are not in git.
 
 ## Quick start
 
-**Requirements:** Python 3.13+, the keys below, and Claude Code logged in with
-the project's Claude account (`claude` on PATH).
+**Requirements:** Python 3.12 or 3.13, the keys below, Claude Code logged in with
+the project's Claude account (`claude` on PATH), Git LFS (for
+`shoe-last-template.obj`) and Blender (for the cavity cut, renders and tread).
 
 ```bash
 cd KanseiAgents
 pip install -r requirements.txt
+python -m nltk.downloader wordnet omw-1.4
 cp ../.env.example .env          # then paste your keys
+
+# 3D viewer used by the UI (git-ignored third-party bundle)
+mkdir -p ui/vendor
+curl -L -o ui/vendor/model-viewer.js https://unpkg.com/@google/model-viewer@4/dist/model-viewer.min.js
 
 python ui/build_ui.py            # build the page from data/
 python ui/server.py              # → http://127.0.0.1:5000
 ```
+
+Every location is in `runtime/paths.py`. Blender is found through `BLENDER_EXE`
+(environment or `.env`), then `PATH`, then `C:\Program Files\Blender Foundation\*`
+and `D:\Blender`.
 
 ### Keys
 

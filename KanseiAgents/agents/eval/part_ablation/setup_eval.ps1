@@ -18,8 +18,13 @@ Write-Host "repo root: $Root"
 # 1. Python 3.11 or 3.12 (torch cu128 wheels exist for both)
 $PyVer = $null
 foreach ($v in @("3.11", "3.12")) {
+    # PowerShell 5.1 + "Stop" turns py's "No suitable Python runtime" on
+    # stderr into a fatal error, so a missing 3.11 never reached 3.12
+    $ErrorActionPreference = "Continue"
     & py "-$v" -c "import sys" 2>$null
-    if ($LASTEXITCODE -eq 0) { $PyVer = $v; break }
+    $ok = ($LASTEXITCODE -eq 0)
+    $ErrorActionPreference = "Stop"
+    if ($ok) { $PyVer = $v; break }
 }
 if (-not $PyVer) { throw "Python 3.11 or 3.12 not found. Install with: winget install Python.Python.3.11" }
 Write-Host "using Python $PyVer"

@@ -18,7 +18,12 @@ try:
 except ImportError:
     IN_BLENDER = False
 
-BLENDER = os.environ.get("BLENDER_EXE", r"D:\Blender\blender.exe")
+if IN_BLENDER:
+    BLENDER = None         # already inside Blender
+else:                      # where blender.exe is: runtime/paths.py (BLENDER_EXE overrides)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "runtime"))
+    import paths as _P     # noqa: E402
+    BLENDER = _P.BLENDER
 VIEWS = {  # (azimuth deg around Z from +X, elevation deg)
     "back34": (215, 35), "side": (270, 5), "top": (270, 80), "front34": (35, 30),
 }

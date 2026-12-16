@@ -85,7 +85,12 @@ FIT_SLACK = 0.001      # this share of the last's points may miss the room (voxe
 FIT_BACKOFF = 0.99     # length, then width, kept this much short of their largest
 ALIGN_ALPHA = 0.3      # the shoe, seen through, in the alignment view
 
-BLENDER = os.environ.get("BLENDER_EXE", r"D:\Blender\blender.exe")
+if IN_BLENDER:
+    BLENDER = None         # already inside Blender
+else:                      # where blender.exe is: runtime/paths.py (BLENDER_EXE overrides)
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "runtime"))
+    import paths as _P     # noqa: E402
+    BLENDER = _P.BLENDER
 
 
 def run(shoe, last, out, size=9.0, collar="low", seat="footbed", last_mm=None,
@@ -1661,7 +1666,7 @@ elif __name__ == "__main__":
         return a[a.index(name) + 1] if name in a else default
 
     shoe = a[0]
-    last = opt("--last", os.path.join(P.ROOT, "..", "shoe-last-template.obj"))
+    last = opt("--last", P.LAST_OBJ)
     size = float(opt("--size", 9))
     collar = opt("--collar", "low")
     seat = opt("--seat", "footbed")
