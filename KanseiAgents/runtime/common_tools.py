@@ -28,10 +28,16 @@ MAY_ASK = {"lead": ("translator", "trend", "mesh", "visual"),
            "visual": ("translator",)}   # a photo whose appearance is incomplete (admin, 2026-11-04)
 
 
+LOADED = set()     # skills loaded in THIS run (one MCP server per run): a tool
+                   # may refuse to work before its skill is read
+
+
 @tool("Load one of your skills: its full instructions. Do this before doing "
       "the job it describes.", {"name": "the skill's name"})
 def load_skill(name):
-    return skills.load(ME, name)
+    out = skills.load(ME, name)
+    LOADED.add(name)
+    return out
 
 
 @tool("""Show the user a message in the studio assistant panel. Plain, friendly

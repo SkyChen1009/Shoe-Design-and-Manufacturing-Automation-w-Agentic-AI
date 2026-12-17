@@ -18,3 +18,4 @@
 - [Append only to user-edited files](feedback_append_only_user_decks.md) — 使用者改過的檔案只能新增指定內容，不可重存或動到既有內容；先留備份
 - [Your take slider](project_your_take_slider.md) — 11-06 Your take 一次給全部題組、一頁一組拉桿；可跨組選（2:p3）；無 None of these；reading 只取選的＋最多 5 張沒選的
 - [Annotation strategy](ke_engine_annotation_strategy.md) — 人工標註：種子＋校準三錨點，其餘自動傳播；資料量級基準
+- [Your take consensus plan](project_yourtake_consensus_plan.md) — 5 群×5 張雙模型共識參考圖組；以 doc/eval/yourtake_consensus_handoff.md 為準

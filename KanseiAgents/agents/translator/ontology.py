@@ -530,6 +530,14 @@ def main(roots):
               + ", ".join(x[1] for x in rows if x[0] == r))
     if short:
         print("  SHORT: " + "; ".join(short))
+    # a root with no poll gets its Your take reference set built in the
+    # background (admin 2026-12-17); it stays locked in the UI until then
+    try:
+        import reference_set
+        for r in reference_set.roots_without_poll():
+            print(f"  {r}: no Your take yet -> reference set {reference_set.start(r)}")
+    except Exception as e:
+        print(f"  could not start the reference sets: {type(e).__name__}: {e}")
 
 
 def current_tree():

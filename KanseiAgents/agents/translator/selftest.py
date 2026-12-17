@@ -478,7 +478,7 @@ for _ag in _sk.all_agents():
         _missing = sorted(c for c in _cited if c not in _code and c not in
                           ("overrides.json", "manifest.json", "SKILL.md", "lessons.md"))
         eq(f"{_ag}/{_folder}: every cited file exists", _missing, [])
-eq("nine skills across five agents", (_n, len(_sk.all_agents())), (9, 5))
+eq("ten skills across five agents", (_n, len(_sk.all_agents())), (10, 5))
 # the numbers the skills state are the numbers the code uses
 import aggregate as _ag_m, diversity as _dv_m, review as _rv_m, poll as _pl_m
 eq("skill numbers match code",
@@ -488,6 +488,120 @@ eq("skill numbers match code",
     _aq.RELEASE_WORDS, _ex.EXTRACT_VERSION),
    (0.6, 0.08, 1.8, 0.88, 3, 5, 20, 5, 4, 3, 4, 4, 4,
     ("retro", "classic", "og", "original", "vintage"), 6))
+
+print("\n--- Your take reference set (reference_set.py; plan 2026-12-17) ---")
+import tempfile as _tf, numpy as _np
+from PIL import Image as _Im
+import reference_set as RS
+eq("both orders agree on the candidate -> cand", RS.pair_outcome(2, 1), "cand")
+eq("both orders agree on the anchor -> anchor", RS.pair_outcome(1, 2), "anchor")
+eq("same position twice -> unstable", (RS.pair_outcome(2, 2), RS.pair_outcome(1, 1)),
+   ("unstable", "unstable"))
+eq("verdicts", [RS.typicality_verdict(*x) for x in (("cand", "cand"), ("anchor", "anchor"),
+   ("cand", "anchor"), ("unstable", "cand"))], ["pass", "fail", "split", "unstable"])
+eq("a flip naming a visible feature counts",
+   RS.debate_step(1, {"answer": 2, "feature": "gum sole"})[0], 2)
+eq("a flip with no feature does not count",
+   RS.debate_step(1, {"answer": 2, "feature": " "})[0], 1)
+_tax = {"shape": dict(RS.SHAPES), "material": dict(RS.MATERIALS)}
+_ok = [RS.parse_label(x) for x in ("white|low|court|smooth leather", "black|high|basketball|smooth leather",
+       "brown|low|runner|suede", "green|low|plimsoll|canvas", "grey|low|chunky|mesh")]
+eq("five combos differing in >= 2 pass", RS.check_combos(_ok, _tax), [])
+_bad = _ok[:4] + [RS.parse_label("white|low|court|suede")]
+eq("two combos differing in 1 are refused", len(RS.check_combos(_bad, _tax)) > 0, True)
+eq("a different cut is a different shape",
+   RS.differences(RS.parse_label("white|low|court|suede"), RS.parse_label("white|mid|court|canvas")), 2)
+eq("'other' shape never forms a group",
+   len(RS.check_combos(_ok[:4] + [RS.parse_label("red|low|other|canvas")], _tax)) > 0, True)
+eq("four groups are refused", len(RS.check_combos(_ok[:4], _tax)) > 0, True)
+eq("vendi: five identical = 1, five orthogonal = 5",
+   (round(RS.vendi(_np.ones((5, 4))), 3), round(RS.vendi(_np.eye(5)), 3)), (1.0, 5.0))
+_e = _np.vstack([_np.eye(6), _np.eye(6)[:1] * 0.99 + 0.01])
+_idx, _ = RS.best_subset(list(_e), ["a", "a", "", "", "", "", ""])
+eq("best five never repeat a model line", sum(1 for i in _idx if i in (0, 1)) <= 1, True)
+eq("cut classes", [RS.cut_class(x) for x in (0.3, 0.42, 0.6, None)], ["low", "mid", "high", None])
+_a = _np.full((200, 300, 3), 255, _np.uint8); _a[60:160, 40:260] = (200, 30, 30); _a[140:160, 40:260] = (240, 240, 240)
+_m = _np.zeros((200, 300), bool); _m[60:160, 40:260] = True
+eq("colour is measured on the upper, sole band left out",
+   RS.colour_names(_a, RS.upper_mask(_m))[0][0], "red")
+eq("a sole-coloured band would otherwise count", RS.colour_names(_a, _m)[1][0], "white")
+
+# a NEW ROOT (plan §4.4): locked, built in the background, live only when complete
+_old = (KP.POLL, KP.ASSETS, RS.V2)
+_tmp = _tf.mkdtemp(prefix="refset_selftest_")
+try:
+    KP.POLL, KP.ASSETS, RS.V2 = (os.path.join(_tmp, d) for d in ("poll", "assets", "poll_v2"))
+    for d in (KP.POLL, KP.ASSETS):
+        os.makedirs(d)
+    eq("a root with no poll is not ready", RS.state_brief("newroot")["ready"], False)
+    _sv.app.testing = True
+    eq("the UI is told the root is locked",
+       _sv.app.test_client().get("/api/roots").get_json()["retro"]["ready"], False)
+    st = RS.new_state("newroot")
+    try:
+        RS.check_budget(dict(st, spent={"openai": 10.0, "vetting": 0, "claude_calls": 0}))
+        eq("the budget stops a paid call", "no stop", "stop")
+    except RS.BudgetReached:
+        eq("the budget stops a paid call", "stop", "stop")
+    cols = {"white": (250, 250, 250), "black": (15, 15, 15), "brown": (110, 60, 20),
+            "green": (40, 140, 60), "grey": (128, 128, 128)}
+    st["anchors"] = {"strong": "x.png", "borderline": "x.png", "not": "x.png"}
+    for gi, combo in enumerate(_ok):
+        for j in range(6):
+            k = f"g{gi}c{j}"
+            _im = _np.full((64, 64, 3), 255, _np.uint8); _im[10:50, 5 + j:60] = cols[combo["colour"]]
+            _Im.fromarray(_im).save(os.path.join(KP.ASSETS, k + ".png"))
+            st["cands"][k] = {"url": f"http://shop{gi}.example/{k}", "title": k, "asset": k + ".png",
+                              "measure": {"colour": combo["colour"], "colours": [[combo["colour"], 1.0]]},
+                              "typ": {"verdict": "pass", "outcome": {"gpt": "cand", "claude": "cand"}},
+                              "attr": {"cut": combo["cut"], "shape": combo["shape"],
+                                       "material": combo["material"], "answers": {}},
+                              "judged": True}
+    st["cands"]["g0c5"]["typ"]["verdict"] = "unstable"
+    st["groups"] = [dict(c) for c in _ok]
+    eq("an unstable photo is not a member", len(RS.members(st, _ok[0])), 5)
+    try:
+        RS.commit(st); eq("commit needs picks", "committed", "refused")
+    except ValueError:
+        eq("commit needs picks", "refused", "refused")
+    for g in st["groups"]:
+        g["picked"] = RS.members(st, g)[:5]
+    st["groups"][1]["picked"][0] = "g0c0"
+    try:
+        RS.commit(st); eq("an impure group is refused", "committed", "refused")
+    except ValueError:
+        eq("an impure group is refused", "refused", "refused")
+    st["groups"][1]["picked"] = RS.members(st, st["groups"][1])[:5]
+    out = RS.commit(st)
+    eq("a root with no poll goes live at once", out["status"], "live")
+    eq("it is ready now", RS.state_brief("newroot")["ready"], True)
+    eq("its five groups are the poll's five sets of five",
+       [len(_pl_m.get_set("newroot", n)["images"]) for n in range(1, 6)], [5] * 5)
+    eq("the result page and annotation sheets exist",
+       [os.path.exists(os.path.join(RS.root_dir("newroot"), f)) for f in
+        ("result.html", "annotation/items_template.csv", "annotation/agreement.py")], [True] * 3)
+    eq("a new generation gives new reading ids",
+       _pl_m.reading_id("newroot", "x" + _pl_m.load_manifest("newroot")["generation"], ["1:p1"])
+       != _pl_m.reading_id("newroot", "x", ["1:p1"]), True)
+finally:
+    KP.POLL, KP.ASSETS, RS.V2 = _old
+    import shutil as _sh; _sh.rmtree(_tmp, ignore_errors=True)
+
+import common_tools as _ct
+import importlib.util as _ilu
+_spec = _ilu.spec_from_file_location("translator_tools_t", os.path.join(D, "tools.py"))
+_tt = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_tt)
+_ct.LOADED.discard("reference-set-curation")
+try:
+    _tt.curation_status("retro"); eq("tools refuse before the skill is loaded", "ran", "refused")
+except PermissionError:
+    eq("tools refuse before the skill is loaded", "refused", "refused")
+_spec = _ilu.spec_from_file_location("lead_tools_t", os.path.join(KP.LEAD, "tools.py"))
+_lt = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_lt)
+try:
+    _lt.build_poll_set("newroot", 1); eq("the Lead no longer builds a set 1 the old way", "ran", "refused")
+except PermissionError:
+    eq("the Lead no longer builds a set 1 the old way", "refused", "refused")
 
 print("\n" + ("ALL PASS" if not fails else f"{len(fails)} FAILURES: {fails}"))
 sys.exit(1 if fails else 0)

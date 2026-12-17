@@ -11,6 +11,7 @@ import json
 import os
 import sys
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 _r = os.path.dirname(os.path.abspath(__file__))
@@ -295,3 +296,223 @@ ranking; ~15-20 vision calls, cached). Reference for the Mesh agent only.""",
 def score_sd(root, reading=None):
     import sd_rank
     return sd_rank.score_scope(root, reading or "")
+
+
+# ── the Your take reference set (skill reference-set-curation; plan
+#    doc/eval/yourtake_consensus_plan.md, admin 2026-12-17) ──────────────
+# Every rule is enforced in reference_set.py; these tools refuse what breaks
+# one. The judges are separate calls with fixed prompts -- never judge a
+# photo yourself here.
+import reference_set as RS  # noqa: E402
+import common_tools  # noqa: E402
+
+SKILL = "reference-set-curation"
+
+
+def _rs(root):
+    if SKILL not in common_tools.LOADED:
+        raise PermissionError(f"load_skill({SKILL!r}) first: it says how this job is done")
+    st = RS.load(root)
+    if st["status"] != "building":
+        raise PermissionError(f"{root}: status {st['status']!r}, nothing to build "
+                              "(paused_budget: request_approval; the admin raises the budget)")
+    return st
+
+
+def _done(st, out):
+    RS.save(st)
+    return out
+
+
+@tool("""Where the reference set of a root stands: status, budget and spending,
+vetted / judged / passed counts, pending debates, photos outside the
+categories, the attribute combos available, the groups and how short each
+is, and the next step the state suggests. Call it first in every run.""",
+      {"root": "the kansei root"})
+def curation_status(root):
+    if SKILL not in common_tools.LOADED:
+        raise PermissionError(f"load_skill({SKILL!r}) first: it says how this job is done")
+    s = RS.summary(RS.load(root))
+    return dict(s, next=RS.next_step(s))
+
+
+@tool("""Start an empty pool for the reference set and get the two judges'
+own queries for it. `aim`: empty for the root as a whole, or a group's combo
+(e.g. "white low court smooth leather") when topping a group up. Give Trend
+the pool id with your queries AND the judges' queries.""",
+      {"root": "the kansei root", "aim?": "what this search is for (a group's combo), or omit"})
+def refset_pool(root, aim=""):
+    st = _rs(root)
+    pid = pools.new(root, "_refset", "refset")
+    st["pools"].append(pid)
+    q = RS.judge_queries(st, aim or "")
+    RS.log(st, "pool", pool=pid, aim=aim or "", judge_queries=q)
+    return _done(st, {"pool": pid, "judge_queries": q})
+
+
+@tool("""Run the existing gates on what Trend downloaded into a reference-set
+pool (photo checks and cut-out, the Lead's measured checks, duplicates) and
+measure each passing photo's colours and cut ratio. Up to `limit` (default 24)
+per call; call again while photos are left.""",
+      {"pool": "the pool id", "limit?": ("integer", "default 24")})
+def vet_and_measure(pool, limit=24):
+    pl = pools.load(pool)
+    st = _rs(pl["root"])
+    if pool not in st["pools"]:
+        raise ValueError(f"{pool} is not a reference-set pool of {pl['root']}")
+    try:
+        return RS.vet_pool(st, pool, limit or 24)
+    finally:
+        RS.save(st)
+
+
+@tool("""Both judges propose two anchors per kind (strong, borderline, not) on
+one numbered sheet of vetted photos (plus a few of other roots), then agree on
+one per kind in up to 3 rounds. Unresolved kinds: call again for another
+sheet. Needs 10+ vetted photos. Once agreed the anchors are fixed.""",
+      {"root": "the kansei root"})
+def choose_anchors(root):
+    st = _rs(root)
+    if st["anchors"]:
+        raise ValueError(f"anchors are fixed already: {st['anchors']}")
+    try:
+        out = RS.choose_anchors(st)
+    finally:
+        RS.save(st)
+    return out
+
+
+@tool("""Judge up to `limit` (default 6) vetted photos: typicality against the
+borderline anchor (both judges, both orders) and the attributes (kind of shoe,
+material, cut; both judges, the three anchors shown), with the debug scores.
+Minutes per call; call again while photos are left.""",
+      {"root": "the kansei root", "limit?": ("integer", "default 6")})
+def judge(root, limit=6):
+    st = _rs(root)
+    if not st["anchors"]:
+        raise PermissionError("choose_anchors first")
+    todo = [k for k, c in st["cands"].items() if not c.get("judged") and not c.get("anchor")]
+    todo = todo[:int(limit or 6)]
+    try:
+        with ThreadPoolExecutor(max_workers=3) as ex:
+            list(ex.map(lambda k: RS.judge_one(st, k), todo))
+    finally:
+        RS.save(st)
+    done = [st["cands"][k] for k in todo if st["cands"][k].get("judged")]
+    return {"judged_now": len(done), "retry_later": len(todo) - len(done),
+            "verdicts": dict(Counter(c["typ"]["verdict"] for c in done)),
+            "attribute_splits": sum(1 for c in done if c.get("attr", {}).get("split")),
+            "left": sum(1 for c in st["cands"].values() if not c.get("judged") and not c.get("anchor"))}
+
+
+@tool("""Argue out up to `limit` (default 6) splits -- typicality or one
+attribute the judges disagree on -- each for at most 3 rounds; a changed
+answer counts only with a visible feature named. Still split: the photo is
+out of that attribute (or out of the set, for typicality).""",
+      {"root": "the kansei root", "limit?": ("integer", "default 6")})
+def debate(root, limit=6):
+    st = _rs(root)
+    todo = RS.pending_debates(st)[:int(limit or 6)]
+    out = []
+    try:
+        for k, topic in todo:
+            agreed = RS.debate_one(st, k, topic)
+            RS.settle(st, k, topic, agreed)
+            out.append({"photo": k, "topic": topic, "agreed": agreed})
+    finally:
+        RS.save(st)
+    return {"settled": out, "left": len(RS.pending_debates(st))}
+
+
+@tool("""The photos (passed typicality) both judges put outside the shape or
+material categories, with their words for them, and up to 12 to look at: to
+see whether one kind recurs (then expand_taxonomy).""",
+      {"root": "the kansei root", "attr": "shape or material"})
+def outside_descriptions(root, attr):
+    st = _rs(root)
+    ks = RS.outside(st, attr)
+    words = {k: [str((st["cands"][k]["attr"]["answers"][j] or {}).get(f"{attr}_words", ""))
+                 for j in ("gpt", "claude")] for k in ks}
+    return {"attr": attr, "photos": words, "categories": st["taxonomy"][attr],
+            "shown": ks[:12], "_images": [RS._asset(st["cands"][k]) for k in ks[:12]]}
+
+
+@tool("""Propose a new shape or material category for photos outside the
+categories: its name, how to recognise it, and the photos you believe belong
+(at least 8). Both judges must agree on it (up to 3 rounds) and both must
+confirm 8+ members; then it is added (marked "added in the pilot").""",
+      {"root": "the kansei root", "attr": "shape or material", "name": "the category's name",
+       "features": "how to recognise it (what is visible)",
+       "members": ("array", "the photo ids you believe belong")})
+def expand_taxonomy(root, attr, name, features, members):
+    st = _rs(root)
+    try:
+        return RS.expand(st, attr, name, features, list(members or []))
+    finally:
+        RS.save(st)
+
+
+@tool("""Set the five groups, each "colour|cut|shape|material" (e.g.
+"white|low|court|smooth leather"), chosen from available_combos. Refused
+unless every two differ in at least 2 of colour, shape (cut + kind) and
+material. Replaces any earlier groups (and their picks).""",
+      {"root": "the kansei root", "groups": ("array", "five colour|cut|shape|material strings")})
+def propose_groups(root, groups):
+    st = _rs(root)
+    combos = [RS.parse_label(g) for g in groups or []]
+    probs = RS.check_combos(combos, st["taxonomy"])
+    if probs:
+        raise ValueError("; ".join(probs))
+    st["groups"] = combos
+    RS.log(st, "groups", groups=[RS.label(c) for c in combos])
+    return _done(st, {"groups": RS.summary(st)["groups"]})
+
+
+@tool("""Look at a group's members (up to 12): to judge whether a top-up
+search should aim at something the group lacks.""",
+      {"root": "the kansei root", "group": ("integer", "1-5")})
+def look_group(root, group):
+    st = RS.load(root)
+    g = st["groups"][int(group) - 1]
+    mem = RS.members(st, g)
+    return {"group": RS.label(g), "members": len(mem),
+            "titles": [st["cands"][k]["title"][:60] for k in mem[:12]],
+            "_images": [RS._asset(st["cands"][k]) for k in mem[:12]]}
+
+
+@tool("""Choose the five of every group with at least five members: the most
+different in detail and proportion (Vendi on a colour-free embedding, run in
+.venv-eval), never two of one model line. Typicality does not rank them.""",
+      {"root": "the kansei root"})
+def pick_diverse(root):
+    st = _rs(root)
+    out = []
+    try:
+        for i, g in enumerate(st["groups"], 1):
+            mem = RS.members(st, g)
+            if len(mem) < RS.PER_GROUP:
+                out.append({"group": i, "short_by": RS.PER_GROUP - len(mem)})
+                continue
+            emb = RS.embeddings([RS._asset(st["cands"][k]) for k in mem])
+            idx, score = RS.best_subset(emb, [st["cands"][k].get("line") for k in mem])
+            if not idx:
+                out.append({"group": i, "problem": "no five without a repeated model line"})
+                continue
+            g["picked"], g["vendi"] = [mem[j] for j in idx], round(score, 3)
+            out.append({"group": i, "picked": g["picked"], "vendi": g["vendi"],
+                        "members": len(mem)})
+    finally:
+        RS.save(st)
+    return {"groups": out}
+
+
+@tool("""Write the finished set: purity checked again, the five groups, the
+reference photos, the result page and the annotation package. A root with no
+poll goes live at once; one with a poll waits for the admin's switch.""",
+      {"root": "the kansei root"})
+def commit_set(root):
+    st = _rs(root)
+    try:
+        return RS.commit(st)
+    finally:
+        RS.save(st)

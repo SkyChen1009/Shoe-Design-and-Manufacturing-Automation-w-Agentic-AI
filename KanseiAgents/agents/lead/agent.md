@@ -35,16 +35,15 @@ the Lead is free for the user's next step meanwhile. What each event needs:
   them. Fewer than `max_sets` built → `build_poll_set` the next one in the
   background; when it is done, `show_poll(root)` again (the page adds it and
   keeps the picks) and build the next, up to `max_sets`.
-- It has no set 1 (admin, 2026-10-30) → build it yourself:
-  `build_poll_set(root, 1)` (the page shows the question being prepared;
-  ~US$0.2, a few minutes) and `tell_user` the question for this word is being
-  prepared and takes a few minutes. End your turn; its job_done comes to you.
-  The admin spot-checks the set afterwards, nobody approves it first.
-- Set 1 is already being built (`building`) → the same `build_poll_set(root,
-  1)`: it does not start a second build, it has you told when it ends.
-- Building set 1 failed before (`set1_build_failed`) → no second try:
-  `tell_user` that for now they see general images, `request_approval` to
-  build set 1 with the reason, `show_features(root)` without a reading.
+- It has no poll (`reference_set` in the facts; admin 2026-12-17) → its
+  Your take is built as a whole by the Translator (`reference-set-curation`),
+  and **nothing is shown until it is complete** -- no general images either,
+  they would give the user a wrong idea of the word. The root is locked on
+  the screen, so this should not happen; if it does, `tell_user` this word is
+  still being prepared and to pick another for now. No job yet
+  (`reference_set.building` false and status not `paused_budget`) →
+  `start_reference_set(root)`. Never build a set 1 the old way
+  (`build_poll_set` refuses n = 1).
 
 **The user answered Your take** (at least one pick; there is no "none of
 these" any more).

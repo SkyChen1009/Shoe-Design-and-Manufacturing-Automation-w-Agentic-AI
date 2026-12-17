@@ -11,8 +11,8 @@ and two agents asking for the same work share one job.
     key = jobs.start("agent", key, agent="translator", sid=sid, task="...")
     jobs.status(key)   # {"state": "queued" | "running" | "done" | "error", ...}
 
-Kinds: "agent" (another agent's run, AGENT_SLOTS at a time) and
-"build_poll" (a poll set). A finished job with a session (`sid`) is reported
+Kinds: "agent" (another agent's run, AGENT_SLOTS at a time),
+"build_poll" (a poll set) and "refset" (a root's Your take reference set). A finished job with a session (`sid`) is reported
 to that session's Lead as a job_done event (ui/server.py).
 """
 import json
@@ -188,6 +188,14 @@ def _run(key):
             _write(key, st)
             s = poll.build(a["root"], want_n=a["n"])
             st["results"] = {"set": s["n"], "queries": s["queries"]}
+        elif st["kind"] == "refset":
+            # a root's Your take reference set (agents/translator/reference_set.py):
+            # Translator runs one after another, each taking an agent slot
+            import reference_set
+            st["state"] = "running"
+            _write(key, st)
+            st["results"] = reference_set.run_job(a["root"],
+                                                  take=lambda: _take_turn("agent", AGENT_SLOTS))
         elif st["kind"] == "parts":
             sys.path.insert(0, P.MESH)
             import parts

@@ -110,6 +110,17 @@ def health():
     return jsonify({"ready": bool(ONTO.tree), "branches": len(ONTO.tree)})
 
 
+@app.route("/api/roots")
+def api_roots():
+    """Which roots can be picked: a root whose Your take is still being built
+    (agents/translator/reference_set.py) is locked and shows nothing until
+    the whole set is complete (admin 2026-12-17)."""
+    import reference_set
+    with open(P.ONTOLOGY_CSV, encoding="utf-8-sig") as f:
+        roots = list(dict.fromkeys(r["L1"] for r in csv.DictReader(f)))
+    return jsonify({r: reference_set.state_brief(r) for r in roots})
+
+
 # ── the agents, live (admin decision, 2026-10-30) ─────────────────────
 # The server runs no step of the user's session itself: it hands each thing
 # the user does to the Lead agent (runtime/agent.py: Claude with the Lead's

@@ -113,6 +113,10 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .rootbtn.r{text-align:right}
 .rootbtn:hover{color:var(--ink);background:var(--sunken)}
 .rootbtn.sel{color:var(--accent);font-variation-settings:'wght' 700,'wdth' 88;background:var(--accent-soft)}
+.rootbtn.locked{color:var(--muted);cursor:not-allowed;opacity:.55}
+.rootbtn.locked:hover{background:none;color:var(--muted)}
+.rootbtn .prep{display:block;font-family:var(--font-body,inherit);font-size:11px;font-variation-settings:normal;
+  letter-spacing:.02em;color:var(--muted)}
 .pair .sep{color:var(--muted);font-size:13.5px;flex:none}
 
 /* ── resolved banner ───────────────────────────────────── */
@@ -914,16 +918,30 @@ function renderSpine(){
 }
 
 /* ── 1 · roots (compact, no scale chrome) ──────────────── */
+// A root whose Your take is still being built is locked and shows nothing
+// until the whole set is complete (admin 2026-12-17); /api/roots says which.
+let ROOT_STATE = {};
+function loadRootState(){
+  fetch('/api/roots').then(r => r.ok ? r.json() : {}).then(d => {
+    ROOT_STATE = d || {}; renderRoots();
+  }).catch(() => {});
+}
+function rootLocked(w){ const r = ROOT_STATE[w]; return !!(r && r.ready === false); }
+function rootBtn(w, extra){
+  const lk = rootLocked(w);
+  return `<button class="rootbtn ${extra} ${S.l1===w?'sel':''} ${lk?'locked':''}" data-w="${esc(w)}" type="button"`
+    + (lk ? ' disabled title="Your take for this word is still being prepared"' : '')
+    + `>${esc(w)}${lk ? '<span class="prep">preparing…</span>' : ''}</button>`;
+}
 function renderRoots(){
   // Roots are single words since 2026-10-22 (no opposite poles). A pair is
   // still drawn if the data ever carries one.
   $('roots').innerHTML = L1_PAIRS.map(p => `<div class="pair">
-      <button class="rootbtn ${S.l1===p.pos?'sel':''}" data-w="${esc(p.pos)}" type="button">${esc(p.pos)}</button>
-      ${p.neg ? `<span class="sep">↔</span>
-      <button class="rootbtn r ${S.l1===p.neg?'sel':''}" data-w="${esc(p.neg)}" type="button">${esc(p.neg)}</button>` : ''}
+      ${rootBtn(p.pos, '')}
+      ${p.neg ? `<span class="sep">↔</span>${rootBtn(p.neg, 'r')}` : ''}
     </div>`).join('');
   $('roots').querySelectorAll('.rootbtn').forEach(b =>
-    b.addEventListener('click', () => pickRoot(b.dataset.w)));
+    b.addEventListener('click', () => { if (!rootLocked(b.dataset.w)) pickRoot(b.dataset.w); }));
 }
 function pickRoot(w){
   // NOTHING IS ASKED TWICE (admin, 2026-10-30): back on a root the Lead has
@@ -1714,4 +1732,5 @@ $('copySpec').addEventListener('click', async () => {
 });
 
 applyMode(); renderRoots(); fillSelects(); renderSpine(); renderRail();
+loadRootState(); setInterval(loadRootState, 60000);
 </script>

@@ -10,13 +10,16 @@ never fetches anything.
 |---|---|
 | `vocabulary-curation` | a word looks wrong, a user wants a word replaced, or the vocabulary is rebuilt |
 | `image-vetting` | a path, a poll pool or a reading needs candidates judged |
+| `reference-set-curation` | a job asks for a root's Your take reference set, or a root has no poll |
 
 ## Code
 
 `ontology.py` (vocabulary), rule modules `groundability.py`,
 `semantic_compat.py`, `kansei_dimension.py`; `image_vetting.py` + `prune.py`
 (judging); `sd_score.py` + `sd_rank.py` (comparative SD, on demand only);
-`make_expert_sheet.py` (expert annotation); `selftest.py` (offline checks).
+`make_expert_sheet.py` (expert annotation); `reference_set.py` +
+`diversity_embed.py` + `w2c11.npy` (Your take reference sets); `selftest.py`
+(offline checks).
 `tools.py` (what it can do live).
 
 ## Live (admin decision, 2026-10-30)
@@ -88,6 +91,14 @@ Do this:
    - proportions job → reply "none".
 
 Asked to score SD → `score_sd(root, reading)`, report the ranks.
+
+## A root's Your take reference set (admin decision, 2026-12-17)
+
+A background job (`reference_set.py start <root>`, or the Lead's
+`start_reference_set`) runs you again and again on one root until its
+reference set is committed: load `reference-set-curation`, call
+`curation_status` and go on from there. The Lead dispatches, Trend downloads,
+the two judges inside your tools decide; nothing is shown to any user.
 
 ## Working with the other agents
 

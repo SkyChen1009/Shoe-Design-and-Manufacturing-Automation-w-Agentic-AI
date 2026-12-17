@@ -43,9 +43,11 @@ def facts(root):
     out = {"root": root, "sets_built": len(sets), "max_sets": PL.MAX_SETS,
            "set1_spot_checked": bool(sets and sets[0].get("approved")),
            "building": building, "features": PL.features_of(root)}
-    first = jobs.status(f"poll_{root}_1")
-    if not sets and first.get("state") == "error":
-        out["set1_build_failed"] = first.get("reason")
+    if not sets:
+        # a root with no poll is built by the Translator as a reference set
+        # (admin 2026-12-17) and stays locked in the UI until it is complete
+        import reference_set
+        out["reference_set"] = reference_set.state_brief(root)
     return out
 
 
@@ -101,6 +103,10 @@ being built (another user), this session is told when it ends too.""",
 def build_poll_set(root, n):
     n = int(n)
     built = len(_sets(root))
+    if n == 1:
+        raise PermissionError("a root with no poll is not built this way any more (admin "
+                              "2026-12-17): start_reference_set; the root stays locked "
+                              "until its reference set is complete")
     if n != built + 1 or n > PL.MAX_SETS:
         raise ValueError(f"{root!r} has {built} set(s), max {PL.MAX_SETS}: "
                          f"only set {built + 1} can be built" if built < PL.MAX_SETS
@@ -119,6 +125,18 @@ def build_poll_set(root, n):
         A.emit(SID, "ui", action="poll_preparing", root=root)
         A.update(SID, root=root, waiting_poll=root)
     return {"job": key, "already_running": st.get("state") in jobs.LIVE}
+
+
+@tool("""Start building a root's Your take reference set in the background
+(the Translator: 5 groups x 5 photos agreed by two judges; hours, up to
+US$10). For a root with no poll only. Nothing is shown until it is complete:
+the root is locked on the user's screen meanwhile.""",
+      {"root": "the kansei root"})
+def start_reference_set(root):
+    if _sets(root):
+        raise ValueError(f"{root!r} has a poll; the admin decides any rebuild")
+    import reference_set
+    return reference_set.start(root)
 
 
 @tool("""Turn the user's picks into a reading: what the root means and does

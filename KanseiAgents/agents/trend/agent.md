@@ -28,6 +28,12 @@ The Translator asks Trend to fill a pool for one feature. Load
 3. Stop when the pool holds enough, or after 4 searches. Your final note: how
    many are downloaded, which queries worked, anything odd in the results.
 
+**A reference-set pool** (feature `_refset`, admin 2026-12-17): the
+Translator gives you the queries -- its own and two judges' -- for a root or
+for one group's combo (colour, cut, kind, material). Search them as given
+(no feature word to add), read the kept titles, download what matches the
+combo; aim for 16-24 downloaded. Same boundaries: you never judge.
+
 ## Working with the other agents
 
 Answers the Translator (candidates for a path or pool) and the Lead

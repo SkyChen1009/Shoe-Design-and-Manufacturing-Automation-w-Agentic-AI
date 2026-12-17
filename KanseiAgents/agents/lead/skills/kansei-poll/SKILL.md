@@ -20,13 +20,18 @@ description: Learn what a kansei root means to THIS user from five-image poll se
   continue. Pick ids are `set:image` (`2:p3`).
 - All five roots had their five sets built on 2026-11-06, so nobody waits; a
   new root still builds them one by one, each added to the page when done.
-- **Set 1 is built by the Lead** (admin, 2026-10-30; until then the admin
-  built and approved it — retro's was approved 2026-10-28). The first user to
-  pick a root without a poll sees "preparing the question for this word" and
-  gets set 1 when it is built (a few minutes); a second user meanwhile waits
-  on the same build. The admin spot-checks afterwards (`poll.py show <root>`)
-  and records `approved: {by: "admin", date}`. A failed build is not retried
-  automatically: the Lead asks the admin and shows the general images.
+- **A root with no poll gets a reference set, built by the Translator**
+  (admin 2026-12-17; plan `doc/eval/yourtake_consensus_plan.md`): five
+  groups of five, one attribute combo per group (main colour x shape x
+  material), every photo agreed on by two vision judges. It is started when
+  the vocabulary gains the root (`vocabulary-curation`) or by
+  `start_reference_set`, runs in the background for hours, and **nothing is
+  shown until it is complete** -- the root is locked in the UI ("preparing"),
+  no general images meanwhile. Complete → its five groups are the root's
+  five sets and the root unlocks. The old way of building set 1 here is
+  retired (`build_poll_set` refuses n = 1). A root that already had a poll
+  (retro's pilot) waits for the admin's `reference_set.py switch`; the old
+  poll is moved aside, and the new generation keeps its readings apart.
 - Later sets are built **automatically** and may spend money (~US$0.2 each):
   the Lead starts set n+1 (`build_poll_set`, a background job) while the
   sets before are on screen, and adds it to the page when it is done. They are served without

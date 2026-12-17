@@ -87,6 +87,13 @@ words will lean on Claude's proposals, as `fashionable`'s do. The admin
 chooses; then the new branch is built through every rule and the old root's
 images and poll data are moved aside.
 
+**A new root's Your take** (admin 2026-12-17): once its branch is in the
+ontology, its reference set is built in the background
+(`reference-set-curation`; `ontology.py` starts it for every root with no
+poll, or `reference_set.py start <root>`). The root is locked in the UI and
+shows nothing until the set is complete. Swapping a feature word does not
+touch Your take: its groups are by colour, shape and material, not by word.
+
 ## `overrides.json` is the admin's word
 
 - `banned[root]`: never propose these again for that root.

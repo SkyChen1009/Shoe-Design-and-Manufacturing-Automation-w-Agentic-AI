@@ -465,7 +465,11 @@ def read(root, picked, n=1, notes=None, seen=None):
     notes = clean_notes({f"{pick_ref(k, n)[0]}:{pick_ref(k, n)[1]}": v
                          for k, v in (notes or {}).items()}, picked)
     neg_ids = _negatives(root, picked, seen)
-    rid = reading_id(root, "x", picked + ["-" + x for x in neg_ids], notes)
+    # a reference set that replaced the old poll (agents/translator/
+    # reference_set.py, 2026-12-17) has the same image ids: its generation
+    # keeps its readings apart from the old ones
+    gen = (load_manifest(root) or {}).get("generation", "")
+    rid = reading_id(root, "x" + gen, picked + ["-" + x for x in neg_ids], notes)
     p = os.path.join(root_dir(root), "readings", rid + ".json")
     if os.path.exists(p):
         with open(p, encoding="utf-8") as f:
