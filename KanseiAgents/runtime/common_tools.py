@@ -132,3 +132,66 @@ def wait_job(job, seconds=60):
         if st.get("state") not in jobs.LIVE or time.time() > end:
             return st
         time.sleep(3)
+
+
+# ── self-iteration (runtime/selfcheck.py; admin 2026-12-17) ────────────
+import selfcheck  # noqa: E402
+
+selfcheck.TASKS.setdefault("refset", "reference_set")   # the Translator's Your take set
+LESSONS = os.path.join(P.DATA, "lessons")
+
+
+def _task(task, target):
+    t = selfcheck.task(task)
+    st = t.load(target)
+    t.editable(st)
+    return t, st
+
+
+@tool("""Review your work on a task against its definition of done: every
+check runs outside you (judges or tools) and a failure comes back with its
+evidence and what to fix. Fix, then review again, as often as it takes --
+submitting is refused until the last review passed on exactly the work you
+submit. `may_relax` lists failing checks that are stuck and may be relaxed.""",
+      {"task": "the task (e.g. refset)", "target": "what it is for (e.g. the root)"})
+def self_review(task, target):
+    t, st = _task(task, target)
+    try:
+        out = selfcheck.review(t, st)
+    finally:
+        t.save(st)
+    out["lessons_so_far"] = [x["text"] for x in selfcheck.shared_lessons(LESSONS, task, 8)]
+    return out
+
+
+@tool("""Relax one soft check of a task by ONE level, when self_review lists it
+in `may_relax` (stuck after repeated fixes, or its supply used up). Hard
+checks never relax. Say why in `reason`; every relaxation is recorded and
+shown with the result.""",
+      {"task": "the task", "target": "what it is for", "check": "the check's id",
+       "reason": "why it cannot be met as it stands"})
+def relax_check(task, target, check, reason):
+    t, st = _task(task, target)
+    out = selfcheck.relax(t, st, check, reason)
+    t.save(st)
+    return out
+
+
+@tool("""Write a lesson for later runs: what failed and what fixed it (or did
+not), in one or two sentences. The next run of this task -- for this target
+or another -- reads it.""",
+      {"task": "the task", "target": "what it is for", "text": "the lesson"})
+def add_lesson(task, target, text):
+    t = selfcheck.task(task)
+    st = t.load(target)
+    out = selfcheck.add_lesson(st, text, LESSONS, task)
+    t.save(st)
+    return out
+
+
+def run_minutes_left():
+    """Minutes before this agent run is stopped (runtime/agent.py's deadline)."""
+    try:
+        return max(0, round((int(os.environ["KANSEI_RUN_DEADLINE"]) - time.time()) / 60, 1))
+    except (KeyError, ValueError):
+        return None

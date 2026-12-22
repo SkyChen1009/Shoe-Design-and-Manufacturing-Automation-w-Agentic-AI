@@ -9,10 +9,12 @@ description: Check every image the agents committed with measured tests rather t
 
 ## The principle
 
-Do not let a vision model's yes/no stand alone on anything that can be measured
-from pixels. Measure it; keep the model's answer as a secondary signal. Gate
-only on what breaks the downstream job (extracting the shoe's parameters);
-record everything else.
+Do not let a single vision model's yes/no stand alone. Choose each check's
+method -- a measurement, the two-judge panel, or an agent's judgement -- on
+its evidence, and write down what it rests on (admin 2026-12-17: the old
+"measure whatever can be measured" rule is removed). A check runs outside the
+agent whose work it checks (`runtime/selfcheck.py`). Gate only on what breaks
+the downstream job (extracting the shoe's parameters); record everything else.
 
 ## The checks (`review.CHECKS` measured on the original photo by `prune.py`; `one_model_per_root` over the table)
 
@@ -41,8 +43,9 @@ repair refilled something, the scope's SD scores are recomputed.
 1. Show the admin the image and say which rule should have caught it.
 2. Write it into `lessons.md`: what happened, why it matters downstream, what
    is checked now, and the measurements that set the threshold.
-3. If it can be measured, add a function to `review.CHECKS` — validate it on
-   real candidates (both the bad ones and normal ones) before trusting it, and
-   add cases to `agents/translator/selftest.py`.
-4. If it is judgement, not measurement (L3, poll diversity), keep it as an
+3. Add a check to `review.CHECKS` with the method the evidence supports (a
+   measurement or a judges' call) — validate it on real candidates (both the
+   bad ones and normal ones) before trusting it, and add cases to
+   `agents/translator/selftest.py`.
+4. If no check can be validated yet (L3, poll diversity), keep it as an
    explicit instruction plus a manual check by the admin.

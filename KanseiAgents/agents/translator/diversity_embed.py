@@ -7,7 +7,9 @@ subprocess by reference_set.embeddings -- the agents' own Python has no torch.
 
 job.json: [[image_path, out_npy_path], ...]. Each image is turned to greyscale
 first, so the groups (already one colour each) are spread by detail and
-proportion, not by shade. CLIP ViT-L/14 (laion2b, the weights the part
+proportion, not by shade. An entry with a third item "colour" keeps the
+colour: the self-review's group separation compares whole looks
+(reference_set.review_separation). CLIP ViT-L/14 (laion2b, the weights the part
 ablation fetched); DINOv2 is left out on purpose, for evaluating designs later
 without reusing the embedding that chose the references.
 """
@@ -31,13 +33,17 @@ def main(job):
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     model, _, pre = open_clip.create_model_and_transforms("ViT-L-14", pretrained=WEIGHTS)
     model = model.to(dev).eval()
+    def image(item):
+        im = Image.open(item[0])
+        return im.convert("RGB") if item[2:] == ["colour"] else im.convert("L").convert("RGB")
     for i in range(0, len(todo), 16):
         batch = todo[i:i + 16]
-        x = torch.stack([pre(Image.open(p).convert("L").convert("RGB")) for p, _ in batch]).to(dev)
+        x = torch.stack([pre(image(it)) for it in batch]).to(dev)
         with torch.no_grad():
             e = model.encode_image(x).float()
         e = torch.nn.functional.normalize(e, dim=-1).cpu().numpy()
-        for (_, out), v in zip(batch, e):
+        for it, v in zip(batch, e):
+            out = it[1]
             np.save(out, v.astype(np.float32))
     print(f"embedded {len(todo)} images on {dev}")
 

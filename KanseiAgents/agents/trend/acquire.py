@@ -239,13 +239,19 @@ MODEL_LINES = (
     ("sk8-hi", r"\bsk8[ -]?hi\b"),
     ("club c", r"\bclub c\b"),
     ("classic leather", r"\bclassic leather\b"),
-    ("new balance", r"\bnew balance\b|\bnb ?\d{3,4}\b"),
+    ("new balance", r"\bnew balance\b|\bnb ?\d{3,4}\b|\b574\b"),   # "574 Junior" (2026-12-18)
     ("gel-lyte", r"\bgel[ -]?lyte\b"),
     ("mexico 66", r"\bmexico 66\b"),
-    ("puma suede", r"\bpuma\b.*\bsuede\b"),
+    ("puma suede", r"\bpuma\b.*\bsuede\b|\bsuede classic\b.*\bpuma\b"),
     ("speedcat", r"\bspeedcat\b"),
     ("palermo", r"\bpalermo\b"),
     ("yeezy", r"\byeezy\b"),
+    # 2026-12-18: each of these filled a retro reference-set group (L4: add a
+    # model when one floods a root)
+    ("terminator", r"\bterminator\b"),
+    ("b.elite", r"\bb ?elite\b"),
+    ("top ten", r"\btop ten\b"),
+    ("rag & bone retro runner", r"\brag (and )?bone\b.*\bretro runner\b"),
 )
 # Words a model NAME carries without describing the look ("Air Jordan 4 Retro",
 # "Reebok Classic Leather"): in a title with a model line they are not evidence

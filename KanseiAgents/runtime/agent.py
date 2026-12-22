@@ -170,6 +170,11 @@ def claude_exe(wait=CLI_WAIT_S):
         time.sleep(3)
 
 
+class RunTimedOut(RuntimeError):
+    """The run passed TIMEOUT_S and was stopped. Its tools saved what they
+    did, so a background job may simply start the next run (2026-12-17)."""
+
+
 class _NotStarted(RuntimeError):
     """The CLI exited before it said anything: it was not there to run."""
 
@@ -207,8 +212,9 @@ def _run_once(agent, task, sid, model, exe):
            "--allowedTools", "mcp__kansei", "--setting-sources", "",
            "--no-session-persistence", "--output-format", "stream-json", "--verbose",
            "--model", model or MODEL]
+    # the run's deadline, so a tool can tell the agent how long it has left
     env = {**os.environ, "KANSEI_SESSION": sid, "KANSEI_AGENT": agent,
-           "PYTHONIOENCODING": "utf-8"}
+           "PYTHONIOENCODING": "utf-8", "KANSEI_RUN_DEADLINE": str(int(time.time() + TIMEOUT_S))}
     os.makedirs(os.path.join(P.AGENT_RUNS, time.strftime("%Y-%m-%d")), exist_ok=True)
     log = os.path.join(P.AGENT_RUNS, time.strftime("%Y-%m-%d"),
                        f"{time.strftime('%H%M%S')}_{agent}_{sid[:8]}.jsonl")
@@ -217,7 +223,8 @@ def _run_once(agent, task, sid, model, exe):
                          errors="replace", cwd=_cwd(), env=env)
     p.stdin.write(task)
     p.stdin.close()
-    timer = threading.Timer(TIMEOUT_S, p.kill)
+    killed = []
+    timer = threading.Timer(TIMEOUT_S, lambda: (killed.append(1), p.kill()))
     timer.start()
     final, err, started = "", None, False
     try:
@@ -254,6 +261,14 @@ def _run_once(agent, task, sid, model, exe):
         timer.cancel()
     if p.returncode and not err:
         err = (p.stderr.read() or "")[:400] or f"exit {p.returncode}"
+    import llm
+    hit, resets_at = llm.usage_limit(err) if err else (False, None)
+    if hit:      # the Pro usage window is spent: the caller decides whether to wait
+        emit(sid, "trace", agent=agent, error=True, result=f"usage limit: {_short(err)}")
+        raise llm.UsageLimit(f"{agent} run stopped by the Claude usage limit: {err}", resets_at)
+    if killed:
+        emit(sid, "trace", agent=agent, error=True, result=f"stopped after {TIMEOUT_S}s")
+        raise RunTimedOut(f"{agent} run stopped after {TIMEOUT_S}s")
     if err and not started:
         raise _NotStarted(err)
     if err:

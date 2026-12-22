@@ -493,6 +493,44 @@ print("\n--- Your take reference set (reference_set.py; plan 2026-12-17) ---")
 import tempfile as _tf, numpy as _np
 from PIL import Image as _Im
 import reference_set as RS
+import selfcheck
+import llm as _llm0
+eq("usage limit: epoch reset read", _llm0.usage_limit("Claude AI usage limit reached|1734567890"),
+   (True, 1734567890))
+eq("usage limit: a clock time is the next such time",
+   _llm0.usage_limit("5-hour limit reached - resets 3pm", now=1765951200.0)[0], True)
+eq("the CLI's 'hit your 5-hour limit' text is a usage limit (job died on it 2026-12-18)",
+   _llm0.usage_limit("You've hit your 5-hour limit \u00b7 resets 4:40am (Asia/Taipei)")[0], True)
+eq("an ordinary failure is not a usage limit", _llm0.usage_limit("exited 1: connection reset"),
+   (False, None))
+# the general self-iteration rules (runtime/selfcheck.py), on a toy task
+_toy = {"v": 0, "w": 0}
+_tt0 = selfcheck.Task("toy", [
+    selfcheck.Check("hard1", "v >= 1", "", [("as planned", {}, "")], hard=True),
+    selfcheck.Check("soft1", "w >= 5", "", [("w >= 5", {"min": 5}, ""), ("w >= 3", {"min": 3}, "lower")])],
+    load=lambda t: _toy, save=lambda st: None,
+    run=lambda st, c, prm: ({"ok": st["v"] >= 1, "score": st["v"]} if c.id == "hard1"
+                            else {"ok": st["w"] >= prm["min"], "score": 0}),
+    signature=lambda st: f"{st['v']}-{st['w']}-{selfcheck.record(st)['levels']}")
+_toy["v"] = 1
+selfcheck.review(_tt0, _toy)
+try:
+    selfcheck.relax(_tt0, _toy, "soft1", "x"); eq("no relaxing before it is stuck", "relaxed", "refused")
+except PermissionError:
+    eq("no relaxing before it is stuck", "refused", "refused")
+for _w in (1, 2, 3):          # three changed fixes, no progress in its score
+    _toy["w"] = _w; selfcheck.review(_tt0, _toy)
+_toy["w"] = 3
+eq("stuck after three fruitless fixes: may relax", selfcheck.may_relax(_tt0, _toy, "soft1")[0], True)
+eq("relaxing steps down one level", selfcheck.relax(_tt0, _toy, "soft1", "x")["to"], "w >= 3")
+eq("the hard check never relaxes", selfcheck.may_relax(_tt0, _toy, "hard1")[0], False)
+eq("the relaxed level passes", selfcheck.review(_tt0, _toy)["passed"], True)
+selfcheck.gate(_tt0, _toy)
+_toy["v"] = 2
+try:
+    selfcheck.gate(_tt0, _toy); eq("a change after the pass needs a new review", "allowed", "refused")
+except PermissionError:
+    eq("a change after the pass needs a new review", "refused", "refused")
 eq("both orders agree on the candidate -> cand", RS.pair_outcome(2, 1), "cand")
 eq("both orders agree on the anchor -> anchor", RS.pair_outcome(1, 2), "anchor")
 eq("same position twice -> unstable", (RS.pair_outcome(2, 2), RS.pair_outcome(1, 1)),
@@ -514,6 +552,11 @@ eq("a different cut is a different shape",
 eq("'other' shape never forms a group",
    len(RS.check_combos(_ok[:4] + [RS.parse_label("red|low|other|canvas")], _tax)) > 0, True)
 eq("four groups are refused", len(RS.check_combos(_ok[:4], _tax)) > 0, True)
+eq("relaxed: one pair may differ in a single attribute", RS.check_combos(_bad, _tax, 1), [])
+eq("relaxed or not, never the same combo twice",
+   len(RS.check_combos(_ok[:4] + [_ok[0]], _tax, 25)) > 0, True)
+_ix, _ = RS.best_subset(list(_np.eye(7)), [""] * 7, sites=list("aaaabcd"), site_cap=2)
+eq("the five keep the per-site cap", sum(1 for i in _ix if "aaaabcd"[i] == "a") <= 2, True)
 eq("vendi: five identical = 1, five orthogonal = 5",
    (round(RS.vendi(_np.ones((5, 4))), 3), round(RS.vendi(_np.eye(5)), 3)), (1.0, 5.0))
 _e = _np.vstack([_np.eye(6), _np.eye(6)[:1] * 0.99 + 0.01])
@@ -551,28 +594,252 @@ try:
             k = f"g{gi}c{j}"
             _im = _np.full((64, 64, 3), 255, _np.uint8); _im[10:50, 5 + j:60] = cols[combo["colour"]]
             _Im.fromarray(_im).save(os.path.join(KP.ASSETS, k + ".png"))
-            st["cands"][k] = {"url": f"http://shop{gi}.example/{k}", "title": k, "asset": k + ".png",
+            st["cands"][k] = {"url": f"http://shop{gi}{j}.example/{k}", "title": k, "asset": k + ".png",
                               "measure": {"colour": combo["colour"], "colours": [[combo["colour"], 1.0]]},
-                              "typ": {"verdict": "pass", "outcome": {"gpt": "cand", "claude": "cand"}},
+                              "typ": {"verdict": "pass", "outcome": {"gpt": "cand", "claude": "cand"},
+                                      "method": RS.TYP_METHOD, "anchor": "x.png"},
                               "attr": {"cut": combo["cut"], "shape": combo["shape"],
                                        "material": combo["material"], "answers": {}},
-                              "judged": True}
+                              "view": {"verdict": "pass"}, "judged": True}
     st["cands"]["g0c5"]["typ"]["verdict"] = "unstable"
     st["groups"] = [dict(c) for c in _ok]
     eq("an unstable photo is not a member", len(RS.members(st, _ok[0])), 5)
+    # side view (admin 2026-12-18): a whole shoe, side of the upper clearly visible
+    eq("side view: a whole side or three-quarter view passes",
+       [RS.view_ok({"view": "side", "whole": True, "side_visible": True}),
+        RS.view_ok({"view": "three_quarter", "whole": True, "side_visible": True})], [True, True])
+    eq("side view: heel-on, cropped, side hidden, or no answer do not",
+       [RS.view_ok({"view": "back", "whole": True, "side_visible": False}),
+        RS.view_ok({"view": "three_quarter", "whole": False, "side_visible": True}),
+        RS.view_ok({"view": "side", "whole": True, "side_visible": False}),
+        RS.view_ok({"error": "x"})], [False, False, False, None])
+    st["cands"]["g0c4"]["view"] = {"verdict": "fail"}
+    eq("a photo without a whole side view is not a member", len(RS.members(st, _ok[0])), 4)
+    st["cands"]["g0c4"]["view"] = {"verdict": "pass"}
+    _vk = "g1c5"
+    _sv = dict(st["cands"][_vk])
+    def _no_call(*a, **k):
+        raise AssertionError("a judge was asked")
+    _rb = RS.both
+    RS.both = _no_call
     try:
-        RS.commit(st); eq("commit needs picks", "committed", "refused")
-    except ValueError:
-        eq("commit needs picks", "refused", "refused")
+        st["cands"][_vk]["measure"] = dict(_sv["measure"], aspect=0.4)
+        eq("a top-down outline fails on the measure, no judge asked", RS.judge_view(st, _vk), "fail")
+        st["cands"][_vk].pop("judged"); st["cands"][_vk]["typ"] = {}
+        RS.judge_one(st, _vk)
+        eq("a failed view is judged no further", (st["cands"][_vk]["typ"]["verdict"],
+           st["cands"][_vk]["judged"], RS.groupable(st["cands"][_vk], st["taxonomy"])),
+           ("view_fail", True, False))
+        st["cands"][_vk]["measure"]["aspect"] = 2.4
+        _yes = {"view": "side", "whole": True, "side_visible": True, "reason": "r"}
+        _no = {"view": "back", "whole": True, "side_visible": False, "reason": "r"}
+        for _ans, _want in (({"gpt": _yes, "claude": _yes}, "pass"), ({"gpt": _no, "claude": _no}, "fail"),
+                            ({"gpt": _yes, "claude": _no}, "split"), ({"gpt": _yes, "claude": {"error": "x"}}, "error")):
+            RS.both = lambda *a, _r=_ans, **k: _r
+            eq(f"both judges -> {_want}", RS.judge_view(st, _vk), _want)
+        RS.both = lambda *a, **k: {"gpt": _yes, "claude": _no}
+        RS.judge_view(st, _vk)
+        st["cands"][_vk].update(typ={"verdict": "pass", "outcome": {}}, judged=True, debates={})
+        eq("a side-view split is debated", (_vk, "view") in RS.pending_debates(st), True)
+        RS.settle(st, _vk, "view", None)
+        eq("still split after the debate: out", st["cands"][_vk]["view"]["verdict"], "fail")
+        RS.settle(st, _vk, "view", "yes")
+        eq("agreed yes: in", st["cands"][_vk]["view"]["verdict"], "pass")
+        st["cands"][_vk].pop("view")
+        eq("a photo judged before the check is checked", _vk in RS.views_pending(st), True)
+    finally:
+        RS.both = _rb
+        st["cands"][_vk] = _sv
+    st["groups"][0]["picked"] = ["g0c0", "g0c1", "g0c2", "g0c3", "g0c4"]
+    st["cands"]["g0c2"]["view"] = {"verdict": "fail"}
+    _r = RS.review_side_view(st, {})
+    eq("self-review: a picked photo without a side view fails (hard)", (_r["ok"], len(_r["detail"])), (False, 1))
+    st["cands"]["g0c2"]["view"] = {"verdict": "pass"}
+    eq("self-review: all side views pass", RS.review_side_view(st, {})["ok"], True)
+    st["groups"][0].pop("picked")
+    eq("side_view is a hard check", [c.hard for c in RS.CHECKS if c.id == "side_view"], [True])
+    # one model twice (admin 2026-12-21): both judges, a split is argued, still split = the same
+    _sm = RS.new_state("sameroot")
+    for _k in "abcdefg":
+        _Im.new("RGB", (8, 8)).save(os.path.join(KP.ASSETS, f"sm{_k}.png"))
+        _sm["cands"][_k] = {"asset": f"sm{_k}.png", "title": _k, "url": f"http://{_k}.example/"}
+    _said, _nask = {}, []
+    def _both_same(st_, p1, p2, imgs, detail="low"):
+        ks = "".join(os.path.basename(x)[2] for x in imgs); _nask.append(ks)
+        g_, c_ = _said.get(ks, (False, False))
+        if "Earlier you answered" not in p1:
+            return {"gpt": {"same": g_}, "claude": {"same": c_}}
+        flip = ks == "ac"           # gpt names a feature and gives way on this pair only
+        return {"gpt": {"answer": "no" if flip else "yes" if g_ else "no", "feature": "thicker sole"},
+                "claude": {"answer": "yes" if c_ else "no", "feature": ""}}
+    _rb_s, RS.both = RS.both, _both_same
+    try:
+        _said.update({"ab": (True, True), "ac": (True, False), "de": (False, True)})
+        eq("both say one model -> same; a split settled by a feature -> not; still split -> same",
+           [RS.same_model(_sm, *p) for p in ("ab", "ca", "de", "fg")], [True, False, True, False])
+        _n0 = len(_nask); RS.same_model(_sm, "b", "a")
+        eq("a pair is asked once", len(_nask), _n0)
+        _emb_s = [_np.eye(7)[i] for i in range(7)]
+        _five, _ = RS.pick_five(_sm, list("abcdefg"), _emb_s, None)
+        eq("the five never hold two of one model", (len(_five), {"a", "b"} <= set(_five), {"d", "e"} <= set(_five)),
+           (5, False, False))
+        eq("no five left without a repeat", RS.pick_five(_sm, list("abcde"), _emb_s[:5], None)[0], None)
+    finally:
+        RS.both = _rb_s
+    # fit to show (admin 2026-12-22): rules first, then both judges; a split stays only if argued out
+    eq("stock sites, stock titles and second-hand marketplaces are refused without a call",
+       [bool(RS.stock_reason(c_)) for c_ in ({"url": "https://thumbs.dreamstime.com/b/x.jpg"},
+        {"url": "https://img.magnific.com/x.jpg"}, {"url": "https://i.ebayimg.com/x.jpg"},
+        {"url": "https://shop.example/x", "title": "Side view of sport shoes isolated on white background"},
+        {"url": "https://www.nike.com/x", "title": "Nike Air Max 90"})], [True, True, True, True, False])
+    _sf = RS.new_state("fitroot")
+    for _k in "pqrs":
+        _Im.new("RGB", (8, 8)).save(os.path.join(KP.ASSETS, f"ft{_k}.png"))
+        _sf["cands"][_k] = {"asset": f"ft{_k}.png", "url": f"http://{_k}.example/", "title": _k}
+    _fa = {"p": ({"real": True, "product": True, "cutout": True, "colour": "black"},) * 2,
+           "q": ({"real": True, "product": True, "cutout": True, "colour": "blue"},) * 2,
+           "r": ({"real": True, "product": True, "cutout": True, "colour": "black"},
+                 {"real": True, "product": True, "cutout": False, "colour": "black"}),
+           "s": ({"real": True, "product": True, "cutout": True, "colour": "black"},
+                 {"real": True, "product": True, "cutout": False, "colour": "black"})}
+    def _both_fit(st_, p1, p2, imgs, detail="low"):
+        k_ = os.path.basename(imgs[0])[2]
+        if "Earlier you answered" in p1:
+            gives = k_ == "r"           # the judge that said yes names a fault and gives way on r only
+            return {"gpt": {"answer": "no" if gives else "yes", "feature": "torn heel edge"},
+                    "claude": {"answer": "no", "feature": ""}}
+        g_, c_ = _fa[k_]
+        return {"gpt": g_, "claude": c_}
+    _rb_f, RS.both = RS.both, _both_fit
+    try:
+        eq("fit: both yes -> shown; a wrong colour -> not; split argued to no -> not; split still open -> shown",
+           [RS.fit_to_show(_sf, k_, "black") for k_ in "pqrs"], [True, False, False, True])
+    finally:
+        RS.both = _rb_f
+    _real_same, RS.same_model = RS.same_model, lambda st_, a, b: False
+    _real_fit, RS.fit_to_show = RS.fit_to_show, lambda st_, k, col: True
+    # reference photos (admin 2026-12-18): target 10, the group rules
+    _gr = {"colour": "white", "cut": "low", "shape": "court", "material": "smooth leather", "picked": []}
+    _rk = []
+    for _i in range(16):
+        _k = f"ref{_i:02d}"
+        _im = _np.full((64, 64, 3), 255, _np.uint8); _im[10:50, 5:60] = 250
+        _Im.fromarray(_im).save(os.path.join(KP.ASSETS, _k + ".png"))
+        st["cands"][_k] = {"url": f"http://site{_i % 5 if _i < 10 else 0}.example/{_k}", "title": _k,
+                           "asset": _k + ".png", "line": "same line" if _i in (11, 12) else "",
+                           "measure": {"colour": "white"}, "view": {"verdict": "pass"},
+                           "typ": {"verdict": "pass"}, "judged": True,
+                           "attr": {"cut": "low", "shape": "court", "material": "smooth leather"}}
+        _rk.append(_k)
+    _gr["picked"] = _rk[:5]
+    _vec = {k: _np.eye(32)[i] for i, k in enumerate(_rk)}
+    _vec["ref09"] = _vec["ref08"] * 0.99 + _vec["ref07"] * 0.01      # a near duplicate of ref08
+    _re, _ru = RS.embeddings, RS.usable
+    RS.embeddings = lambda paths, colour=False: [_vec[os.path.basename(p_)[:-4]] for p_ in paths]
+    RS.usable = lambda st_, g_: list(_rk)
+    try:
+        _sel = RS.reference_photos(st, _gr)
+        _ln = [st["cands"][k]["line"] for k in _sel if st["cands"][k]["line"]]
+        for _k in _rk[5:]:
+            st["cands"][_k]["line"] = "one model"
+        _few = RS.reference_photos(st, _gr)
+    finally:
+        RS.embeddings, RS.usable = _re, _ru
+    from collections import Counter as _Ct
+    _hosts = _Ct(RS.host(st["cands"][k]) for k in _sel)
+    eq("reference: the five shown come first", _sel[:5], _rk[:5])
+    eq("reference: at most the target", len(_sel) <= RS.REF_TARGET, True)
+    eq("reference: never two of one model line", len(_ln), len(set(_ln)))
+    eq("reference: no near duplicates", {"ref08", "ref09"} <= set(_sel), False)
+    eq("reference: at most 4 from one site", max(_hosts.values()) <= RS.REF_SITE_CAP, True)
+    eq("reference: the target reached when the members allow", len(_sel), RS.REF_TARGET)
+    eq("reference: fewer when the rules allow no more (target, not required)", len(_few), 6)
+    for _k in _rk:
+        st["cands"].pop(_k)
+    # repeated models: checked again in the self-review, the list grows (2026-12-18)
+    import acquire as _acq
+    eq("model lines: the models found flooding retro are known",
+       [_acq.model_line(t) for t in ("Nike Terminator High Gray", "Diadora B.ELITE DOMINIO",
+                                     "574 Junior suede sneakers", "ADIDAS TOP TEN RB HI",
+                                     "rag & bone Retro Runner in Chocolate")],
+       ["terminator", "b.elite", "new balance", "top ten", "rag & bone retro runner"])
+    st["groups"][0]["picked"] = ["g0c0", "g0c1", "g0c2", "g0c3", "g0c4"]
+    _t0 = st["cands"]["g0c0"]["title"], st["cands"]["g0c1"]["title"]
+    st["cands"]["g0c0"]["title"] = "Nike Terminator High Gray"
+    st["cands"]["g0c1"]["title"] = "Size 12 - Nike Terminator High"
+    eq("relabel: titles read again", RS.relabel_lines(st), 2)
+    eq("self-review: two of one model among the five fails",
+       any("more than one terminator" in p_ for p_ in RS.review_complete(st, {})["detail"]), True)
+    st["cands"]["g0c0"]["title"], st["cands"]["g0c1"]["title"] = _t0
+    RS.relabel_lines(st)
+    eq("self-review: no repeated model", any("more than one" in p_ for p_ in RS.review_complete(st, {})["detail"]), False)
+    RS.same_model = lambda st_, a, b: {a, b} == {"g0c1", "g0c2"}
+    eq("self-review: two photos of one model with unlike titles fail",
+       any("g0c1 and g0c2 are one model" in p_ for p_ in RS.review_complete(st, {})["detail"]), True)
+    RS.same_model = lambda st_, a, b: False
+    st["groups"][0].pop("picked")
+    # self-iteration (admin 2026-12-17): fake judges and embeddings, no calls
+    _rng = _np.random.default_rng(3)
+    _base = {f"g{i}": _rng.normal(size=32) for i in range(5)}
+    def _fake_emb(paths, colour=False):
+        out_ = []
+        for p_ in paths:
+            n_ = os.path.basename(p_)[:-4]
+            v_ = _np.random.default_rng(abs(hash(n_)) % 2**32).normal(size=32)
+            out_.append(_base[n_[:2]] * 3 + v_ if colour else v_)
+        return out_
+    def _fake_both(st_, p1, p2, imgs, detail="low"):
+        if p1 == RS.INTRUDER_PROMPT:
+            gs = [os.path.basename(x)[:2] for x in imgs]
+            odd = next(i for i, g_ in enumerate(gs, 1) if gs.count(g_) == 1)
+            return {"gpt": {"odd": odd}, "claude": {"odd": odd}}
+        return {"gpt": {"issues": []}, "claude": {"issues": []}}
+    _real = (RS.embeddings, RS.both)
+    RS.embeddings, RS.both = _fake_emb, _fake_both
+    try:
+        RS.commit(st); eq("commit before any self_review is refused", "committed", "refused")
+    except PermissionError:
+        eq("commit before any self_review is refused", "refused", "refused")
+    r_ = selfcheck.review(RS.SELFCHECK, st)
+    eq("no picks: the hard check fails and the paid ones wait",
+       (r_["passed"], r_["results"]["complete"]["ok"], r_["results"]["intruder"].get("skipped") is not None),
+       (False, False, True))
     for g in st["groups"]:
         g["picked"] = RS.members(st, g)[:5]
     st["groups"][1]["picked"][0] = "g0c0"
-    try:
-        RS.commit(st); eq("an impure group is refused", "committed", "refused")
-    except ValueError:
-        eq("an impure group is refused", "refused", "refused")
+    eq("an impure group fails the self-review",
+       selfcheck.review(RS.SELFCHECK, st)["results"]["complete"]["ok"], False)
     st["groups"][1]["picked"] = RS.members(st, st["groups"][1])[:5]
+    r_ = selfcheck.review(RS.SELFCHECK, st)
+    eq("a complete, distinct set passes every check", (r_["passed"],
+       [k for k, v in r_["results"].items() if not v["ok"]]), (True, []))
+    _keep = list(st["groups"][0]["picked"])
+    st["groups"][0]["picked"] = [_keep[1], _keep[0]] + _keep[2:]
+    eq("the same picks in another order are the same set",
+       RS.selfcheck_signature(st) == st["selfcheck"]["passed"], True)
+    st["groups"][0]["picked"] = _keep[:4] + ["g0c4"] if _keep[4] != "g0c4" else _keep
+    st["groups"][2]["picked"] = st["groups"][2]["picked"][:4] + ["g2c5"]
+    try:
+        RS.commit(st); eq("a set changed after the passing review is refused", "committed", "refused")
+    except PermissionError:
+        eq("a set changed after the passing review is refused", "refused", "refused")
+    selfcheck.review(RS.SELFCHECK, st)
+    # a group whose photos sit in another group's look fails separation
+    _sv_base = dict(_base)
+    _base["g3"] = _base["g4"]
+    st["groups"][3]["picked"] = RS.members(st, st["groups"][3])[1:6]
+    r_ = selfcheck.review(RS.SELFCHECK, st)
+    eq("two groups with one look fail the separation check", r_["results"]["separation"]["ok"], False)
+    _base.update(_sv_base)
+    eq("a site supplying 3 of a group fails the planned source cap",
+       RS.review_sources(dict(st, cands={**st["cands"], **{k: dict(st["cands"][k], url="http://one.example/x")
+                                                           for k in st["groups"][0]["picked"][:3]}}),
+                         {"max_per_site": 2})["ok"], False)
+    out = selfcheck.review(RS.SELFCHECK, st)
+    eq("reviewed again after the fix: passes", out["passed"], True)
     out = RS.commit(st)
+    RS.embeddings, RS.both = _real
+    RS.same_model, RS.fit_to_show = _real_same, _real_fit
     eq("a root with no poll goes live at once", out["status"], "live")
     eq("it is ready now", RS.state_brief("newroot")["ready"], True)
     eq("its five groups are the poll's five sets of five",
@@ -583,6 +850,287 @@ try:
     eq("a new generation gives new reading ids",
        _pl_m.reading_id("newroot", "x" + _pl_m.load_manifest("newroot")["generation"], ["1:p1"])
        != _pl_m.reading_id("newroot", "x", ["1:p1"]), True)
+    # anchors: each kind is fixed as soon as both judges agree on it, and
+    # earlier agreements (the old all-or-nothing rule threw them away) are kept
+    _sa = RS.new_state("anchroot")
+    for _i in range(12):
+        _k = f"a{_i:02d}"
+        _Im.fromarray(_np.full((32, 32, 3), 20 * _i, _np.uint8)).save(os.path.join(KP.ASSETS, _k + ".png"))
+        _sa["cands"][_k] = {"asset": _k + ".png", "url": f"http://x{_i}.example/"}
+    _sa["anchor_talk"] = [
+        {"attempt": 0, "items": [("cand", "a00"), ("cand", "a01")],
+         "talk": [{"round": 1, "picks": {"gpt": {"borderline": 1, "strong": 2},
+                                         "claude": {"borderline": 1, "strong": 1}}}]},
+        {"attempt": 1, "items": [("cand", "a00"), ("cand", "a02")],
+         "talk": [{"round": 1, "picks": {"gpt": {"strong": 1, "not": 2}, "claude": {"strong": 1, "not": 2}}}]}]
+    _part = RS._anchor_record(_sa)
+    eq("earlier agreements kept, one photo never anchors two kinds",
+       {k: v["ref"] for k, v in _part.items()}, {"borderline": "a00", "not": "a02"})
+    _sa["anchor_attempts"] = 2
+    _asked = []
+    def _fake_both_a(st_, p1, p2, imgs, detail="low"):
+        return {"gpt": {"strong": [3, 4]}, "claude": {"strong": [3, 5]}}
+    def _fake_one(st_, p, imgs, *a):
+        _asked.append(p)
+        return {"strong": 3}
+    _real_a = (RS.both, RS.ask_gpt, RS.ask_claude, RS.other_root_images)
+    _real_cmp = RS.compare
+    _lum = lambda p: _np.asarray(_Im.open(p).convert("L")).mean()     # brighter = more <root>
+    def _cmp(st_, x, y):
+        o = "cand" if _lum(y) > _lum(x) else "anchor"
+        return {"answers": {}, "outcome": {"gpt": o, "claude": o}, "gpt_score": 0}
+    RS.compare = lambda st_, x, y: {"answers": {}, "outcome": {"gpt": "cand", "claude": "cand"}, "gpt_score": 0}
+    RS.both, RS.ask_gpt, RS.ask_claude = _fake_both_a, _fake_one, _fake_one
+    RS.other_root_images = lambda root, n=4, seed=0: []
+    try:
+        _out = RS.choose_anchors(_sa)
+    finally:
+        RS.both, RS.ask_gpt, RS.ask_claude, RS.other_root_images = _real_a
+        RS.compare = _real_cmp
+    eq("a new sheet asks only the open kind", all('"strong": n' in p_ and "borderline" not in p_.split("you:")[1]
+                                                  for p_ in _asked), True)
+    eq("all three fixed: the anchors are set", (sorted(k for k in _out["agreed"] if k in RS.ANCHOR_KINDS),
+       _sa["cands"]["a00"].get("anchor")), (["borderline", "not", "strong"], "borderline"))
+    eq("the three anchors are three photos", len({_sa["anchors"][k] for k in RS.ANCHOR_KINDS}), 3)
+
+    # anchors checked and chosen again (admin 2026-12-21)
+    _own = lambda k: {"type": "cand", "ref": k, "path": os.path.join(KP.ASSETS, k + ".png")}
+    RS.compare = _cmp
+    try:
+        eq("anchors in order: no fault", RS.anchor_faults(_sa, {"strong": _own("a09"),
+           "borderline": _own("a05"), "not": _own("a01")}), [])
+        _f = RS.anchor_faults(_sa, {"strong": _own("a05"), "borderline": _own("a09"), "not": _own("a01")})
+        eq("a borderline stronger than strong is refused", [(f["drop"], f["ban"]) for f in _f],
+           [(["strong", "borderline"], "a09")])
+        _f = RS.anchor_faults(_sa, {"strong": _own("a09"), "borderline": _own("a02"), "not": _own("a06")})
+        eq("a not above borderline is refused", [(f["drop"], f["ban"]) for f in _f], [(["not"], "a06")])
+        # a too strict borderline: nearly nothing passes
+        _sr = RS.new_state("resetroot")
+        for _i in range(12):
+            _sr["cands"][f"a{_i:02d}"] = {"asset": f"a{_i:02d}.png"}
+        _sr["anchors"] = {"strong": "a11", "borderline": "a10", "not": "a00"}
+        _bad = __import__("copy").deepcopy(dict(_sr, anchors={"strong": "a05", "borderline": "a10", "not": "a00"}))
+        eq("anchors never checked: the next step checks them",
+           RS.next_step(RS.summary(_bad)).startswith("reset_anchors: these anchors were chosen before"), True)
+        _o = RS.reset_anchors(_bad, "nothing passes")
+        eq("anchors out of order are reset with no photo judged: strong and borderline open, not kept",
+           (_o["kept"], _bad["anchor_banned"], _bad["anchors"]), (["not"], ["a10"], None))
+        _far = __import__("copy").deepcopy(_sr)
+        _far["cands"].pop("a10")
+        _keep_ap, RS.anchor_paths = RS.anchor_paths, lambda st_: {k: os.path.join(KP.ASSETS, v + ".png")
+            for k, v in _far["anchors"].items() if k in RS.ANCHOR_KINDS}
+        try:
+            _o = RS.reset_anchors(_far, "borderline from another root")
+        finally:
+            RS.anchor_paths = _keep_ap
+        eq("anchors in order, but the borderline is another root's photo: chosen again",
+           (_o["direction"], _o["kept"], _far["anchor_banned"]), ("another root's photo", ["not", "strong"], ["a10"]))
+        for _k, _n in (("a11", "strong"), ("a10", "borderline"), ("a00", "not")):
+            _sr["cands"][_k]["anchor"] = _n
+        def _fill(n_pass, n):
+            for _i in range(n):
+                _sr["cands"][f"z{_i:02d}"] = {"asset": "a03.png", "judged": True, "attr": {},
+                    "view": {"verdict": "pass"}, "typ": {"verdict": "pass" if _i < n_pass else "fail", "method": RS.TYP_METHOD,
+                            "anchor": "a10", "outcome": {"gpt": "cand", "claude": "cand"}}}
+        def _try():
+            try:
+                return RS.reset_anchors(_sr, "the borderline is itself strongly the root")["direction"]
+            except PermissionError:
+                return "refused"
+        _fill(1, 20); eq("reset refused on too few photos", _try(), "refused")
+        _fill(15, 40); eq("reset refused when the anchors separate the photos", _try(), "refused")
+        _fill(1, 40)
+        eq("next step says to reset", RS.next_step(dict(RS.summary(_sr), not_judged=0)).startswith("reset_anchors"), True)
+        eq("reset allowed when nearly nothing passes", _try(), "too strict")
+        eq("reset: strong and not kept, borderline open and an ordinary photo again",
+           (sorted(_sr["anchor_partial"]), _sr["anchors"], _sr["cands"]["a10"].get("anchor")),
+           (["not", "strong"], None, None))
+        _pt = dict(_sr["anchor_partial"], borderline=_own("a05"))
+        eq("a weaker new borderline is accepted", RS.anchor_faults(_sr, _pt), [])
+        _pt["strong"] = {"type": "x", "ref": "w", "path": os.path.join(KP.ASSETS, "a11.png")}
+        _sr["anchor_resets"][-1]["direction"] = "too lenient"
+        eq("after too lenient, a weaker one is refused", [f["drop"] for f in RS.anchor_faults(_sr, _pt)],
+           [["borderline"]])
+        _sr["anchors"] = {"strong": "a11", "borderline": "a05", "not": "a00"}
+        eq("photos judged against the old anchor are judged again", len(RS.typ_pending(_sr)), 40)
+        eq("groups cannot pass the review before that", any("old anchor" in p_ for p_ in
+           RS.review_complete(_sr, {})["detail"]), True)
+        _sr["cands"]["z00"]["debates"] = {"typicality": {"agreed": 2}, "shape": {"agreed": "court"}}
+        _v = RS.rejudge_typicality(_sr, "z00")          # a03 is darker than a05
+        eq("judged again: new verdict, old one and its debate kept, attributes untouched",
+           (_v, _sr["cands"]["z00"]["typ_history"][0]["verdict"], _sr["cands"]["z00"]["debates"],
+            len(RS.typ_pending(_sr))), ("fail", "pass", {"shape": {"agreed": "court"}}, 39))
+        _sr["anchor_resets"] = [{}] * RS.MAX_ANCHOR_RESETS
+        for _c in _sr["cands"].values():
+            if _c.get("typ"):
+                _c["typ"].update(verdict="fail", anchor="a05", method=RS.TYP_METHOD)
+        eq("resets are bounded", _try(), "refused")
+    finally:
+        RS.compare = _real_cmp
+    # another root's photo: never strong or borderline
+    _so = RS.new_state("ownroot")
+    for _i in range(10):
+        _so["cands"][f"a{_i:02d}"] = {"asset": f"a{_i:02d}.png"}
+    os.makedirs(os.path.join(KP.POLL, "otherroot", "set1"), exist_ok=True)
+    _op = os.path.join(KP.POLL, "otherroot", "set1", "p1.png")
+    _Im.fromarray(_np.zeros((32, 32, 3), _np.uint8)).save(_op)
+    _prs = []
+    def _all_first(st_, p1, p2, imgs, detail="low"):
+        _prs.append(p1); _al = {k: list(range(1, 12)) for k in RS.ANCHOR_KINDS}
+        return {"gpt": _al, "claude": _al}
+    _real_a = (RS.both, RS.ask_gpt, RS.ask_claude, RS.other_root_images)
+    RS.both, RS.other_root_images = _all_first, lambda root, n=4, seed=0: [_op]
+    RS.ask_gpt = RS.ask_claude = lambda *a: {}
+    try:
+        RS.choose_anchors(_so)
+    finally:
+        RS.both, RS.ask_gpt, RS.ask_claude, RS.other_root_images = _real_a
+    _rec = _so["anchor_talk"][-1]
+    _fi = [i + 1 for i, (t, _) in enumerate(_rec["items"]) if t == "other"][0]
+    _pp = _rec["talk"][0]["proposals"]["gpt"]
+    eq("another root's photo can only be 'not'", (_fi in _pp["strong"] + _pp["borderline"],
+       f"Numbers {_fi} may only be used" in _prs[0]), (False, True))
+    _sh_rm = __import__("shutil").rmtree; _sh_rm(os.path.join(KP.POLL, "otherroot"))
+    # gpt's position bias (2026-12-21)
+    eq("a pure preference for the second photo: no clear answer", RS.gpt_pair_outcome(0.98, 0.98)[0], "unstable")
+    eq("second preferred, but more so when it is the candidate -> cand", RS.gpt_pair_outcome(0.999, 0.7)[0], "cand")
+    eq("second preferred, but more so when it is the anchor -> anchor", RS.gpt_pair_outcome(0.7, 0.999)[0], "anchor")
+    eq("the answer token's probability is read", round(RS._p_second([("{", []), ('"more"', []), (":", []),
+       (" ", []), ("2", [("2", _np.log(0.6)), ("1", _np.log(0.2)), ("x", _np.log(0.2))])]), 3), 0.75)
+
+    # run_job: a usage limit is waited out and not counted; a timeout continues
+    import llm as _llm, agent as _A
+    _calls, _waits = [], []
+    def _fake_run(agent, task, sid, model=None):
+        _calls.append(1)
+        if len(_calls) == 1:
+            raise _llm.UsageLimit("usage limit reached", None)
+        if len(_calls) == 2:
+            raise _A.RunTimedOut("stopped")
+        s_ = RS.load("jobroot"); s_["status"] = "ready_for_switch"; RS.save(s_)
+    _real_run, _real_wait = _A.run, _llm.wait_for_usage
+    _A.run, _llm.wait_for_usage = _fake_run, lambda at=None, on_wait=None, **k: _waits.append(at)
+    try:
+        RS.save(RS.new_state("jobroot"))
+        _res = RS.run_job("jobroot")
+        eq("run_job: limit waited out (not counted), timeout continued, then done",
+           (_res, len(_calls), len(_waits)), ({"status": "ready_for_switch", "runs": 2}, 3, 1))
+        eq("the wait leaves no flag behind", RS.load("jobroot").get("usage_limit"), None)
+    finally:
+        _A.run, _llm.wait_for_usage = _real_run, _real_wait
+    _real_run, _real_ask = _A.run, _llm.ask
+    _n = []
+    _A.run, _llm.ask = lambda *a, **k: _n.append(1), lambda *a, **k: "ok"
+    try:
+        RS.save(RS.new_state("idleroot")); RS.run_job("idleroot"); _msg = "finished"
+    except RuntimeError as e:
+        _msg = str(e)[:6]
+    finally:
+        _A.run, _llm.ask = _real_run, _real_ask
+    eq("run_job: runs that change nothing stop early, not after 40", (_msg, len(_n)), ("stuck:", RS.MAX_IDLE_RUNS))
+    # out of OpenAI credit: no photo is dropped, the job waits and goes on (2026-12-21)
+    import pools as _pools, image_vetting as _IV
+    _empty = "Error code: 429 - {'error': {'message': 'You have no credits remaining.', 'code': 'credit_balance_exhausted'}}"
+    eq("an empty account is recognised, a busy server is not",
+       (_llm.out_of_credit(_empty), _llm.out_of_credit("Error code: 429 - rate limit, retry in 2s")), (True, False))
+    _pl_c = {"root": "creditroot", "cands": [
+        {"cid": "a", "url": "http://x/a", "reachable": True}, {"cid": "b", "url": "http://x/b", "reachable": True},
+        {"cid": "c", "url": "http://x/c", "reachable": True, "refset": "vlm_failed"},
+        {"cid": "d", "url": "http://x/d", "reachable": True, "refset": "prune"}]}
+    _keep = (_pools.load, _pools.save, _pools.cand_bytes, _IV.vet_candidate)
+    _pools.load, _pools.save = lambda pid: _pl_c, lambda pid, pl: None
+    _pools.cand_bytes = lambda pid, c: c
+    _why = [_empty]
+    _IV.vet_candidate = lambda c, *a, **k: {"url": c["url"], "reachable": True, "reason": f"vlm_failed: {_why[0]}"}
+    try:
+        _sc = RS.new_state("creditroot"); _sc["pools"] = ["p"]; RS.save(_sc)
+        try:
+            RS.vet_pool(_sc, "p"); _got = "went on"
+        except RS.NoCredit:
+            _got = "stopped"
+        eq("vetting stops on an empty account, keeps the photos, pays nothing, saves the flag",
+           (_got, "refset" in _pl_c["cands"][0], _sc["spent"]["vetting"], bool(RS.load("creditroot").get("no_credit"))),
+           ("stopped", False, 0.0, True))
+        _why[0] = "connection reset"
+        _left = [RS.vet_pool(_sc, "p")["left_in_pool"] for _ in range(3)]
+        eq("another failure is asked again, three times at most", _left, [2, 2, 0])
+        eq("photos lost to failed calls are opened again, rejected ones are not",
+           (RS.reopen_failed_calls(_sc)["to_vet"], _pl_c["cands"][3]["refset"]), (3, "prune"))
+        _sc["cands"]["k"] = {"typ": {"verdict": "error"}, "attr": {}, "judged": True, "errors": 2,
+                             "view": {"verdict": "pass"}}
+        eq("a photo whose judging failed is judged again",
+           (RS.reopen_failed_calls(_sc)["to_judge"], _sc["cands"]["k"]), (1, {"view": {"verdict": "pass"}}))
+        _runs = []
+        def _broke_run(*a, **k):
+            _runs.append(1); s_ = RS.load("creditroot")
+            if len(_runs) == 1:
+                s_["no_credit"] = {"time": "x"}
+            else:
+                s_["status"] = "ready_for_switch"
+            RS.save(s_)
+        _real = (_A.run, RS.has_credit, RS.CREDIT_POLL_S)
+        _ans = [True, False, False]
+        _A.run, RS.has_credit, RS.CREDIT_POLL_S = _broke_run, lambda: _ans.pop(), 0
+        try:
+            _s2 = RS.new_state("creditroot"); RS.save(_s2)
+            _res = RS.run_job("creditroot")
+        finally:
+            _A.run, RS.has_credit, RS.CREDIT_POLL_S = _real
+        _end = RS.load("creditroot")
+        eq("run_job waits for credit without counting the run, then goes on",
+           (_res["runs"], _ans, _end.get("no_credit"), _end.get("waiting")), (1, [], None, None))
+    finally:
+        _pools.load, _pools.save, _pools.cand_bytes, _IV.vet_candidate = _keep
+
+    # group_difference can be relaxed before any groups exist, on evidence (minimal, 2026-12-21)
+    _ss = RS.new_state("spreadroot")
+    def _full(lab, pool, n=5):
+        q = RS.parse_label(lab)
+        for i in range(n):
+            _ss["cands"][f"{lab}{pool}{i}"] = {"pool": pool, "judged": True, "lab": q}
+    for _l in ("grey|low|court|suede", "black|low|court|smooth leather", "white|low|slip-on|smooth leather",
+               "black|low|slip-on|suede", "brown|low|slip-on|suede"):
+        _full(_l, "p0")
+    _keep = (RS.groupable, RS.final_attr, _pools.load)
+    RS.groupable, RS.final_attr = lambda c, t: "lab" in c, lambda c: c["lab"]
+    _pools.load = lambda pid: {"cands": [{"reachable": True, "refset": "prune"}]}
+    try:
+        _ss["pools"] = ["p0", "p1"]
+        eq("four full combos keep the rule, five with one close pair",
+           (len(RS.spread(_ss)), len(RS.spread(_ss, 1))), (4, 5))
+        eq("not stuck before three pools were tried", RS.selfcheck_exhausted(_ss, "group_difference"), False)
+        _ss["pools"] += ["p2", "p3"]
+        eq("three pools that did not help: may relax",
+           selfcheck.may_relax(RS.SELFCHECK, _ss, "group_difference")[0], True)
+        _ss["cands"]["new"] = {"pool": "p3"}
+        eq("not while photos wait to be judged", RS.selfcheck_exhausted(_ss, "group_difference"), False)
+        del _ss["cands"]["new"]
+        _full("green|low|plimsoll|canvas", "p3")
+        eq("not when a pool completed the five", (len(RS.spread(_ss)), RS.selfcheck_exhausted(_ss, "group_difference")), (5, False))
+    finally:
+        RS.groupable, RS.final_attr, _pools.load = _keep
+
+    # a group with too few models whose top-ups bring none: group_difference may relax (classic 2026-12-22)
+    _sg = RS.new_state("modelroot")
+    _sg["groups"] = [RS.parse_label("grey|low|runner|suede")]
+    for _i in range(8):
+        _sg["cands"][f"m{_i}"] = {"pool": "q0" if _i < 6 else "q3", "judged": True, "line": f"L{_i % 4}",
+                                  "lab": _sg["groups"][0]}
+    _keep = (RS.groupable, RS.final_attr, _pools.load)
+    RS.groupable, RS.final_attr = lambda c, t: "lab" in c, lambda c: c["lab"]
+    _pools.load = lambda pid: {"cands": [{"reachable": True, "refset": "added"}]}
+    try:
+        eq("eight photos of four models are four models", RS.models(_sg, RS.usable(_sg, _sg["groups"][0])), 4)
+        _sg["pools"], _sg["pool_group"] = ["q0", "q1"], {"q1": "grey|low|runner|suede"}
+        eq("not before three top-ups", RS.selfcheck_exhausted(_sg, "group_difference"), False)
+        _sg["pools"] += ["q2", "q3", "q4"]
+        _sg["pool_group"].update({p: "grey|low|runner|suede" for p in ("q2", "q3", "q4")})
+        eq("three top-ups with no new model: may relax", RS.selfcheck_exhausted(_sg, "group_difference"), True)
+        _sg["cands"]["m8"] = {"pool": "q4", "judged": True, "line": "L9", "lab": _sg["groups"][0]}
+        eq("a top-up that brought a new model: not yet",
+           RS.selfcheck_exhausted(_sg, "group_difference"), False)
+    finally:
+        RS.groupable, RS.final_attr, _pools.load = _keep
 finally:
     KP.POLL, KP.ASSETS, RS.V2 = _old
     import shutil as _sh; _sh.rmtree(_tmp, ignore_errors=True)

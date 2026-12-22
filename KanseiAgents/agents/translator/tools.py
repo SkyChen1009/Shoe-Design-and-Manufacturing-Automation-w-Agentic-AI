@@ -305,6 +305,7 @@ def score_sd(root, reading=None):
 # photo yourself here.
 import reference_set as RS  # noqa: E402
 import common_tools  # noqa: E402
+import selfcheck  # noqa: E402
 
 SKILL = "reference-set-curation"
 
@@ -327,24 +328,34 @@ def _done(st, out):
 @tool("""Where the reference set of a root stands: status, budget and spending,
 vetted / judged / passed counts, pending debates, photos outside the
 categories, the attribute combos available, the groups and how short each
-is, and the next step the state suggests. Call it first in every run.""",
+is, where the self-review stands, the lessons earlier runs wrote, the
+minutes left in this run, and the next step the state suggests. Call it
+first in every run.""",
       {"root": "the kansei root"})
 def curation_status(root):
     if SKILL not in common_tools.LOADED:
         raise PermissionError(f"load_skill({SKILL!r}) first: it says how this job is done")
     s = RS.summary(RS.load(root))
-    return dict(s, next=RS.next_step(s))
+    return dict(s, next=RS.next_step(s), minutes_left=common_tools.run_minutes_left(),
+                lessons=[x["text"] for x in selfcheck.shared_lessons(common_tools.LESSONS, "refset", 8)])
 
 
 @tool("""Start an empty pool for the reference set and get the two judges'
-own queries for it. `aim`: empty for the root as a whole, or a group's combo
-(e.g. "white low court smooth leather") when topping a group up. Give Trend
+own queries for it. `group` (1-5) when topping a group up: the search aims at
+its combo, and the self-review counts whether the group's top-ups still find
+anything. `aim`: free words for a search of the root as a whole. Give Trend
 the pool id with your queries AND the judges' queries.""",
-      {"root": "the kansei root", "aim?": "what this search is for (a group's combo), or omit"})
-def refset_pool(root, aim=""):
+      {"root": "the kansei root", "group?": ("integer", "the group this top-up is for"),
+       "aim?": "what this search is for, when it is not a group's top-up"})
+def refset_pool(root, group=None, aim=""):
     st = _rs(root)
+    if group:
+        g = st["groups"][int(group) - 1]
+        aim = RS.label(g).replace("|", " ")
     pid = pools.new(root, "_refset", "refset")
     st["pools"].append(pid)
+    if group:
+        st.setdefault("pool_group", {})[pid] = RS.label(g)
     q = RS.judge_queries(st, aim or "")
     RS.log(st, "pool", pool=pid, aim=aim or "", judge_queries=q)
     return _done(st, {"pool": pid, "judge_queries": q})
@@ -368,8 +379,12 @@ def vet_and_measure(pool, limit=24):
 
 @tool("""Both judges propose two anchors per kind (strong, borderline, not) on
 one numbered sheet of vetted photos (plus a few of other roots), then agree on
-one per kind in up to 3 rounds. Unresolved kinds: call again for another
-sheet. Needs 10+ vetted photos. Once agreed the anchors are fixed.""",
+one per kind in up to 3 rounds. A kind they agree on is fixed at once; call
+again for another sheet for the kinds still open. Needs 10+ vetted photos.
+Strong and borderline must be this root's own photos. Once all three are
+agreed they are checked against each other (strong > borderline > not); a kind
+that fails is refused and chosen from another sheet. They then hold unless
+reset_anchors shows they do not separate the photos.""",
       {"root": "the kansei root"})
 def choose_anchors(root):
     st = _rs(root)
@@ -382,31 +397,78 @@ def choose_anchors(root):
     return out
 
 
-@tool("""Judge up to `limit` (default 6) vetted photos: typicality against the
+@tool("""Choose the borderline anchor again, because it does not separate the
+photos: nearly none pass (it is itself strongly <root>, so nothing beats it) or
+nearly all do. Your decision; the tool checks the evidence: the anchors are not
+in order (strong > borderline > not), or 30+ photos judged and under 10% or over
+90% passed. At most 3 resets per root. A low pass rate with a
+good borderline anchor means the searches were wrong, not the anchor: look at
+the anchor and a few failed photos (`look_anchors`) first. Every photo is then
+compared again; shape, material, cut and side view are kept.""",
+      {"root": "the kansei root", "reason": "what you saw in the anchor and the photos"})
+def reset_anchors(root, reason):
+    st = _rs(root)
+    try:
+        return RS.reset_anchors(st, reason)
+    finally:
+        RS.save(st)
+
+
+@tool("""Look at the three anchors (strong, borderline, not) and up to 6 photos
+that did not pass, to tell whether the anchor or the search is at fault.""",
+      {"root": "the kansei root"})
+def look_anchors(root):
+    st = _rs(root)
+    if not st["anchors"]:
+        raise PermissionError("no anchors are fixed: choose_anchors")
+    an = RS.anchor_paths(st)
+    out = [k for k, c in st["cands"].items() if not c.get("anchor")
+           and (c.get("typ") or {}).get("verdict") in ("fail", "unstable", "split_dropped")][:6]
+    n, rate = RS.pass_rate(st)
+    return {"order": list(RS.ANCHOR_KINDS) + [f"did not pass: {k}" for k in out],
+            "photos_judged": n, "pass_rate": rate,
+            "_images": [an[k] for k in RS.ANCHOR_KINDS] + [RS._asset(st["cands"][k]) for k in out]}
+
+
+@tool("""Judge up to `limit` (default 6) vetted photos. First the side view
+(admin 2026-12-18, hard): the measured outline, then both judges -- is it the
+whole shoe with the side of its upper clearly visible? A photo that fails is
+never a member and is asked nothing more. Then typicality against the
 borderline anchor (both judges, both orders) and the attributes (kind of shoe,
-material, cut; both judges, the three anchors shown), with the debug scores.
+material, cut). Earlier photos without a side-view verdict are checked first, then
+photos whose typicality is out of date (a new anchor) are compared again.
 Minutes per call; call again while photos are left.""",
       {"root": "the kansei root", "limit?": ("integer", "default 6")})
 def judge(root, limit=6):
     st = _rs(root)
     if not st["anchors"]:
         raise PermissionError("choose_anchors first")
-    todo = [k for k, c in st["cands"].items() if not c.get("judged") and not c.get("anchor")]
-    todo = todo[:int(limit or 6)]
+    n = int(limit or 6)
+    views = RS.views_pending(st)[:n]
+    todo = [k for k, c in st["cands"].items()
+            if not c.get("judged") and not c.get("anchor")]
+    redo = [k for k in RS.typ_pending(st) if k not in views][:max(0, n - len(views))]
+    todo = todo[:max(0, n - len(views) - len(redo))]
     try:
         with ThreadPoolExecutor(max_workers=3) as ex:
+            vres = list(ex.map(lambda k: RS.judge_view(st, k), views))
+            tres = list(ex.map(lambda k: RS.rejudge_typicality(st, k), redo))
             list(ex.map(lambda k: RS.judge_one(st, k), todo))
     finally:
         RS.save(st)
     done = [st["cands"][k] for k in todo if st["cands"][k].get("judged")]
-    return {"judged_now": len(done), "retry_later": len(todo) - len(done),
+    return {"side_view_checked": dict(Counter(vres)), "judged_now": len(done),
+            "typicality_again": dict(Counter(tres)), "typicality_left": len(RS.typ_pending(st)),
+            "pass_rate": RS.pass_rate(st)[1],
+            "retry_later": len(todo) - len(done),
             "verdicts": dict(Counter(c["typ"]["verdict"] for c in done)),
             "attribute_splits": sum(1 for c in done if c.get("attr", {}).get("split")),
+            "side_view_left": len(RS.views_pending(st)),
             "left": sum(1 for c in st["cands"].values() if not c.get("judged") and not c.get("anchor"))}
 
 
-@tool("""Argue out up to `limit` (default 6) splits -- typicality or one
-attribute the judges disagree on -- each for at most 3 rounds; a changed
+@tool("""Argue out up to `limit` (default 6) splits -- the side view, typicality
+or one attribute the judges disagree on -- each for at most 3 rounds; a changed
 answer counts only with a visible feature named. Still split: the photo is
 out of that attribute (or out of the set, for typicality).""",
       {"root": "the kansei root", "limit?": ("integer", "default 6")})
@@ -455,12 +517,16 @@ def expand_taxonomy(root, attr, name, features, members):
 @tool("""Set the five groups, each "colour|cut|shape|material" (e.g.
 "white|low|court|smooth leather"), chosen from available_combos. Refused
 unless every two differ in at least 2 of colour, shape (cut + kind) and
-material. Replaces any earlier groups (and their picks).""",
+material. `full_combos_that_fit` in curation_status is the largest set of
+combos that already have 5+ photos and keep the rule. When it stays under
+five and pools stop helping, `group_difference_may_relax` turns true: then
+relax_check allows ONE pair that differs in a single attribute. Replaces any earlier groups (and their picks).""",
       {"root": "the kansei root", "groups": ("array", "five colour|cut|shape|material strings")})
 def propose_groups(root, groups):
     st = _rs(root)
     combos = [RS.parse_label(g) for g in groups or []]
-    probs = RS.check_combos(combos, st["taxonomy"])
+    probs = RS.check_combos(combos, st["taxonomy"],
+                            RS.level_params(st, "group_difference")["one_diff_pairs"])
     if probs:
         raise ValueError("; ".join(probs))
     st["groups"] = combos
@@ -482,23 +548,32 @@ def look_group(root, group):
 
 @tool("""Choose the five of every group with at least five members: the most
 different in detail and proportion (Vendi on a colour-free embedding, run in
-.venv-eval), never two of one model line. Typicality does not rank them.""",
-      {"root": "the kansei root"})
-def pick_diverse(root):
+.venv-eval), never two of one model (by title, and both judges compare every
+pair of the five by eye), each photo a real, clean product photo in the
+group's colour (stock sites refused; both judges look at each), at most the self-review's cap from
+one site. Typicality does not rank them. `exclude`: photo ids the
+self-review flagged (kept out of their group from now on).""",
+      {"root": "the kansei root", "exclude?": ("array", "photo ids to keep out of their group")})
+def pick_diverse(root, exclude=None):
     st = _rs(root)
     out = []
+    cap = RS.level_params(st, "sources")["max_per_site"]
     try:
+        for g in st["groups"]:
+            mem = set(RS.members(st, g))
+            g["excluded"] = sorted(set(g.get("excluded") or []) | (set(exclude or []) & mem))
         for i, g in enumerate(st["groups"], 1):
-            mem = RS.members(st, g)
+            mem = [k for k in RS.members(st, g) if k not in set(g.get("excluded") or [])]
             if len(mem) < RS.PER_GROUP:
                 out.append({"group": i, "short_by": RS.PER_GROUP - len(mem)})
                 continue
             emb = RS.embeddings([RS._asset(st["cands"][k]) for k in mem])
-            idx, score = RS.best_subset(emb, [st["cands"][k].get("line") for k in mem])
-            if not idx:
-                out.append({"group": i, "problem": "no five without a repeated model line"})
+            five, score = RS.pick_five(st, mem, emb, cap, g["colour"])
+            if not five:
+                out.append({"group": i, "problem": "no five without a repeated model or "
+                                                   f"more than {cap} from one site: top it up"})
                 continue
-            g["picked"], g["vendi"] = [mem[j] for j in idx], round(score, 3)
+            g["picked"], g["vendi"] = five, round(score, 3)
             out.append({"group": i, "picked": g["picked"], "vendi": g["vendi"],
                         "members": len(mem)})
     finally:
@@ -506,7 +581,8 @@ def pick_diverse(root):
     return {"groups": out}
 
 
-@tool("""Write the finished set: purity checked again, the five groups, the
+@tool("""Write the finished set: refused unless self_review("refset", root)
+passed on exactly this set; purity checked again, the five groups, the
 reference photos, the result page and the annotation package. A root with no
 poll goes live at once; one with a poll waits for the admin's switch.""",
       {"root": "the kansei root"})
