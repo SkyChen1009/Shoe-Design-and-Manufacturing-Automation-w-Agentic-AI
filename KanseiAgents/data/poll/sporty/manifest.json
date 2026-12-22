@@ -1,311 +1,2041 @@
 {
-  "root": "sporty",
-  "sets": [
+ "root": "sporty",
+ "generation": "v2-20261222-1230",
+ "built_by": "reference-set (agents/translator/reference_set.py)",
+ "anchors": {
+  "strong": "88390ca7dcb2",
+  "borderline": "fa30bf725897",
+  "not": "8f3c1a94c34e"
+ },
+ "taxonomy": {
+  "version": 1,
+  "shape": {
+   "court": "court / tennis: flat thin cupsole, low profile, clean upper with few overlays, round toe",
+   "runner": "runner: wedge midsole higher at the heel, streamlined toe, layered overlays (nylon, suede, mesh)",
+   "basketball": "basketball: thick cupsole, padded collar, usually mid or high, maybe a strap",
+   "skate": "skate: wide, puffy tongue and padded collar, flat vulcanised or cup sole, reinforced toe",
+   "chunky": "chunky / dad: stacked thick midsole, many layered panels, heavy overall",
+   "plimsoll": "canvas plimsoll: canvas upper, vulcanised rubber sole with foxing, often a rubber toe cap",
+   "slip-on": "slip-on: no laces, elastic gores or a stretch upper"
+  },
+  "material": {
+   "smooth leather": "smooth or finely grained leather, coated leather included",
+   "suede": "suede / nubuck: napped leather, soft look, no shine",
+   "canvas": "canvas / textile: a woven cloth whose weave can be seen",
+   "mesh": "mesh / knit: open holes or a knitted structure",
+   "synthetic": "synthetic / patent: glossy patent, plastic-looking synthetic, TPU overlays"
+  },
+  "added": []
+ },
+ "notes": [
+  "group 1 has 6 reference photos (target 10; no more members of other models, unlike enough and within the site cap)",
+  "group 3 has 5 reference photos (target 10; no more members of other models, unlike enough and within the site cap)",
+  "group 4 has 5 reference photos (target 10; no more members of other models, unlike enough and within the site cap)",
+  "group 5 has 6 reference photos (target 10; no more members of other models, unlike enough and within the site cap)"
+ ],
+ "sets": [
+  {
+   "n": 1,
+   "dir": "set1",
+   "created": "2026-12-22 12:30",
+   "queries": [
+    "blue Asics Gel mesh running sneaker side view",
+    "blue low runner mesh sneaker",
+    "blue mesh running shoe side view product photo Brooks",
+    "sporty sneaker performance running shoe"
+   ],
+   "kinds": [
+    "blue|low|runner|mesh"
+   ],
+   "group": {
+    "colour": "blue",
+    "cut": "low",
+    "shape": "runner",
+    "material": "mesh"
+   },
+   "vendi": 2.381,
+   "approved": {
+    "by": "admin",
+    "date": "2026-12-22"
+   },
+   "images": [
     {
-      "n": 1,
-      "dir": "set1",
-      "created": "2026-11-06 00:10",
-      "queries": [
-        "sporty breathable sneaker",
-        "sporty modern sneaker",
-        "sporty bold sneaker",
-        "sporty grippy sneaker",
-        "sporty springy sneaker",
-        "sporty sneaker",
-        "sporty shoe",
-        "sporty sneaker product photo"
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://i5.walmartimages.com/seo/Avia-Men-s-Hightail-Athletic-Performance-Running-Shoes_0bc6755e-e751-4752-844d-c6f2047fe111.6d988450d9d5e0fe0abdb533dfa3435b.jpeg?odnHeight=1067&odnWidth=800&odnBg=FFFFFF",
+     "style": "running shoe, mesh upper, navy blue, bright yellow accents",
+     "title": "Avia men's Hightail Running Shoes - Lightweight Design, Support -  Walmart.com",
+     "phash": "bf95c0682e97d270",
+     "kind": "blue|low|runner|mesh",
+     "cand": "6f69429c9364",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "blue",
+       "cut": "low",
+       "shape": "runner",
+       "material": "mesh"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.539,
+      "colours": [
+       [
+        "blue",
+        0.404
+       ],
+       [
+        "black",
+        0.274
+       ],
+       [
+        "white",
+        0.128
+       ],
+       [
+        "yellow",
+        0.11
+       ]
       ],
-      "kinds": [
-        "bold",
-        "breathable",
-        "grippy",
-        "modern",
-        "springy"
-      ],
-      "approved": null,
-      "images": [
-        {
-          "id": "p1",
-          "file": "p1.png",
-          "url": "https://m.media-amazon.com/images/I/81eSsT6hL+L._AC_UY900_.jpg",
-          "style": "black, athletic, knit upper, air cushioning, modern silhouette",
-          "title": "Amazon.com | Men's Air Cushion Running Shoes Breathable Tennis Fashion  Sneakers Non Slip ",
-          "phash": "a9e98fbcc852d622",
-          "kind": "breathable"
-        },
-        {
-          "id": "p2",
-          "file": "p2.png",
-          "url": "https://www.sasshoes.com/dw/image/v2/BCFQ_PRD/on/demandware.static/-/Sites-sas-catalog-master/default/dw5b59855a/product/s/p/sportytaupestone_1.jpg?sw=800&sh=800&sm=fit",
-          "style": "casual, low-top, mesh, beige, black accents",
-          "title": "Sporty Lux Lace Up Sneaker",
-          "phash": "a797e319c8f88c62",
-          "kind": "modern"
-        },
-        {
-          "id": "p3",
-          "file": "p3.png",
-          "url": "https://www.colmar.com/dw/image/v2/BDNR_PRD/on/demandware.static/-/Sites-colmar-master-catalog/default/dw0392394a/images/E-TRAVISSPORTBOLDES26098-8-N.jpeg?sw=800&sh=1100",
-          "style": "green suede, mesh, sporty silhouette, white laces, casual",
-          "title": "Men's Men's Travis Sport Bold Sneakers in MILITARY GREEN | Colmar",
-          "phash": "fbc0843e7bc0851f",
-          "kind": "bold"
-        },
-        {
-          "id": "p4",
-          "file": "p4.png",
-          "url": "https://cdn.media.amplience.net/s/scvl/183262_406824_SET/1?fmt=auto&$webPdpProduct$",
-          "style": "black, casual, sneaker, low-top, lace-up, synthetic, simple design",
-          "title": "Genuine Grip Women's 210 Shoes 10 / Wide / Black",
-          "phash": "bf91c06e8d2713c9",
-          "kind": "grippy"
-        },
-        {
-          "id": "p5",
-          "file": "p5.png",
-          "url": "https://i5.walmartimages.com/seo/Scoop-Women-s-Sporty-Sneakers-with-Flower-Appliques_199a47b9-e3da-4fd2-9f93-ef06b8c37691.a13a87443f9e0f932c17d6bcb43e189f.jpeg?odnHeight=768&odnWidth=768&odnBg=FFFFFF",
-          "style": "pink, floral accents, athletic silhouette, mesh upper, chunky sole",
-          "title": "Scoop Women's Sporty Sneakers with Flower Appliques, Size: 6, Pink",
-          "phash": "bfb5c0482db61671",
-          "kind": "springy"
-        }
-      ]
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {}
+     }
     },
     {
-      "n": 2,
-      "dir": "set2",
-      "created": "2026-11-06 00:12",
-      "queries": [
-        "retro 1970s nylon sporty sneaker",
-        "white leather court sporty sneaker",
-        "neon colorblock trail sporty sneaker"
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://i5.walmartimages.com/seo/Avia-Kids-Max-Runner-Sneakers_84eb0529-8e53-49cb-b37b-daf38b45674d.ece9a1ccc3f23502ef5617e23cd0411c.jpeg?odnHeight=768&odnWidth=768&odnBg=FFFFFF",
+     "style": "running shoe, mesh upper, blue, lightweight, cushioned sole",
+     "title": "Avia Kids Max Runner Sneakers",
+     "phash": "af33c0c82e37b3c2",
+     "kind": "blue|low|runner|mesh",
+     "cand": "750b2450023f",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "blue",
+       "cut": "low",
+       "shape": "runner",
+       "material": "mesh"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.447,
+      "colours": [
+       [
+        "blue",
+        0.516
+       ],
+       [
+        "black",
+        0.29
+       ],
+       [
+        "white",
+        0.088
+       ],
+       [
+        "grey",
+        0.084
+       ]
       ],
-      "kinds": [],
-      "approved": null,
-      "images": [
-        {
-          "id": "p1",
-          "file": "p1.png",
-          "url": "https://assets.vogue.com/photos/5f49326c9a559c6507fac9f9/3:4/w_748%2Cc_limit/slide_7.jpg",
-          "style": "running shoe, blue, white accents, suede, low-top",
-          "title": "12 Retro Sneakers Inspired by the 1970s | Vogue",
-          "phash": "a1b0fe4f01b0f24f",
-          "kind": ""
-        },
-        {
-          "id": "p2",
-          "file": "p2.png",
-          "url": "https://i.ebayimg.com/images/g/TjkAAOSw5H5nYFYf/s-l1200.webp",
-          "style": "retro, low-top, canvas, green accents, gum sole",
-          "title": "Nylon Athletic Vintage Shoes for Men for sale | eBay",
-          "phash": "efc1b50f9232c235",
-          "kind": ""
-        },
-        {
-          "id": "p3",
-          "file": "p3.png",
-          "url": "https://i.ebayimg.com/images/g/tukAAOSwdO5nYatS/s-l2400.jpg",
-          "style": "high-top, white leather, blue accents, vintage, worn",
-          "title": "Nylon 1970s Vintage Shoes for Men for sale | eBay",
-          "phash": "bf3ac0f0cbc72494",
-          "kind": ""
-        },
-        {
-          "id": "p4",
-          "file": "p4.png",
-          "url": "https://huckberry.imgix.net/spree/products/782513/original/92925_LUCA_Court_Sneaker_White_01_Product_on_White.jpg?auto=format%2C%20compress&crop=top&fit=fill&cs=tinysrgb&ar=1%3A1&ixlib=react-9.8.1",
-          "style": "white leather, low-top, casual, minimalist, lace-up",
-          "title": "LUCA Court Sneaker - White | Casual Sneakers | Huckberry",
-          "phash": "bb85c43ab5c24ab5",
-          "kind": ""
-        },
-        {
-          "id": "p5",
-          "file": "p5.png",
-          "url": "https://cdn.media.amplience.net/i/hibbett/Puma-RS-Fast-min-1",
-          "style": "colorful, chunky, athletic, mesh, synthetic, modern, casual",
-          "title": "Sneakers Release &#8211; PUMA RS-Fast &#8220;Color Block&#8221;  Women&#8217;s Shoe",
-          "phash": "996c6492db659c8e",
-          "kind": ""
-        }
-      ]
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {}
+     }
     },
     {
-      "n": 3,
-      "dir": "set3",
-      "created": "2026-11-06 01:37",
-      "queries": [
-        "sporty metallic silver futuristic sneaker",
-        "sporty neon orange track spike sneaker",
-        "sporty 1990s basketball high-top sneaker"
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://cdn11.bigcommerce.com/s-eeul26hjka/images/stencil/1280x1280/products/7642/184654/media__30082.1783513644.jpg?c=1&imbypass=on",
+     "style": "running shoe, mesh upper, blue tones, lightweight, modern silhouette",
+     "title": "Brooks Men's Revel 9 Running Shoes, Size 12, Navy/Blue/Blue Wash",
+     "phash": "bbb1c04e1eb13359",
+     "kind": "blue|low|runner|mesh",
+     "cand": "d0628332c813",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "blue",
+       "cut": "low",
+       "shape": "runner",
+       "material": "mesh"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.412,
+      "colours": [
+       [
+        "blue",
+        0.492
+       ],
+       [
+        "black",
+        0.413
+       ],
+       [
+        "grey",
+        0.051
+       ],
+       [
+        "white",
+        0.042
+       ]
       ],
-      "kinds": [],
-      "approved": null,
-      "images": [
-        {
-          "id": "p1",
-          "file": "p1.png",
-          "url": "https://www.lanvin.com/dw/image/v2/BGDG_PRD/on/demandware.static/-/Sites-57/default/dw3ba90634/images/zoom/FUSKDK0IKNMCE26_10M2_1.jpg?strip=false",
-          "style": "silver, athletic, mesh, slip-on, modern, lightweight, casual",
-          "title": "LNV1 SNEAKERS IN CRINKLED METALLIC LEATHER in Black/Silver | Lanvin\u00ae",
-          "phash": "bec12e38c13e916e",
-          "kind": ""
-        },
-        {
-          "id": "p2",
-          "file": "p2.png",
-          "url": "https://static.nike.com/a/images/t_web_pdp_936_v2/f_auto,u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/e33db667-229f-4278-a7e2-422b41beb256/WMNS+NIKE+AIR+MAX+MUSE.png",
-          "style": "modern, chunky, leather, silver accents, neutral colors",
-          "title": "Nike Air Max Muse Women's Shoes. Nike ID",
-          "phash": "eb94956b64941bc5",
-          "kind": ""
-        },
-        {
-          "id": "p3",
-          "file": "p3.png",
-          "url": "https://wwd.com/wp-content/uploads/2025/07/nike-zoom-vomero-5-metallic.jpg?w=1000",
-          "style": "running shoe, mesh upper, grey and white, modern silhouette",
-          "title": "Eve Just Wore Nike's Zoom Vomero 5, Acing Fall's Metallic Shoe Trend",
-          "phash": "eea4911b69e0f607",
-          "kind": ""
-        },
-        {
-          "id": "p4",
-          "file": "p4.png",
-          "url": "https://run-cdn.outsideonline.com/wp-content/uploads/2024/08/ORANGE.png",
-          "style": "bright orange, spotted pattern, lightweight, athletic, modern, sleek",
-          "title": "Here are the Orange Track Spikes of the Paris Olympics",
-          "phash": "bbd0c42f32d0ad4b",
-          "kind": ""
-        },
-        {
-          "id": "p5",
-          "file": "p5.png",
-          "url": "https://i.etsystatic.com/13210025/r/il/3cc051/4151230421/il_fullxfull.4151230421_e2y2.jpg",
-          "style": "high-top, black, white accents, athletic, retro, padded collar",
-          "title": "Vintage 90s Pony M-41 Jr Hi Top Basketball Sneakers Big Kids Size 2.5 Shoes  NOS - Etsy",
-          "phash": "edc4c61e906b934e",
-          "kind": ""
-        }
-      ]
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {}
+     }
     },
     {
-      "n": 4,
-      "dir": "set4",
-      "created": "2026-11-06 01:39",
-      "queries": [
-        "sporty trail sneaker rugged lugged outsole earthy",
-        "sporty futuristic sculpted sneaker translucent sole",
-        "sporty neon tennis sneaker 1980s colorblock"
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://www.dunhamssports.com/media/92/33/9e/1747150447/0067090840151-404_Brooks-Trace-3.jpg?ts=1747150447",
+     "style": "running shoe, blue, mesh upper, cushioned sole",
+     "title": "Brooks Men's Trace 3 Running Shoe",
+     "phash": "bfb1c04e6e95b160",
+     "kind": "blue|low|runner|mesh",
+     "cand": "06590123b48c",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "blue",
+       "cut": "low",
+       "shape": "runner",
+       "material": "mesh"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.406,
+      "colours": [
+       [
+        "blue",
+        0.606
+       ],
+       [
+        "black",
+        0.152
+       ],
+       [
+        "grey",
+        0.077
+       ],
+       [
+        "yellow",
+        0.073
+       ]
       ],
-      "kinds": [],
-      "approved": null,
-      "images": [
-        {
-          "id": "p1",
-          "file": "p1.png",
-          "url": "https://twinathletic.com/cdn/shop/files/7_1ed53a05-e68a-4993-a911-7155261e6bdf.png?v=1772408278&width=1920",
-          "style": "trail running shoe, mesh upper, navy blue, yellow sole",
-          "title": "Trail-Ready Hiking Shoes with Lugged Grip Outsole - Blue / M 2.5 / W 4",
-          "phash": "eac694196be2961d",
-          "kind": ""
-        },
-        {
-          "id": "p2",
-          "file": "p2.png",
-          "url": "https://arkky.com/cdn/shop/files/AeroBB-45.jpg?v=1761535312&width=3000",
-          "style": "modern, slip-on, lightweight, white, textured, breathable, athletic",
-          "title": "AeroBB Futuristic 3D Printed Sneakers - White / 36",
-          "phash": "b48ec3312cb632cf",
-          "kind": ""
-        },
-        {
-          "id": "p3",
-          "file": "p3.png",
-          "url": "https://static.nike.com/a/images/t_PDP_1728_v1/f_auto,q_auto:eco,u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/761dbc00-b155-4b29-a276-f13ca7734333/W+NIKE+FIRST+SIGHT+MIRAGE.png",
-          "style": "modern, athletic, white, black, synthetic, low-top, textured, lace-up",
-          "title": "Nike First Sight Mirage Women's Shoes - Sail/Clear/Black",
-          "phash": "ea94956bc6943bc2",
-          "kind": ""
-        },
-        {
-          "id": "p4",
-          "file": "p4.png",
-          "url": "https://fearofgod.com/cdn/shop/files/KJ5967_ATHLETICS_III_BASKETBALL-WONDER_ALUMINA_2.jpg?v=1777386827&width=2560",
-          "style": "low-top, grey suede, white sole, casual, modern, athletic",
-          "title": "Athletics III Basketball \u2013 Fear of God",
-          "phash": "e864979b6964949d",
-          "kind": ""
-        },
-        {
-          "id": "p5",
-          "file": "p5.png",
-          "url": "https://i.etsystatic.com/46965181/r/il/68e933/5429893819/il_fullxfull.5429893819_5vl9.jpg",
-          "style": "colorful, casual, low-top, canvas, patterned, black, lace-up",
-          "title": "80s Neon Sneakers - Etsy",
-          "phash": "bb91914ec43d3b92",
-          "kind": ""
-        }
-      ]
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {}
+     }
     },
     {
-      "n": 5,
-      "dir": "set5",
-      "created": "2026-11-06 01:40",
-      "queries": [
-        "sporty sneaker 1980s aerobics white leather velcro",
-        "sporty sneaker red patent leather sleek motorsport",
-        "sporty sneaker translucent rubber sole pastel retro-futuristic"
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://images.asics.com/is/image/asics/1012C060_400_SL_LT_GLB?$sfcc-product$",
+     "style": "running shoe, mesh upper, blue color, cushioned sole",
+     "title": "ASICS Women's Gel-Nimbus 29 UMI BLUE/BLUE MOON / 5.5 / B",
+     "phash": "e266d49d1969e236",
+     "kind": "blue|low|runner|mesh",
+     "cand": "10c9b98a19b4",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "blue",
+       "cut": "low",
+       "shape": "runner",
+       "material": "mesh"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.458,
+      "colours": [
+       [
+        "blue",
+        0.691
+       ],
+       [
+        "white",
+        0.288
+       ],
+       [
+        "black",
+        0.014
+       ],
+       [
+        "grey",
+        0.007
+       ]
       ],
-      "kinds": [],
-      "approved": null,
-      "images": [
-        {
-          "id": "p1",
-          "file": "p1.png",
-          "url": "https://i.ebayimg.com/images/g/Nx0AAOSwfdFlrUVd/s-l400.jpg",
-          "style": "white, low-top, leather, casual, velcro straps",
-          "title": "Pro 900 Active Sport Walker Woman\u2019s Size 11D Strap White Sneakers-707 | eBay",
-          "phash": "eb9094edeb372109",
-          "kind": ""
-        },
-        {
-          "id": "p2",
-          "file": "p2.png",
-          "url": "http://celliniuomo.com/cdn/shop/files/m797-red3_27d6a10d-a44f-4e99-b80f-ddf1d3a57353.jpg?v=1785355350",
-          "style": "high-top, black and red, patent leather, athletic design",
-          "title": "Mauri M797 Patent Leather & Crocodile High-Top Sneakers",
-          "phash": "a9c1961ec678966b",
-          "kind": ""
-        },
-        {
-          "id": "p3",
-          "file": "p3.png",
-          "url": "https://i.ebayimg.com/images/g/Fv8AAOSwCHpno4Oy/s-l400.jpg",
-          "style": "running shoe, bright colors, mesh upper, lightweight, athletic",
-          "title": "Nike Speed Japan Racing Shoes Hot Pink & Neon Green | eBay",
-          "phash": "bfb1c04e4ea43792",
-          "kind": ""
-        },
-        {
-          "id": "p4",
-          "file": "p4.png",
-          "url": "https://www.shopwss.com/cdn/shop/files/IR5450600_5.jpg?v=1778109595",
-          "style": "red, low-top, leather, sporty, casual, lace-up, white accents",
-          "title": "Nike Air Force 1 '07 Light Crimson/White Women's Shoes, Size: 8",
-          "phash": "eac4957b60841bdb",
-          "kind": ""
-        },
-        {
-          "id": "p5",
-          "file": "p5.png",
-          "url": "https://assets.footlocker.com/is/image/FLDM/R1839607_01?$tile500jpg$=true&fmt=png-alpha",
-          "style": "chunky silhouette, pink color, mesh and suede materials",
-          "title": "Jordan Trunner O/S - Men's | Foot Locker",
-          "phash": "bb85c46a3e9553c4",
-          "kind": ""
-        }
-      ]
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {}
+     }
     }
-  ]
+   ],
+   "reference": 6
+  },
+  {
+   "n": 2,
+   "dir": "set2",
+   "created": "2026-12-22 12:30",
+   "queries": [
+    "Adidas Dame Harden Trae Young black basketball shoe side view",
+    "Anta black basketball shoe",
+    "all black low basketball shoe Adidas Harden Vol side view",
+    "black low basketball synthetic sneaker",
+    "black low top basketball sneaker"
+   ],
+   "kinds": [
+    "black|low|basketball|mesh"
+   ],
+   "group": {
+    "colour": "black",
+    "cut": "low",
+    "shape": "basketball",
+    "material": "mesh"
+   },
+   "vendi": 2.632,
+   "approved": {
+    "by": "admin",
+    "date": "2026-12-22"
+   },
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://m.media-amazon.com/images/I/511jm4YY9xL._AC_UY900_.jpg",
+     "style": "black athletic sneaker, mesh upper, rubber sole, modern design",
+     "title": "Amazon.com | Nike Men's Giannis Immortality 2 Basketball Shoes, Black/Black-Wolf  Grey-White, 9.5 M US | Basketball",
+     "phash": "eaca911ff1a28237",
+     "kind": "black|low|basketball|mesh",
+     "cand": "3664d87b2cd2",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "basketball",
+       "material": "mesh"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.46,
+      "colours": [
+       [
+        "black",
+        0.921
+       ],
+       [
+        "grey",
+        0.037
+       ],
+       [
+        "blue",
+        0.019
+       ],
+       [
+        "white",
+        0.018
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {},
+          "answers": {
+           "gpt": "runner",
+           "claude": "basketball"
+          }
+         },
+         {
+          "round": 2,
+          "flips": {
+           "gpt": {
+            "from": "runner",
+            "to": "basketball",
+            "feature": "thick cupsole and padded collar"
+           }
+          },
+          "answers": {
+           "gpt": "basketball",
+           "claude": "basketball"
+          }
+         }
+        ],
+        "agreed": "basketball"
+       }
+      }
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "http://www.svsports.com/cdn/shop/files/ig6648.jpg?v=1736791041",
+     "style": "modern, low-top, black and white, mesh, synthetic",
+     "title": "Adidas Harden Volume 8",
+     "phash": "bcc3c33d92c92792",
+     "kind": "black|low|basketball|mesh",
+     "cand": "64408b544500",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "basketball",
+       "material": "mesh"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.501,
+      "colours": [
+       [
+        "black",
+        0.828
+       ],
+       [
+        "white",
+        0.136
+       ],
+       [
+        "grey",
+        0.036
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "runner",
+            "to": "basketball",
+            "feature": "sock-like collar"
+           }
+          },
+          "answers": {
+           "gpt": "basketball",
+           "claude": "basketball"
+          }
+         }
+        ],
+        "agreed": "basketball"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "claude": {
+            "from": "mid",
+            "to": "low",
+            "feature": "Sock-like knit collar sits at ankle level, below the ankle bone, with no upper extending over it"
+           }
+          },
+          "answers": {
+           "gpt": "low",
+           "claude": "low"
+          }
+         }
+        ],
+        "agreed": "low"
+       }
+      }
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://static.nike.com/a/images/t_PDP_1728_v1/f_auto,q_auto:eco,c_scale,w_300,u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/c6aeb110-f060-4569-a007-d1ff1c3b739f/AIR+ZOOM+G.T.+CUT+ACADEMY.png",
+     "style": "black athletic sneaker, mesh upper, rubber sole",
+     "title": "Nike Men's G.T. Cut Academy Basketball Shoes in Black/Black/Alabaster, Size: 10 | FB2599-011",
+     "phash": "ea85957ac4c43b93",
+     "kind": "black|low|basketball|mesh",
+     "cand": "b60cdb0c2ef5",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "basketball",
+       "material": "mesh"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.478,
+      "colours": [
+       [
+        "black",
+        0.833
+       ],
+       [
+        "grey",
+        0.111
+       ],
+       [
+        "white",
+        0.049
+       ],
+       [
+        "green",
+        0.007
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "runner",
+            "to": "basketball",
+            "feature": "thick cupsole and padded collar"
+           }
+          },
+          "answers": {
+           "gpt": "basketball",
+           "claude": "basketball"
+          }
+         }
+        ],
+        "agreed": "basketball"
+       }
+      }
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://img.myshopline.com/image/store/1768530720220/bd-112621603-6-01.jpg?w=800&h=800",
+     "style": "modern athletic sneaker, black, mesh upper, cushioned sole",
+     "title": "ANTA Sports Basketball Shoes Men | ANTA Official Website | ANTA TH – ANTATH",
+     "phash": "eac4953b6ac09c1f",
+     "kind": "black|low|basketball|mesh",
+     "cand": "e9b5b2340ba2",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "basketball",
+       "material": "mesh"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.399,
+      "colours": [
+       [
+        "black",
+        0.57
+       ],
+       [
+        "grey",
+        0.382
+       ],
+       [
+        "white",
+        0.047
+       ],
+       [
+        "blue",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {},
+          "answers": {
+           "gpt": "runner",
+           "claude": "basketball"
+          }
+         },
+         {
+          "round": 2,
+          "flips": {
+           "gpt": {
+            "from": "runner",
+            "to": "basketball",
+            "feature": "thick cupsole with sculpted design"
+           }
+          },
+          "answers": {
+           "gpt": "basketball",
+           "claude": "basketball"
+          }
+         }
+        ],
+        "agreed": "basketball"
+       }
+      }
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://www.stripe3.com/cdn/shop/files/IE9303_1_FOOTWEAR_Photography_SideLateralCenterView_grey.jpg?v=1700235003&width=1445",
+     "style": "modern sneaker, black and pink, textured upper, chunky sole",
+     "title": "adidas Trae Young 3 Basketball Shoes | Men's",
+     "phash": "ba91c56e3c90cb4d",
+     "kind": "black|low|basketball|mesh",
+     "cand": "6f0b0a196e9f",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "basketball",
+       "material": "mesh"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.432,
+      "colours": [
+       [
+        "black",
+        0.58
+       ],
+       [
+        "pink",
+        0.239
+       ],
+       [
+        "grey",
+        0.06
+       ],
+       [
+        "white",
+        0.045
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "runner",
+            "to": "basketball",
+            "feature": "thick cupsole and padded collar"
+           }
+          },
+          "answers": {
+           "gpt": "basketball",
+           "claude": "basketball"
+          }
+         }
+        ],
+        "agreed": "basketball"
+       }
+      }
+     }
+    }
+   ],
+   "reference": 10
+  },
+  {
+   "n": 3,
+   "dir": "set3",
+   "created": "2026-12-22 12:30",
+   "queries": [
+    "Peak Tony Parker black basketball shoe side view",
+    "Under Armour Curry black basketball shoe side view",
+    "black mesh high-top basketball sneaker single shoe",
+    "black mid top basketball sneaker mesh",
+    "black mid top basketball sneaker side view"
+   ],
+   "kinds": [
+    "black|high|basketball|synthetic"
+   ],
+   "group": {
+    "colour": "black",
+    "cut": "high",
+    "shape": "basketball",
+    "material": "synthetic"
+   },
+   "vendi": 2.565,
+   "approved": {
+    "by": "admin",
+    "date": "2026-12-22"
+   },
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://www.sneakersnstuff.com/cdn/shop/files/CT8012-900_04.jpg?v=1795782952",
+     "style": "high-top, black, patent leather, athletic, modern",
+     "title": "Air Jordan 11 Retro “Space Jam”",
+     "phash": "ed6d92927965c41c",
+     "kind": "black|high|basketball|synthetic",
+     "cand": "a5327401a6dd",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "high",
+       "shape": "basketball",
+       "material": "synthetic"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.497,
+      "colours": [
+       [
+        "black",
+        0.896
+       ],
+       [
+        "grey",
+        0.045
+       ],
+       [
+        "white",
+        0.044
+       ],
+       [
+        "pink",
+        0.007
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 3
+      },
+      "debates": {
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "claude": {
+            "from": "mid",
+            "to": "high",
+            "feature": "Collar extends above the ankle bone with padded ankle collar rising well past the lace area top"
+           }
+          },
+          "answers": {
+           "gpt": "high",
+           "claude": "high"
+          }
+         }
+        ],
+        "agreed": "high"
+       }
+      }
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://images.footlocker.com/is/image/EBFL2/IQ534000?wid=500&hei=500",
+     "style": "high-top, black, synthetic, athletic, modern design",
+     "title": "Breathable Mesh Upper Basketball Shoes | Christmas Gifts | Foot Locker",
+     "phash": "b80547fab4998b65",
+     "kind": "black|high|basketball|synthetic",
+     "cand": "338e16edd3d3",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "high",
+       "shape": "basketball",
+       "material": "synthetic"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.558,
+      "colours": [
+       [
+        "black",
+        0.832
+       ],
+       [
+        "grey",
+        0.142
+       ],
+       [
+        "white",
+        0.025
+       ],
+       [
+        "brown",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 4,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://i5.walmartimages.com/seo/AND1-Men-s-Streetball-Basketball-Shoes-High-Top_8764adcf-b666-425b-b308-202fdcbef5f2.6afeb0c6476a53e73db9c4b403a3c4e1.jpeg",
+     "style": "high-top, black, red accents, synthetic, athletic",
+     "title": "And1 Mens Streetball Basketball Shoes High-Top, Men's, Size: 10, Black",
+     "phash": "bf37c04824977a39",
+     "kind": "black|high|basketball|synthetic",
+     "cand": "65808a22895a",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "high",
+       "shape": "basketball",
+       "material": "synthetic"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.572,
+      "colours": [
+       [
+        "black",
+        0.676
+       ],
+       [
+        "grey",
+        0.24
+       ],
+       [
+        "red",
+        0.031
+       ],
+       [
+        "white",
+        0.028
+       ]
+      ],
+      "score_debug": {
+       "gpt": 4,
+       "claude": 4
+      },
+      "debates": {
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "high",
+            "to": "mid",
+            "feature": "collar height"
+           },
+           "claude": {
+            "from": "mid",
+            "to": "high",
+            "feature": "Collar rises well above the ankle bone with a padded top and pull tab, with laces running up to the top"
+           }
+          },
+          "answers": {
+           "gpt": "mid",
+           "claude": "high"
+          }
+         },
+         {
+          "round": 2,
+          "flips": {
+           "gpt": {
+            "from": "mid",
+            "to": "high",
+            "feature": "collar extends above the ankle bone"
+           }
+          },
+          "answers": {
+           "gpt": "high",
+           "claude": "high"
+          }
+         }
+        ],
+        "agreed": "high"
+       }
+      }
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://m.media-amazon.com/images/I/61OQII2q5LL.jpg",
+     "style": "high-top, black, synthetic, athletic, modern design",
+     "title": "Amazon.com: Under Armour UA Curry Two Men's Basketball Shoe Size 9.5",
+     "phash": "eacc9533d2960ed8",
+     "kind": "black|high|basketball|synthetic",
+     "cand": "e77a146784f7",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "high",
+       "shape": "basketball",
+       "material": "synthetic"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.535,
+      "colours": [
+       [
+        "black",
+        0.746
+       ],
+       [
+        "grey",
+        0.232
+       ],
+       [
+        "white",
+        0.015
+       ],
+       [
+        "red",
+        0.004
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "runner",
+            "to": "basketball",
+            "feature": "high-top design and thick cupsole"
+           }
+          },
+          "answers": {
+           "gpt": "basketball",
+           "claude": "basketball"
+          }
+         }
+        ],
+        "agreed": "basketball"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "mesh",
+            "to": "synthetic",
+            "feature": "glossy patent finish and synthetic overlays"
+           }
+          },
+          "answers": {
+           "gpt": "synthetic",
+           "claude": "synthetic"
+          }
+         }
+        ],
+        "agreed": "synthetic"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "low",
+            "to": "high",
+            "feature": "high ankle collar"
+           }
+          },
+          "answers": {
+           "gpt": "high",
+           "claude": "high"
+          }
+         }
+        ],
+        "agreed": "high"
+       }
+      }
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://www.peaksport.si/files/sl/cache-photos/960856cb/large-960856cb.jpg",
+     "style": "high-top, black, synthetic, athletic, modern design",
+     "title": "Basketball shoes Peak Tony Parker I – Footwear – Catalogue — Peak Sport  Slovenja",
+     "phash": "eace953563c22ec8",
+     "kind": "black|high|basketball|synthetic",
+     "cand": "1862eedc7275",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "high",
+       "shape": "basketball",
+       "material": "synthetic"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.676,
+      "colours": [
+       [
+        "black",
+        0.818
+       ],
+       [
+        "grey",
+        0.131
+       ],
+       [
+        "white",
+        0.051
+       ],
+       [
+        "green",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "runner",
+            "to": "basketball",
+            "feature": "thick cupsole and padded collar"
+           }
+          },
+          "answers": {
+           "gpt": "basketball",
+           "claude": "basketball"
+          }
+         }
+        ],
+        "agreed": "basketball"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "mesh",
+            "to": "synthetic",
+            "feature": "glossy patent finish and TPU overlays"
+           }
+          },
+          "answers": {
+           "gpt": "synthetic",
+           "claude": "synthetic"
+          }
+         }
+        ],
+        "agreed": "synthetic"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "low",
+            "to": "mid",
+            "feature": "collar height"
+           },
+           "claude": {
+            "from": "mid",
+            "to": "high",
+            "feature": "Collar rises well above the ankle bone with a padded tall upper and pull tab at the back"
+           }
+          },
+          "answers": {
+           "gpt": "mid",
+           "claude": "high"
+          }
+         },
+         {
+          "round": 2,
+          "flips": {
+           "gpt": {
+            "from": "mid",
+            "to": "high",
+            "feature": "collar height above the ankle"
+           }
+          },
+          "answers": {
+           "gpt": "high",
+           "claude": "high"
+          }
+         }
+        ],
+        "agreed": "high"
+       }
+      }
+     }
+    }
+   ],
+   "reference": 5
+  },
+  {
+   "n": 4,
+   "dir": "set4",
+   "created": "2026-12-22 12:30",
+   "queries": [
+    "Fila Ray Tracer grey mesh chunky sneaker",
+    "Skechers D'Lites grey mesh chunky sneaker men",
+    "gray mesh chunky running sneaker side view",
+    "grey chunky dad sneaker mesh side view",
+    "sporty sneaker performance running shoe"
+   ],
+   "kinds": [
+    "grey|low|chunky|mesh"
+   ],
+   "group": {
+    "colour": "grey",
+    "cut": "low",
+    "shape": "chunky",
+    "material": "mesh"
+   },
+   "vendi": 2.269,
+   "approved": {
+    "by": "admin",
+    "date": "2026-12-22"
+   },
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://i5.walmartimages.com/seo/Avia-Men-s-5000-Athletic-Performance-Running-Shoes-Wide-Width-Available_fca8916f-9ac2-4d12-aa70-b64d21a4e5b7.b82cc6ca8f9f16ac1b88815a5b970bc3.jpeg?odnHeight=768&odnWidth=768&odnBg=FFFFFF",
+     "style": "athletic sneaker, mesh upper, grey and white, cushioned sole",
+     "title": "Avia Men's 5000 Running Sneakers, Wide Width Available, Size: 12 W, Gray",
+     "phash": "be3fc14070b51e5a",
+     "kind": "grey|low|chunky|mesh",
+     "cand": "b6bff316790e",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "grey",
+       "cut": "low",
+       "shape": "chunky",
+       "material": "mesh"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.486,
+      "colours": [
+       [
+        "grey",
+        0.532
+       ],
+       [
+        "black",
+        0.274
+       ],
+       [
+        "white",
+        0.188
+       ],
+       [
+        "pink",
+        0.006
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {},
+          "answers": {
+           "gpt": "runner",
+           "claude": "chunky"
+          }
+         },
+         {
+          "round": 2,
+          "flips": {
+           "gpt": {
+            "from": "runner",
+            "to": "chunky",
+            "feature": "thick midsole and layered overlays"
+           }
+          },
+          "answers": {
+           "gpt": "chunky",
+           "claude": "chunky"
+          }
+         }
+        ],
+        "agreed": "chunky"
+       }
+      }
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://luck-shoe.com/wp-content/uploads/2026/10/Y2K-Chunky-Dad-Sneakers-with-Breathable-Layered-Mesh-Upper-Khaki.webp",
+     "style": "chunky silhouette, mesh upper, neutral color, rubber sole",
+     "title": "Y2K Chunky Dad Sneakers | Layered Mesh - Luck Shoe",
+     "phash": "efc0901a69a51ede",
+     "kind": "grey|low|chunky|mesh",
+     "cand": "ab606207ee2f",
+     "evidence": {
+      "typicality": {
+       "gpt": "anchor",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "grey",
+       "cut": "low",
+       "shape": "chunky",
+       "material": "mesh"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.478,
+      "colours": [
+       [
+        "grey",
+        0.64
+       ],
+       [
+        "brown",
+        0.171
+       ],
+       [
+        "green",
+        0.11
+       ],
+       [
+        "black",
+        0.049
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {
+       "typicality": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": 1,
+            "to": 2,
+            "feature": "Chunky layered sole with aggressive tread",
+            "was_stable": true
+           }
+          },
+          "answers": {
+           "gpt": 2,
+           "claude": 2
+          }
+         }
+        ],
+        "agreed": 2
+       }
+      }
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://img4.dhresource.com/webp/m/0x0/f3/albu/jc/j/21/09ce5b83-b1a0-473b-8d72-67bfeefabbb8.jpg",
+     "style": "chunky silhouette, grey suede and mesh, athletic design",
+     "title": "TREEPERI 5700 Chunky Running Sneakers for Men and Women, Mesh Low-Top  Lace-Up Shoes",
+     "phash": "be15c14a2cb793c9",
+     "kind": "grey|low|chunky|mesh",
+     "cand": "0a8fcb7bde2e",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "grey",
+       "cut": "low",
+       "shape": "chunky",
+       "material": "mesh"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.417,
+      "colours": [
+       [
+        "grey",
+        0.487
+       ],
+       [
+        "white",
+        0.421
+       ],
+       [
+        "black",
+        0.036
+       ],
+       [
+        "blue",
+        0.03
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://images.skechers.com/image;width=800%2Cformat=auto/233195_TPMT_DS_HERO_LG",
+     "style": "modern sneaker, mesh upper, grey and yellow accents",
+     "title": "Skechers Men's Slip-ins: Arch Fit D'Lites 330 Sneaker | Size 10.0 | Taupe",
+     "phash": "bfc0c83f9362843e",
+     "kind": "grey|low|chunky|mesh",
+     "cand": "6f7f8c76ab4e",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "grey",
+       "cut": "low",
+       "shape": "chunky",
+       "material": "mesh"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.38,
+      "colours": [
+       [
+        "grey",
+        0.787
+       ],
+       [
+        "white",
+        0.129
+       ],
+       [
+        "black",
+        0.037
+       ],
+       [
+        "yellow",
+        0.026
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "runner",
+            "to": "chunky",
+            "feature": "stacked thick midsole"
+           }
+          },
+          "answers": {
+           "gpt": "chunky",
+           "claude": "chunky"
+          }
+         }
+        ],
+        "agreed": "chunky"
+       }
+      }
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://imageseu.urbndata.com/is/image/UrbanOutfittersEU/0315092944032_004_b?$xlarge$&fit=constrain&qlt=80&wid=640",
+     "style": "chunky silhouette, grey tones, mesh and suede materials",
+     "title": "FILA Grey Ray Tracer T2 Trainers | Urban Outfitters UK",
+     "phash": "bfc0d03fe5900f61",
+     "kind": "grey|low|chunky|mesh",
+     "cand": "a157e96657da",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "grey",
+       "cut": "low",
+       "shape": "chunky",
+       "material": "mesh"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.497,
+      "colours": [
+       [
+        "grey",
+        0.642
+       ],
+       [
+        "white",
+        0.284
+       ],
+       [
+        "black",
+        0.051
+       ],
+       [
+        "green",
+        0.013
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "synthetic",
+            "to": "mesh",
+            "feature": "visible open holes in the upper material"
+           }
+          },
+          "answers": {
+           "gpt": "mesh",
+           "claude": "mesh"
+          }
+         }
+        ],
+        "agreed": "mesh"
+       }
+      }
+     }
+    }
+   ],
+   "reference": 5
+  },
+  {
+   "n": 5,
+   "dir": "set5",
+   "created": "2026-12-22 12:30",
+   "queries": [
+    "red high-top basketball sneaker leather single shoe side view",
+    "red low top basketball sneaker product photo"
+   ],
+   "kinds": [
+    "red|low|basketball|synthetic"
+   ],
+   "group": {
+    "colour": "red",
+    "cut": "low",
+    "shape": "basketball",
+    "material": "synthetic"
+   },
+   "vendi": 2.609,
+   "approved": {
+    "by": "admin",
+    "date": "2026-12-22"
+   },
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://cdn.flightclub.com/TEMPLATE/185896/1.jpg",
+     "style": "basketball shoe, red and black, mesh upper, low-top",
+     "title": "Nike Kobe VI Protro ALL STAR",
+     "phash": "bbd0c02fb178cc27",
+     "kind": "red|low|basketball|synthetic",
+     "cand": "da6e7c7de2f0",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "red",
+       "cut": "low",
+       "shape": "basketball",
+       "material": "synthetic"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.452,
+      "colours": [
+       [
+        "red",
+        0.457
+       ],
+       [
+        "black",
+        0.341
+       ],
+       [
+        "white",
+        0.09
+       ],
+       [
+        "brown",
+        0.067
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "runner",
+            "to": "basketball",
+            "feature": "thick cupsole"
+           }
+          },
+          "answers": {
+           "gpt": "basketball",
+           "claude": "basketball"
+          }
+         }
+        ],
+        "agreed": "basketball"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "mesh",
+            "to": "synthetic",
+            "feature": "textured scaled surface with plastic overlays"
+           }
+          },
+          "answers": {
+           "gpt": "synthetic",
+           "claude": "synthetic"
+          }
+         }
+        ],
+        "agreed": "synthetic"
+       }
+      }
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://www.reebok.com/cdn/shop/files/100275236_FLT_eCom.jpg?v=1778847800&width=800",
+     "style": "basketball, mid-top, red, synthetic, textured, lace-up",
+     "title": "Reebok Women's Angel Reese 1 Basketball Shoes in Rival Red/Rival Red/Rival Red | Size: 6.5",
+     "phash": "be94c16b34964b8d",
+     "kind": "red|low|basketball|synthetic",
+     "cand": "562c24a8db98",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "red",
+       "cut": "low",
+       "shape": "basketball",
+       "material": "synthetic"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.514,
+      "colours": [
+       [
+        "red",
+        0.767
+       ],
+       [
+        "pink",
+        0.114
+       ],
+       [
+        "orange",
+        0.103
+       ],
+       [
+        "white",
+        0.016
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {},
+          "answers": {
+           "gpt": "mid",
+           "claude": "low"
+          }
+         },
+         {
+          "round": 2,
+          "flips": {
+           "gpt": {
+            "from": "mid",
+            "to": "low",
+            "feature": "collar height around the ankle"
+           }
+          },
+          "answers": {
+           "gpt": "low",
+           "claude": "low"
+          }
+         }
+        ],
+        "agreed": "low"
+       }
+      }
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "http://seriousplayeronly.com/cdn/shop/files/DSC01530-2.jpg?v=1764775734",
+     "style": "red athletic shoes, mesh upper, low-top silhouette",
+     "title": "Game1 Low Red Velvet, US 9 (EUR 42.5) by Serious Player Only",
+     "phash": "eac3943c6ac3e51c",
+     "kind": "red|low|basketball|synthetic",
+     "cand": "c1a48e7256ce",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "red",
+       "cut": "low",
+       "shape": "basketball",
+       "material": "synthetic"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.435,
+      "colours": [
+       [
+        "red",
+        0.768
+       ],
+       [
+        "black",
+        0.126
+       ],
+       [
+        "pink",
+        0.082
+       ],
+       [
+        "grey",
+        0.008
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "runner",
+            "to": "basketball",
+            "feature": "thick cupsole"
+           }
+          },
+          "answers": {
+           "gpt": "basketball",
+           "claude": "basketball"
+          }
+         }
+        ],
+        "agreed": "basketball"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "mesh",
+            "to": "synthetic",
+            "feature": "red synthetic overlays"
+           }
+          },
+          "answers": {
+           "gpt": "synthetic",
+           "claude": "synthetic"
+          }
+         }
+        ],
+        "agreed": "synthetic"
+       }
+      }
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://imagedelivery.net/AXBOLKJ2nB6B4T-JIYE73g/6728a_3b8eb8c1-b09e-4e44-a3e4-a24a09fc28ba_rightin/width=680,height=526,quality=90,fit=pad,format=webp",
+     "style": "red athletic shoe, textured upper, low profile, black accents",
+     "title": "Nike Ja 4 Code Red Basketball Shoe Red C603 Basketball Shoes for 129.95 € |  Buy at KICKZ",
+     "phash": "eec4951bd26e0d94",
+     "kind": "red|low|basketball|synthetic",
+     "cand": "c7913015805b",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "red",
+       "cut": "low",
+       "shape": "basketball",
+       "material": "synthetic"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.408,
+      "colours": [
+       [
+        "red",
+        0.797
+       ],
+       [
+        "black",
+        0.1
+       ],
+       [
+        "pink",
+        0.092
+       ],
+       [
+        "white",
+        0.005
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "runner",
+            "to": "court",
+            "feature": "clean upper with few overlays"
+           }
+          },
+          "answers": {
+           "gpt": "court",
+           "claude": "basketball"
+          }
+         },
+         {
+          "round": 2,
+          "flips": {},
+          "answers": {
+           "gpt": "court",
+           "claude": "basketball"
+          }
+         },
+         {
+          "round": 3,
+          "flips": {
+           "gpt": {
+            "from": "court",
+            "to": "basketball",
+            "feature": "wide flared cupsole"
+           }
+          },
+          "answers": {
+           "gpt": "basketball",
+           "claude": "basketball"
+          }
+         }
+        ],
+        "agreed": "basketball"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "mesh",
+            "to": "synthetic",
+            "feature": "molded textured upper with a glossy finish"
+           }
+          },
+          "answers": {
+           "gpt": "synthetic",
+           "claude": "synthetic"
+          }
+         }
+        ],
+        "agreed": "synthetic"
+       }
+      }
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://classic.cdn.media.amplience.net/i/hibbett/6148L_1000_main/Nike%20G.T.%20Cut%204%20%22White/University%20Red/Metallic%20Silver%22%20Men's%20Basketball%20Shoe-1000?$small$",
+     "style": "basketball shoe, red and white, synthetic materials, low-top",
+     "title": "Nike Men's G.T. Cut 4 Basketball Shoes in White, Size: 10.5 | IM4126-100",
+     "phash": "bfc0c43f91896ec4",
+     "kind": "red|low|basketball|synthetic",
+     "cand": "ada38062b030",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "red",
+       "cut": "low",
+       "shape": "basketball",
+       "material": "synthetic"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.433,
+      "colours": [
+       [
+        "red",
+        0.655
+       ],
+       [
+        "pink",
+        0.159
+       ],
+       [
+        "grey",
+        0.137
+       ],
+       [
+        "white",
+        0.028
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "runner",
+            "to": "basketball",
+            "feature": "thick sole and padded collar"
+           }
+          },
+          "answers": {
+           "gpt": "basketball",
+           "claude": "basketball"
+          }
+         }
+        ],
+        "agreed": "basketball"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "mesh",
+            "to": "synthetic",
+            "feature": "glossy red overlays"
+           }
+          },
+          "answers": {
+           "gpt": "synthetic",
+           "claude": "synthetic"
+          }
+         }
+        ],
+        "agreed": "synthetic"
+       }
+      }
+     }
+    }
+   ],
+   "reference": 6
+  }
+ ],
+ "self_review": {
+  "rounds": 97,
+  "relaxed": [
+   {
+    "check": "separation",
+    "from": "all 5 per group",
+    "to": "4 of 5 per group",
+    "deviation": "one photo per group may sit nearer another group",
+    "because": "3 fix attempts without progress",
+    "agent_reason": "Stuck over several fixes; group 3 has only 8 members so excluding cannot help, group 1 trades flagged photos; budget nearly spent (~$0.7).",
+    "time": "2026-12-21 21:48:39"
+   },
+   {
+    "check": "intruder",
+    "from": "each judge >= 2 of 3",
+    "to": "together >= 4 of 6",
+    "deviation": "one judge may miss more, if the two together still find it",
+    "because": "3 fix attempts without progress",
+    "agent_reason": "Group 4 (grey|low|chunky|mesh) has only 5 members, so no member can be swapped out; the budget is almost gone, so more photos can't be searched. Repeated reviews gave the same result.",
+    "time": "2026-12-21 21:59:45"
+   },
+   {
+    "check": "holistic",
+    "from": "no agreed issue",
+    "to": "at most 1 agreed issue",
+    "deviation": "one issue both judges named stays, recorded on the result page",
+    "because": "5 fix attempts without progress",
+    "agent_reason": "Groups 2 (black low basketball mesh) and 3 (black mid basketball synthetic) read alike to the judges; 88 review rounds, budget nearly spent, other combos break the 2-difference rule.",
+    "time": "2026-12-22 10:19:50"
+   }
+  ],
+  "levels": {
+   "complete": "as planned",
+   "side_view": "as required",
+   "group_difference": "every pair >= 2",
+   "near_duplicates": "cosine < 0.95",
+   "separation": "4 of 5 per group",
+   "sources": "<= 2 per site",
+   "intruder": "together >= 4 of 6",
+   "holistic": "at most 1 agreed issue"
+  }
+ }
 }

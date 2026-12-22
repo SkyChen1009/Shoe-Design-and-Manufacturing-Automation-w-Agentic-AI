@@ -1,0 +1,69 @@
+{
+  "id": "1afb7301c1",
+  "root": "retro",
+  "poll_version": 4,
+  "positives": [
+    "4:p1",
+    "4:p2",
+    "4:p4",
+    "4:p5"
+  ],
+  "negatives": [
+    "4:p3",
+    "1:p1",
+    "2:p1",
+    "3:p1",
+    "1:p2"
+  ],
+  "notes": {},
+  "sets_seen": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "means": [
+    "low-top canvas sneaker",
+    "white, off-white or cream uppers",
+    "vulcanized flat rubber sole",
+    "thin pinstripe accents in red or blue",
+    "minimal mid-century classic design",
+    "simple lace-up plimsoll silhouette"
+  ],
+  "not_means": [
+    "leather or suede uppers",
+    "running or jogger silhouettes with chunky treaded soles",
+    "high-top basketball shapes",
+    "bold colour blocking or large logo patches",
+    "dark black or grey colourways",
+    "loud green or bright accent panels"
+  ],
+  "queries": {
+    "chunky": [
+      "chunky sole white canvas sneaker",
+      "chunky vulcanized low-top canvas shoe",
+      "chunky cream canvas sneaker red stripe"
+    ],
+    "vintage": [
+      "vintage white canvas low-top sneaker",
+      "vintage cream canvas sneaker stripe sole",
+      "vintage plimsoll canvas shoe off-white"
+    ],
+    "chic": [
+      "chic white canvas low-top sneaker",
+      "chic minimal cream canvas shoe",
+      "chic off-white canvas sneaker navy stripe"
+    ],
+    "slim": [
+      "slim white canvas low-top sneaker",
+      "slim profile canvas deck shoe",
+      "slim cream canvas sneaker thin sole"
+    ],
+    "colorful": [
+      "colorful stripe white canvas sneaker",
+      "colorful pastel canvas low-top shoe",
+      "colorful foxing tape canvas sneaker"
+    ]
+  },
+  "created": "2026-12-22 21:22"
+}
