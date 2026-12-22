@@ -1,0 +1,69 @@
+{
+  "id": "fd2c567b8a",
+  "root": "retro",
+  "poll_version": 5,
+  "positives": [
+    "5:p2"
+  ],
+  "negatives": [
+    "5:p1",
+    "1:p1",
+    "2:p1",
+    "3:p1",
+    "4:p1"
+  ],
+  "notes": {
+    "5:p2": "I like darker color instead of white. better not in red."
+  },
+  "sets_seen": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "means": [
+    "1970s jogger / trainer silhouette: slim, low-profile, low-top",
+    "nylon and suede panel mix with suede toe and heel overlays",
+    "bold side stripes or racing-style accent bands",
+    "serrated or toothy gum-edged running outsole",
+    "darker base colours like navy, forest green or charcoal instead of white",
+    "blue or other non-red accents"
+  ],
+  "not_means": [
+    "red as a main accent colour",
+    "all-white or bright white uppers",
+    "futuristic, chunky, metallic or sculpted shapes",
+    "high-tops or velcro straps",
+    "printed canvas or busy floral patterns",
+    "plain minimal leather court shoes without stripes"
+  ],
+  "queries": {
+    "chunky": [
+      "chunky retro navy suede jogger sneaker",
+      "retro chunky sole nylon suede sneaker dark",
+      "chunky 70s style green stripe sneaker"
+    ],
+    "vintage": [
+      "vintage navy suede nylon running sneaker",
+      "vintage 70s jogger shoe dark green",
+      "vintage retro trainer sneaker blue stripe"
+    ],
+    "chic": [
+      "chic navy suede retro trainer sneaker",
+      "chic dark green retro jogger sneaker",
+      "chic low profile retro suede shoe"
+    ],
+    "slim": [
+      "slim retro navy nylon suede sneaker",
+      "slim low profile jogger sneaker dark",
+      "slim 70s trainer shoe side stripe"
+    ],
+    "colorful": [
+      "colorful retro jogger sneaker navy stripes",
+      "colorful dark suede retro trainer sneaker",
+      "colorful striped 70s running shoe green blue"
+    ]
+  },
+  "created": "2026-11-17 20:15"
+}

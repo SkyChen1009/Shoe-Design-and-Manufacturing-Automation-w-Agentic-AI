@@ -1,0 +1,172 @@
+{
+ "i2d": {
+  "n_rows": 59,
+  "spearman_area_R": {
+   "rho": 0.4956165984804209,
+   "p": 6.572333878070432e-05
+  },
+  "spearman_area_LOO": {
+   "rho": 0.48188194038573945,
+   "p": 0.00011139664971732188
+  },
+  "parts": {
+   "upper": {
+    "n_shoes": 10,
+    "R_mean": 0.04413622571155429,
+    "R_per_area_mean": 0.10039692248238392,
+    "R_sig_pos": 6,
+    "LOO_mean": 0.006973913600668312,
+    "LOO_sig_pos": 5,
+    "LOO_sig_pos_recognised": 2,
+    "rank1_total": 77,
+    "area_mean": 0.3592175978230993
+   },
+   "vamp": {
+    "n_shoes": 10,
+    "R_mean": 0.0024811022914946078,
+    "R_per_area_mean": 0.12493740353892724,
+    "R_sig_pos": 2,
+    "LOO_mean": 0.002096554609015584,
+    "LOO_sig_pos": 6,
+    "LOO_sig_pos_recognised": 3,
+    "rank1_total": 8,
+    "area_mean": 0.08991701974628419
+   },
+   "toe_box": {
+    "n_shoes": 10,
+    "R_mean": -0.0013403489254415035,
+    "R_per_area_mean": -0.04058445121351312,
+    "R_sig_pos": 1,
+    "LOO_mean": -0.00030930099776014684,
+    "LOO_sig_pos": 1,
+    "LOO_sig_pos_recognised": 1,
+    "rank1_total": 5,
+    "area_mean": 0.04729604434024359
+   },
+   "counter": {
+    "n_shoes": 10,
+    "R_mean": -0.003315398283302784,
+    "R_per_area_mean": -0.021761941552316262,
+    "R_sig_pos": 0,
+    "LOO_mean": 0.004298344901762902,
+    "LOO_sig_pos": 6,
+    "LOO_sig_pos_recognised": 1,
+    "rank1_total": 2,
+    "area_mean": 0.08378379307229297
+   },
+   "eyelet": {
+    "n_shoes": 9,
+    "R_mean": 0.00999506221463283,
+    "R_per_area_mean": 0.1378271292286669,
+    "R_sig_pos": 2,
+    "LOO_mean": 0.003643408748838636,
+    "LOO_sig_pos": 5,
+    "LOO_sig_pos_recognised": 1,
+    "rank1_total": 2,
+    "area_mean": 0.055051389470690666
+   },
+   "sole": {
+    "n_shoes": 10,
+    "R_mean": 0.05444837398827076,
+    "R_per_area_mean": 0.1489744458813252,
+    "R_sig_pos": 7,
+    "LOO_mean": 0.008590571917593479,
+    "LOO_sig_pos": 4,
+    "LOO_sig_pos_recognised": 1,
+    "rank1_total": 66,
+    "area_mean": 0.37023929449445836
+   }
+  },
+  "upper_vs_sole_smaller_won": [
+   "design_fashionable_cool_20261223-011836"
+  ]
+ },
+ "r_side": {
+  "n_rows": 59,
+  "spearman_area_R": {
+   "rho": 0.5992402104032731,
+   "p": 5.320352885207127e-07
+  },
+  "spearman_area_LOO": {
+   "rho": 0.496843950905903,
+   "p": 6.262725047447858e-05
+  },
+  "parts": {
+   "upper": {
+    "n_shoes": 10,
+    "R_mean": 0.05675098691135645,
+    "R_per_area_mean": 0.1466995559692164,
+    "R_sig_pos": 6,
+    "LOO_mean": 0.010691317128948868,
+    "LOO_sig_pos": 8,
+    "LOO_sig_pos_recognised": 4,
+    "rank1_total": 75,
+    "area_mean": 0.3730635668506613
+   },
+   "vamp": {
+    "n_shoes": 10,
+    "R_mean": 0.010522763896733522,
+    "R_per_area_mean": 0.15297398190604883,
+    "R_sig_pos": 4,
+    "LOO_mean": 0.0018323768628761173,
+    "LOO_sig_pos": 3,
+    "LOO_sig_pos_recognised": 1,
+    "rank1_total": 3,
+    "area_mean": 0.0911455872411582
+   },
+   "toe_box": {
+    "n_shoes": 10,
+    "R_mean": 0.0077081662602722645,
+    "R_per_area_mean": 0.16776735041884963,
+    "R_sig_pos": 2,
+    "LOO_mean": 0.0010571986436843871,
+    "LOO_sig_pos": 3,
+    "LOO_sig_pos_recognised": 0,
+    "rank1_total": 0,
+    "area_mean": 0.04527878114206705
+   },
+   "counter": {
+    "n_shoes": 10,
+    "R_mean": 0.009841490723192691,
+    "R_per_area_mean": 0.02676555166860698,
+    "R_sig_pos": 2,
+    "LOO_mean": 0.0023680797917768354,
+    "LOO_sig_pos": 3,
+    "LOO_sig_pos_recognised": 1,
+    "rank1_total": 9,
+    "area_mean": 0.08973145859764599
+   },
+   "eyelet": {
+    "n_shoes": 9,
+    "R_mean": 0.007000410618881385,
+    "R_per_area_mean": 0.09911197594428427,
+    "R_sig_pos": 2,
+    "LOO_mean": 0.0012141584910245408,
+    "LOO_sig_pos": 4,
+    "LOO_sig_pos_recognised": 1,
+    "rank1_total": 6,
+    "area_mean": 0.051006583760753836
+   },
+   "sole": {
+    "n_shoes": 10,
+    "R_mean": 0.074179732427001,
+    "R_per_area_mean": 0.20602110187100173,
+    "R_sig_pos": 9,
+    "LOO_mean": 0.009047372583299875,
+    "LOO_sig_pos": 7,
+    "LOO_sig_pos_recognised": 2,
+    "rank1_total": 67,
+    "area_mean": 0.35487468078378903
+   }
+  },
+  "upper_vs_sole_smaller_won": [
+   "design_classic_basic_20261223-003458",
+   "design_classic_elegant_20261223-005024",
+   "design_fashionable_narrow_20261223-010500"
+  ]
+ },
+ "upper_vs_sole_smaller_won_total": 4,
+ "five_part": {
+  "design_minimal_smooth_20261223-014127": "eyelet"
+ }
+}

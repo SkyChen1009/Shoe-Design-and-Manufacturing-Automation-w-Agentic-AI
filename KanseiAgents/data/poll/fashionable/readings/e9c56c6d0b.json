@@ -1,0 +1,60 @@
+{
+  "id": "e9c56c6d0b",
+  "root": "fashionable",
+  "poll_version": 1,
+  "positives": [
+    "1:p2",
+    "1:p4",
+    "1:p5"
+  ],
+  "negatives": [
+    "1:p1",
+    "1:p3"
+  ],
+  "notes": {},
+  "sets_seen": [
+    1
+  ],
+  "means": [
+    "all-white or off-white tonal leather with no contrasting colour",
+    "clean minimalist low-top court silhouette",
+    "slim, flat cupsole with low profile",
+    "subtle understated details (tonal stripes, small gold lettering, perforations)",
+    "refined everyday casual elegance"
+  ],
+  "not_means": [
+    "contrasting colour accents like a green heel tab",
+    "chunky, bulky basketball-style soles",
+    "busy paneling and large logo overlays",
+    "sporty athletic-performance look",
+    "loud branding"
+  ],
+  "queries": {
+    "futuristic": [
+      "futuristic minimalist white leather sneaker",
+      "sleek futuristic all-white low-top sneaker",
+      "futuristic seamless white leather shoe"
+    ],
+    "classy": [
+      "classy minimalist white leather sneaker",
+      "classy tonal off-white low-top sneaker",
+      "classy clean white leather court shoe"
+    ],
+    "cool": [
+      "cool minimalist white leather sneaker",
+      "cool tonal all-white low-top sneaker",
+      "cool clean off-white leather shoe"
+    ],
+    "athletic": [
+      "athletic minimalist white leather sneaker",
+      "slim athletic all-white low-top sneaker",
+      "athletic clean white court shoe"
+    ],
+    "narrow": [
+      "narrow minimalist white leather sneaker",
+      "narrow slim low-top white sneaker",
+      "narrow sleek off-white leather shoe"
+    ]
+  },
+  "created": "2026-12-23 00:57"
+}

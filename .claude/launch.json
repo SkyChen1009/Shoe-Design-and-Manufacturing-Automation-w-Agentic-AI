@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "kansei-ui",
+      "runtimeExecutable": "D:\\Sky\\KE engine\\KanseiAgents\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": ["KanseiAgents/ui/server.py"],
+      "port": 5000
+    }
+  ]
+}

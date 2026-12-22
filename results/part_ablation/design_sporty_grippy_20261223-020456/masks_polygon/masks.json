@@ -1,0 +1,66 @@
+{
+  "design": "design_sporty_grippy_20261223-020456",
+  "method": "hand polygons along seams (Claude, 2026-12-08)",
+  "images": {
+    "i2d": {
+      "parts": {
+        "upper": {
+          "method": "polygon",
+          "area": 0.3616
+        },
+        "vamp": {
+          "method": "polygon",
+          "area": 0.0838
+        },
+        "toe_box": {
+          "method": "polygon",
+          "area": 0.0489
+        },
+        "counter": {
+          "method": "polygon",
+          "area": 0.0692
+        },
+        "eyelet": {
+          "method": "polygon",
+          "area": 0.0797
+        },
+        "sole": {
+          "method": "polygon",
+          "area": 0.3263
+        }
+      },
+      "laces": 0.0305,
+      "unassigned": 0.0
+    },
+    "r_side": {
+      "parts": {
+        "upper": {
+          "method": "polygon",
+          "area": 0.4001
+        },
+        "vamp": {
+          "method": "polygon",
+          "area": 0.0926
+        },
+        "toe_box": {
+          "method": "polygon",
+          "area": 0.0438
+        },
+        "counter": {
+          "method": "polygon",
+          "area": 0.0551
+        },
+        "eyelet": {
+          "method": "polygon",
+          "area": 0.0609
+        },
+        "sole": {
+          "method": "polygon",
+          "area": 0.3005
+        }
+      },
+      "laces": 0.047,
+      "unassigned": 0.0
+    }
+  }
+}

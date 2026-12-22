@@ -1,0 +1,1639 @@
+{
+ "root": "fashionable",
+ "generation": "v2-20261222-1153",
+ "built_by": "reference-set (agents/translator/reference_set.py)",
+ "anchors": {
+  "strong": "9ece7e45b778",
+  "borderline": "a827c64a94a5",
+  "not": "1721cdc8f4ed"
+ },
+ "taxonomy": {
+  "version": 1,
+  "shape": {
+   "court": "court / tennis: flat thin cupsole, low profile, clean upper with few overlays, round toe",
+   "runner": "runner: wedge midsole higher at the heel, streamlined toe, layered overlays (nylon, suede, mesh)",
+   "basketball": "basketball: thick cupsole, padded collar, usually mid or high, maybe a strap",
+   "skate": "skate: wide, puffy tongue and padded collar, flat vulcanised or cup sole, reinforced toe",
+   "chunky": "chunky / dad: stacked thick midsole, many layered panels, heavy overall",
+   "plimsoll": "canvas plimsoll: canvas upper, vulcanised rubber sole with foxing, often a rubber toe cap",
+   "slip-on": "slip-on: no laces, elastic gores or a stretch upper"
+  },
+  "material": {
+   "smooth leather": "smooth or finely grained leather, coated leather included",
+   "suede": "suede / nubuck: napped leather, soft look, no shine",
+   "canvas": "canvas / textile: a woven cloth whose weave can be seen",
+   "mesh": "mesh / knit: open holes or a knitted structure",
+   "synthetic": "synthetic / patent: glossy patent, plastic-looking synthetic, TPU overlays"
+  },
+  "added": []
+ },
+ "notes": [
+  "group 1 has 6 reference photos (target 10; no more members of other models, unlike enough and within the site cap)",
+  "group 2 has 5 reference photos (target 10; no more members of other models, unlike enough and within the site cap)",
+  "group 3 has 5 reference photos (target 10; no more members of other models, unlike enough and within the site cap)",
+  "group 4 has 5 reference photos (target 10; no more members of other models, unlike enough and within the site cap)",
+  "group 5 has 7 reference photos (target 10; no more members of other models, unlike enough and within the site cap)"
+ ],
+ "sets": [
+  {
+   "n": 1,
+   "dir": "set1",
+   "created": "2026-12-22 11:53",
+   "queries": [
+    "Adidas Stan Smith white leather side view",
+    "Adidas Superstar white leather shell toe side view",
+    "Common Projects Achilles white leather sneaker",
+    "New Balance 550 white single shoe side view white background"
+   ],
+   "kinds": [
+    "white|low|court|smooth leather"
+   ],
+   "group": {
+    "colour": "white",
+    "cut": "low",
+    "shape": "court",
+    "material": "smooth leather"
+   },
+   "vendi": 2.889,
+   "approved": null,
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://tres-bien.com/cdn/shop/files/IF0202_1_FOOTWEAR_Photography_Side_Lateral_Center_View_grey.jpg?v=1781007808",
+     "style": "white leather sneaker with green accents, low-top silhouette",
+     "title": "adidas Stan Smith 80s Shoes Cloud / Cloud / 3 UK,3.5 UK,4 UK,4.5 UK,5 UK,5.5 UK,6 UK,6.5 UK,7 UK,7.5 UK,8 UK,8.5 UK,9 UK",
+     "phash": "8fc0e00f95e02f9f",
+     "kind": "white|low|court|smooth leather",
+     "cand": "3452265f87fc",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "court",
+       "material": "smooth leather"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.393,
+      "colours": [
+       [
+        "white",
+        0.868
+       ],
+       [
+        "grey",
+        0.062
+       ],
+       [
+        "green",
+        0.061
+       ],
+       [
+        "black",
+        0.004
+       ]
+      ],
+      "score_debug": {
+       "gpt": 4,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "plimsoll",
+            "to": "court",
+            "feature": "thin cupsole and low profile"
+           }
+          },
+          "answers": {
+           "gpt": "court",
+           "claude": "court"
+          }
+         }
+        ],
+        "agreed": "court"
+       }
+      }
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://assets.adidas.com/images/w_500,f_auto,q_auto/254cd067801540d08cac43664f74b0e9_9366/SUPERSTAR_II_SHOES_White_KJ1721_01_00_standard.jpg",
+     "style": "classic sneaker, leather, white, low-top, retro",
+     "title": "adidas SUPERSTAR II SNEAKERS - White | Free Shipping with adiClub",
+     "phash": "bfd0c02f3fd0c03a",
+     "kind": "white|low|court|smooth leather",
+     "cand": "25f5b7b2655b",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "court",
+       "material": "smooth leather"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.381,
+      "colours": [
+       [
+        "white",
+        0.839
+       ],
+       [
+        "grey",
+        0.154
+       ],
+       [
+        "black",
+        0.004
+       ],
+       [
+        "green",
+        0.003
+       ]
+      ],
+      "score_debug": {
+       "gpt": 4,
+       "claude": 3
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://www.mytheresa.com/image/1094/1238/100/41/P00859914_d4.jpg",
+     "style": "white leather, low-top, athletic, casual, retro silhouette",
+     "title": "New Balance Kids' 550 in White Leather, size 5",
+     "phash": "af90e81fb148273b",
+     "kind": "white|low|court|smooth leather",
+     "cand": "534380cc80ee",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "court",
+       "material": "smooth leather"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.424,
+      "colours": [
+       [
+        "white",
+        0.966
+       ],
+       [
+        "grey",
+        0.033
+       ],
+       [
+        "black",
+        0.0
+       ],
+       [
+        "blue",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 3
+      },
+      "debates": {
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "synthetic",
+            "to": "smooth leather",
+            "feature": "white smooth leather with overlays"
+           }
+          },
+          "answers": {
+           "gpt": "smooth leather",
+           "claude": "smooth leather"
+          }
+         }
+        ],
+        "agreed": "smooth leather"
+       }
+      }
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://n.nordstrommedia.com/it/e7a0bee7-e84f-4664-83fa-adb3fba375c5.jpeg?h=368&w=240&dpr=2",
+     "style": "white leather sneaker, low-top, minimalistic design",
+     "title": "Shop White Common Projects Online | Nordstrom",
+     "phash": "bfc0601fc078877b",
+     "kind": "white|low|court|smooth leather",
+     "cand": "6095de48ed45",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "court",
+       "material": "smooth leather"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.458,
+      "colours": [
+       [
+        "white",
+        0.972
+       ],
+       [
+        "grey",
+        0.014
+       ],
+       [
+        "green",
+        0.009
+       ],
+       [
+        "brown",
+        0.004
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 5
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://eu.kith.com/cdn/shop/files/CP1528-0506CommonProjectsOriginalAchillesLowWhite_3452.jpg?v=1746019665&width=1920",
+     "style": "white leather, low-top, minimalistic, casual, lace-up",
+     "title": "Common Projects Original Achilles Low - White – Kith Europe",
+     "phash": "e9c69269cd9238cd",
+     "kind": "white|low|court|smooth leather",
+     "cand": "260002ae5eea",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "court",
+       "material": "smooth leather"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.399,
+      "colours": [
+       [
+        "white",
+        0.987
+       ],
+       [
+        "grey",
+        0.012
+       ],
+       [
+        "brown",
+        0.0
+       ],
+       [
+        "green",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 4,
+       "claude": 5
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "plimsoll",
+            "to": "court",
+            "feature": "minimal low-profile design"
+           }
+          },
+          "answers": {
+           "gpt": "court",
+           "claude": "court"
+          }
+         }
+        ],
+        "agreed": "court"
+       }
+      }
+     }
+    }
+   ],
+   "reference": 6
+  },
+  {
+   "n": 2,
+   "dir": "set2",
+   "created": "2026-12-22 11:53",
+   "queries": [
+    "Converse Jack Purcell black canvas low sneaker",
+    "black chunky platform canvas sneaker single shoe",
+    "black low canvas sneaker white sole",
+    "iconic black canvas sneaker",
+    "single black canvas plimsoll sneaker side view"
+   ],
+   "kinds": [
+    "black|low|plimsoll|canvas"
+   ],
+   "group": {
+    "colour": "black",
+    "cut": "low",
+    "shape": "plimsoll",
+    "material": "canvas"
+   },
+   "vendi": 2.449,
+   "approved": null,
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "http://www.grethenhouse.com/cdn/shop/files/CANVAEDIT-2025-04-29T143031.346.png?v=1745955107",
+     "style": "black canvas, low-top, white sole, heart logo",
+     "title": "Comme des Garçons PLAY x Converse Chuck Taylor Low Top - Black Canvas with  Mini Red Heart",
+     "phash": "bbc0c43f31c06e37",
+     "kind": "black|low|plimsoll|canvas",
+     "cand": "81c2ec0d4f0d",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.438,
+      "colours": [
+       [
+        "black",
+        0.456
+       ],
+       [
+        "white",
+        0.436
+       ],
+       [
+        "grey",
+        0.047
+       ],
+       [
+        "red",
+        0.046
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://m.media-amazon.com/images/I/71fxDphzRgL._AC_UL450_SY450_QL70_.jpg",
+     "style": "black canvas sneakers, low-top, round toe, lace-up",
+     "title": "Amazon.com: hash bubbie Womens Platform Canvas Sneakers Tennis Shoes",
+     "phash": "b2dab0074c7d8b9a",
+     "kind": "black|low|plimsoll|canvas",
+     "cand": "4faf53fbe7c9",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.733,
+      "colours": [
+       [
+        "black",
+        0.913
+       ],
+       [
+        "grey",
+        0.071
+       ],
+       [
+        "white",
+        0.016
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 2
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://images.thekoreanfashion.com/rend/w1200/low-top-canvas-casual-sneakers-5-mnw2wbduygkg.jpg",
+     "style": "black canvas sneaker, low-top, white sole, casual",
+     "title": "Low-Top Canvas Casual Sneakers | The Korean Fashion",
+     "phash": "ea9695686a969569",
+     "kind": "black|low|plimsoll|canvas",
+     "cand": "7308aa09a9d2",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.367,
+      "colours": [
+       [
+        "black",
+        0.482
+       ],
+       [
+        "white",
+        0.309
+       ],
+       [
+        "grey",
+        0.175
+       ],
+       [
+        "pink",
+        0.033
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "plimsoll",
+            "to": "chunky",
+            "feature": "stacked thick midsole"
+           },
+           "claude": {
+            "from": "skate",
+            "to": "plimsoll",
+            "feature": "Canvas-looking upper with thick cream vulcanised rubber foxing sidewall and flat platform sole, thin tongue, no padded collar"
+           }
+          },
+          "answers": {
+           "gpt": "chunky",
+           "claude": "plimsoll"
+          }
+         },
+         {
+          "round": 2,
+          "flips": {},
+          "answers": {
+           "gpt": "chunky",
+           "claude": "plimsoll"
+          }
+         },
+         {
+          "round": 3,
+          "flips": {
+           "gpt": {
+            "from": "chunky",
+            "to": "plimsoll",
+            "feature": "canvas upper with thick vulcanised sole"
+           }
+          },
+          "answers": {
+           "gpt": "plimsoll",
+           "claude": "plimsoll"
+          }
+         }
+        ],
+        "agreed": "plimsoll"
+       }
+      }
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://pfflyers.com/cdn/shop/files/C24LC1BS_045_69d6c14b-4bd1-4fb3-ae11-83da4e99a2ff.jpg?v=1781187456&width=1946",
+     "style": "black canvas sneaker, low-top, rubber sole, casual",
+     "title": "P.F. Flyers Center Low-Top Sneaker In Black-Sea Salt at Nordstrom, Size 13",
+     "phash": "bf91c02c3fd2c06d",
+     "kind": "black|low|plimsoll|canvas",
+     "cand": "586da88a6704",
+     "evidence": {
+      "typicality": {
+       "gpt": "anchor",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.395,
+      "colours": [
+       [
+        "black",
+        0.652
+       ],
+       [
+        "white",
+        0.333
+       ],
+       [
+        "grey",
+        0.013
+       ],
+       [
+        "pink",
+        0.002
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {
+       "typicality": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": 1,
+            "to": 2,
+            "feature": "black canvas upper with cream rubber toe cap",
+            "was_stable": true
+           }
+          },
+          "answers": {
+           "gpt": 2,
+           "claude": 2
+          }
+         }
+        ],
+        "agreed": 2
+       }
+      }
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://i5.walmartimages.com/seo/Converse-Jack-Purcell-Cp-Ox-Unisex-Shoe_24b6195e-927f-4ce6-a6e9-0ce181f281ba.1232282d744ae174f5902d8322e1e2c2.jpeg?odnHeight=1067&odnWidth=800&odnBg=FFFFFF",
+     "style": "casual sneaker, black canvas, white laces, low-top",
+     "title": "Converse Jack Purcell Cp Ox Unisex Shoe - Walmart.com",
+     "phash": "e84995b76a4a8db1",
+     "kind": "black|low|plimsoll|canvas",
+     "cand": "67ae95b36eb7",
+     "evidence": {
+      "typicality": {
+       "gpt": "anchor",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.469,
+      "colours": [
+       [
+        "black",
+        0.556
+       ],
+       [
+        "white",
+        0.345
+       ],
+       [
+        "blue",
+        0.04
+       ],
+       [
+        "grey",
+        0.027
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {
+       "typicality": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": 1,
+            "to": 2,
+            "feature": "classic black canvas with white contrast",
+            "was_stable": true
+           }
+          },
+          "answers": {
+           "gpt": 2,
+           "claude": 2
+          }
+         }
+        ],
+        "agreed": 2
+       }
+      }
+     }
+    }
+   ],
+   "reference": 5
+  },
+  {
+   "n": 3,
+   "dir": "set3",
+   "created": "2026-12-22 11:53",
+   "queries": [
+    "grey suede slip-on sneaker product photo"
+   ],
+   "kinds": [
+    "grey|low|slip-on|suede"
+   ],
+   "group": {
+    "colour": "grey",
+    "cut": "low",
+    "shape": "slip-on",
+    "material": "suede"
+   },
+   "vendi": 2.067,
+   "approved": null,
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://assets.designerbrands.com/match/Site_Name/8200000000622546_060_ss_01/",
+     "style": "casual slip-on, grey suede, platform sole",
+     "title": "Keds Women's Park Suede Slip-On Leather Sneakers in Drizzle Grey size 7 - W",
+     "phash": "bf95c0683f97c248",
+     "kind": "grey|low|slip-on|suede",
+     "cand": "81d8938d6bcd",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "grey",
+       "cut": "low",
+       "shape": "slip-on",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.377,
+      "colours": [
+       [
+        "grey",
+        0.749
+       ],
+       [
+        "white",
+        0.25
+       ],
+       [
+        "black",
+        0.001
+       ],
+       [
+        "blue",
+        0.001
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 3
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://www.greats.com/cdn/shop/files/ROYS01SG-G53_2.jpg?v=1774997716",
+     "style": "low-top, suede, grey, casual, minimalist",
+     "title": "8.5 / Mineral Grey",
+     "phash": "bfc0c03e3fc1c83c",
+     "kind": "grey|low|slip-on|suede",
+     "cand": "52e1b102342a",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "grey",
+       "cut": "low",
+       "shape": "slip-on",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.383,
+      "colours": [
+       [
+        "grey",
+        0.836
+       ],
+       [
+        "white",
+        0.12
+       ],
+       [
+        "brown",
+        0.024
+       ],
+       [
+        "pink",
+        0.014
+       ]
+      ],
+      "score_debug": {
+       "gpt": 4,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "plimsoll",
+            "to": "slip-on",
+            "feature": "laceless design"
+           },
+           "claude": {
+            "from": "slip-on",
+            "to": "court",
+            "feature": "Flat thin cupsole, low profile, clean suede upper with few overlays, round toe"
+           }
+          },
+          "answers": {
+           "gpt": "slip-on",
+           "claude": "court"
+          }
+         },
+         {
+          "round": 2,
+          "flips": {
+           "gpt": {
+            "from": "slip-on",
+            "to": "court",
+            "feature": "clean upper with few overlays"
+           },
+           "claude": {
+            "from": "court",
+            "to": "slip-on",
+            "feature": "No visible laces or tongue; the throat opening is closed by stretch elastic bands, with a low, pull-on collar."
+           }
+          },
+          "answers": {
+           "gpt": "court",
+           "claude": "slip-on"
+          }
+         },
+         {
+          "round": 3,
+          "flips": {
+           "gpt": {
+            "from": "court",
+            "to": "slip-on",
+            "feature": "laceless elastic-closed opening"
+           }
+          },
+          "answers": {
+           "gpt": "slip-on",
+           "claude": "slip-on"
+          }
+         }
+        ],
+        "agreed": "slip-on"
+       }
+      }
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://skolyx.centracdn.net/client/dynamic/images/2122_f9a232c100-img_9187-full.jpg",
+     "style": "slip-on, suede, grey, casual, minimalist, low-top",
+     "title": "Skolyx Premium laceless sneaker light grey suede",
+     "phash": "bf13c0483f37d348",
+     "kind": "grey|low|slip-on|suede",
+     "cand": "00ab29743d24",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "grey",
+       "cut": "low",
+       "shape": "slip-on",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.397,
+      "colours": [
+       [
+        "grey",
+        0.794
+       ],
+       [
+        "white",
+        0.112
+       ],
+       [
+        "brown",
+        0.082
+       ],
+       [
+        "black",
+        0.007
+       ]
+      ],
+      "score_debug": {
+       "gpt": 4,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://www.henrysinger.com/cdn/shop/files/3.SANTONIGREYSNEAKERS-3082-Edit-Edit.jpg?v=1744901581",
+     "style": "casual slip-on, suede, grey, white sole",
+     "title": "Gyan Suede Slip-On Sneaker – Henry Singer",
+     "phash": "ee95c06eb5c06936",
+     "kind": "grey|low|slip-on|suede",
+     "cand": "63ab7a5dca47",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "grey",
+       "cut": "low",
+       "shape": "slip-on",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.46,
+      "colours": [
+       [
+        "grey",
+        0.756
+       ],
+       [
+        "white",
+        0.181
+       ],
+       [
+        "black",
+        0.059
+       ],
+       [
+        "brown",
+        0.004
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://imagedelivery.net/qykmJzYfx6n6o9w5IMv-Jg/9c435f38-5e42-452e-12aa-8cb555bd4f00/public",
+     "style": "casual slip-on, suede, grey, platform sole",
+     "title": "Modern Suede Leather Slip On Platform Sneaker - Turkish Shoes",
+     "phash": "bf90c86a3697cb48",
+     "kind": "grey|low|slip-on|suede",
+     "cand": "ba272b956509",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "grey",
+       "cut": "low",
+       "shape": "slip-on",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.375,
+      "colours": [
+       [
+        "grey",
+        0.611
+       ],
+       [
+        "white",
+        0.219
+       ],
+       [
+        "brown",
+        0.077
+       ],
+       [
+        "black",
+        0.073
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 3
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "chunky",
+            "to": "slip-on",
+            "feature": "no laces and elastic gores"
+           }
+          },
+          "answers": {
+           "gpt": "slip-on",
+           "claude": "slip-on"
+          }
+         }
+        ],
+        "agreed": "slip-on"
+       }
+      }
+     }
+    }
+   ],
+   "reference": 5
+  },
+  {
+   "n": 4,
+   "dir": "set4",
+   "created": "2026-12-22 11:53",
+   "queries": [
+    "brown low runner suede sneaker",
+    "brown suede low runner sneaker product photo",
+    "suede sneaker side profile photo"
+   ],
+   "kinds": [
+    "brown|low|runner|suede"
+   ],
+   "group": {
+    "colour": "brown",
+    "cut": "low",
+    "shape": "runner",
+    "material": "suede"
+   },
+   "vendi": 2.139,
+   "approved": null,
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://shopavara.com/cdn/shop/files/Isella_Tan_Suede_Sneaker_by_Sam_Edelman-571.webp?v=1786552497&width=1366",
+     "style": "suede, casual sneaker, beige, low-top, lace-up",
+     "title": "Women's Tan Suede Sneaker | Sam Edelman | Avara",
+     "phash": "fa51c56e3a91c16a",
+     "kind": "brown|low|runner|suede",
+     "cand": "8892175090c5",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "brown",
+       "cut": "low",
+       "shape": "runner",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.38,
+      "colours": [
+       [
+        "brown",
+        0.819
+       ],
+       [
+        "white",
+        0.11
+       ],
+       [
+        "pink",
+        0.058
+       ],
+       [
+        "grey",
+        0.012
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://us.sandro-paris.com/on/demandware.static/-/Sites-master-catalog/default/dwd2cc73e5/images/hi-res/Sandro_SHACH01365-G188_H_1.jpg",
+     "style": "casual sneaker, suede and leather, brown, low profile",
+     "title": "Low-top leather and suede sneakers in Cappucino for Men | Sandro Paris",
+     "phash": "b9c2cc39c3cc3c93",
+     "kind": "brown|low|runner|suede",
+     "cand": "57a7b30b0649",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "brown",
+       "cut": "low",
+       "shape": "runner",
+       "material": "suede"
+      },
+      "cut_measured": "low",
+      "cut_ratio": 0.323,
+      "colours": [
+       [
+        "brown",
+        0.926
+       ],
+       [
+        "white",
+        0.036
+       ],
+       [
+        "grey",
+        0.018
+       ],
+       [
+        "black",
+        0.011
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "court",
+            "to": "runner",
+            "feature": "sawtooth sole"
+           }
+          },
+          "answers": {
+           "gpt": "runner",
+           "claude": "runner"
+          }
+         }
+        ],
+        "agreed": "runner"
+       }
+      }
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://cdn.media.amplience.net/i/vince/K0277L1_CACBRN_001/Oasis-Boho-Suede-Runner-Sneaker-CACBRN/?w=736&h=1024&fmt=auto&qlt=default&bg=rgb(241%2C241%2C241)",
+     "style": "retro, suede, brown, low-top, casual, lace-up",
+     "title": "Oasis Boho Suede Runner Sneaker in Sneakers | Vince",
+     "phash": "ea95956ac4956ac6",
+     "kind": "brown|low|runner|suede",
+     "cand": "b760cda80084",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "brown",
+       "cut": "low",
+       "shape": "runner",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.367,
+      "colours": [
+       [
+        "brown",
+        0.71
+       ],
+       [
+        "black",
+        0.114
+       ],
+       [
+        "white",
+        0.092
+       ],
+       [
+        "grey",
+        0.06
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "http://www.theofficeofus.com/cdn/shop/files/theRemiSlim-Caramel-HR-02-Side-F8.jpg?v=1789499194",
+     "style": "retro, low-top, suede, tan, white accents",
+     "title": "the Remi Slim Sneaker Caramel Leather Women's Slim Runner Sneaker – The  Office of Us",
+     "phash": "bfc06e33c03f9168",
+     "kind": "brown|low|runner|suede",
+     "cand": "6d71bb0e1154",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "brown",
+       "cut": "low",
+       "shape": "runner",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.364,
+      "colours": [
+       [
+        "brown",
+        0.589
+       ],
+       [
+        "orange",
+        0.322
+       ],
+       [
+        "white",
+        0.035
+       ],
+       [
+        "pink",
+        0.029
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "court",
+            "to": "runner",
+            "feature": "streamlined toe and layered overlays"
+           }
+          },
+          "answers": {
+           "gpt": "runner",
+           "claude": "runner"
+          }
+         }
+        ],
+        "agreed": "runner"
+       }
+      }
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://www.sneakinpeace.com/cdn/shop/products/rag-_-bone-RetroRunnerSuedeAndRecycledMaterials--golden-brown-suede-low-top-sneakers-1_1600x2000.jpg?v=1628687757",
+     "style": "retro silhouette, suede material, brown color, white accents",
+     "title": "Rag & Bone Men's Retro Runner Suede And Recycled Materials Golden Brown ...",
+     "phash": "bfc0c03f93c02eb3",
+     "kind": "brown|low|runner|suede",
+     "cand": "c5242d8b0948",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "brown",
+       "cut": "low",
+       "shape": "runner",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.471,
+      "colours": [
+       [
+        "brown",
+        0.467
+       ],
+       [
+        "orange",
+        0.338
+       ],
+       [
+        "white",
+        0.155
+       ],
+       [
+        "grey",
+        0.015
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    }
+   ],
+   "reference": 5
+  },
+  {
+   "n": 5,
+   "dir": "set5",
+   "created": "2026-12-22 11:53",
+   "queries": [
+    "Adidas Ultraboost white low",
+    "Adidas white mesh runner sneaker side view",
+    "Mizuno white mesh running shoe side view",
+    "Nike Pegasus white mesh",
+    "white breathable mesh running sneaker product photo"
+   ],
+   "kinds": [
+    "white|low|runner|mesh"
+   ],
+   "group": {
+    "colour": "white",
+    "cut": "low",
+    "shape": "runner",
+    "material": "mesh"
+   },
+   "vendi": 2.783,
+   "approved": null,
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://m.media-amazon.com/images/I/61Vz3PSwElL._AC_UY900_.jpg",
+     "style": "modern sneaker, lightweight, white, mesh upper, rubber sole",
+     "title": "Amazon.com | ANTA Men's Wind Wander Running Shoes Breathable Mesh Upper  Shock Absorption Cushioning Grip Trail Running ",
+     "phash": "eac4bd857ac128c7",
+     "kind": "white|low|runner|mesh",
+     "cand": "ae398fd975f5",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "runner",
+       "material": "mesh"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.426,
+      "colours": [
+       [
+        "white",
+        0.677
+       ],
+       [
+        "grey",
+        0.305
+       ],
+       [
+        "green",
+        0.009
+       ],
+       [
+        "brown",
+        0.007
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 3
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://performancerunning.com/cdn/shop/files/ShopifyTemplate1_1_19.png?v=1793721166&width=2048",
+     "style": "modern running shoe, white, mesh upper, green accents",
+     "title": "adidas Men's Hyperboost Edge M Running Shoes Off White/Green/Gold Size 8.5",
+     "phash": "ed93906c2f93642e",
+     "kind": "white|low|runner|mesh",
+     "cand": "4434938e63e1",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "runner",
+       "material": "mesh"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.431,
+      "colours": [
+       [
+        "white",
+        0.877
+       ],
+       [
+        "grey",
+        0.056
+       ],
+       [
+        "brown",
+        0.04
+       ],
+       [
+        "green",
+        0.02
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://cdn.salla.sa/RvPxw/f4e7ee2b-8a17-4ce1-9e22-e13ce921c8d9-1000x1000-vkrcRae8lSDbEOWEoQaoaiHDeot6Wieq7ACSPgg7.png",
+     "style": "running shoes, lightweight, mesh upper, white and beige",
+     "title": "Nike Pegasus Plus Unisex Mesh Shoes, White Black | ESEVEN STORE",
+     "phash": "ea96a18f94c9f21c",
+     "kind": "white|low|runner|mesh",
+     "cand": "4c5ad0bb4f27",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "runner",
+       "material": "mesh"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.932,
+      "colours": [
+       [
+        "white",
+        0.876
+       ],
+       [
+        "grey",
+        0.103
+       ],
+       [
+        "black",
+        0.011
+       ],
+       [
+        "pink",
+        0.009
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 3
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://assets.adidas.com/images/w_600,f_auto,q_auto/149dabd2dc4c413bb002f5e52147dbc6_9366/Ultraboost_1.0_Shoes_White_IH4924_01_standard_hover.jpg",
+     "style": "running shoe, knit upper, black and white, lightweight",
+     "title": "adidas Ultraboost 1.0 Sneakers - White | Free Shipping with adiClub",
+     "phash": "bb90c4673898c7e3",
+     "kind": "white|low|runner|mesh",
+     "cand": "a415c5485595",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "runner",
+       "material": "mesh"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.404,
+      "colours": [
+       [
+        "white",
+        0.558
+       ],
+       [
+        "black",
+        0.282
+       ],
+       [
+        "grey",
+        0.156
+       ],
+       [
+        "pink",
+        0.003
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://www.sneakersnstuff.com/cdn/shop/files/D1GA2511-01_01.jpg?v=1791812422",
+     "style": "running shoe, mesh upper, white, silver accents",
+     "title": "Mizuno Wave Prophecy LS Sport - D1GA2511-01 | SNS - SNEAKERSNSTUFF",
+     "phash": "bf93c06c3b938469",
+     "kind": "white|low|runner|mesh",
+     "cand": "e8308f1b7734",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "runner",
+       "material": "mesh"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.384,
+      "colours": [
+       [
+        "white",
+        0.658
+       ],
+       [
+        "grey",
+        0.265
+       ],
+       [
+        "black",
+        0.062
+       ],
+       [
+        "brown",
+        0.01
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    }
+   ],
+   "reference": 7
+  }
+ ],
+ "self_review": {
+  "rounds": 24,
+  "relaxed": [],
+  "levels": {
+   "complete": "as planned",
+   "side_view": "as required",
+   "group_difference": "every pair >= 2",
+   "near_duplicates": "cosine < 0.95",
+   "separation": "all 5 per group",
+   "sources": "<= 2 per site",
+   "intruder": "each judge >= 2 of 3",
+   "holistic": "no agreed issue"
+  }
+ }
+}

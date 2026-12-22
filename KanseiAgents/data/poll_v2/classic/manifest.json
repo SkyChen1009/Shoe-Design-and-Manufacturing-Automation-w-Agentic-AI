@@ -1,0 +1,2067 @@
+{
+ "root": "classic",
+ "generation": "v2-20261222-1340",
+ "built_by": "reference-set (agents/translator/reference_set.py)",
+ "anchors": {
+  "strong": "52f153e7ac92",
+  "borderline": "10ed5bb79a2a",
+  "not": "anchor_ce9b22ecc84724289bb64e23e1442d383c1735cd.png",
+  "not_source": "fashionable/set3/p2.png"
+ },
+ "taxonomy": {
+  "version": 1,
+  "shape": {
+   "court": "court / tennis: flat thin cupsole, low profile, clean upper with few overlays, round toe",
+   "runner": "runner: wedge midsole higher at the heel, streamlined toe, layered overlays (nylon, suede, mesh)",
+   "basketball": "basketball: thick cupsole, padded collar, usually mid or high, maybe a strap",
+   "skate": "skate: wide, puffy tongue and padded collar, flat vulcanised or cup sole, reinforced toe",
+   "chunky": "chunky / dad: stacked thick midsole, many layered panels, heavy overall",
+   "plimsoll": "canvas plimsoll: canvas upper, vulcanised rubber sole with foxing, often a rubber toe cap",
+   "slip-on": "slip-on: no laces, elastic gores or a stretch upper"
+  },
+  "material": {
+   "smooth leather": "smooth or finely grained leather, coated leather included",
+   "suede": "suede / nubuck: napped leather, soft look, no shine",
+   "canvas": "canvas / textile: a woven cloth whose weave can be seen",
+   "mesh": "mesh / knit: open holes or a knitted structure",
+   "synthetic": "synthetic / patent: glossy patent, plastic-looking synthetic, TPU overlays"
+  },
+  "added": []
+ },
+ "notes": [
+  "group 1 has 8 reference photos (target 10; no more members of other models, unlike enough and within the site cap)",
+  "group 2 has 5 reference photos (target 10; no more members of other models, unlike enough and within the site cap)",
+  "group 3 has 5 reference photos (target 10; no more members of other models, unlike enough and within the site cap)",
+  "group 4 has 6 reference photos (target 10; no more members of other models, unlike enough and within the site cap)",
+  "group 5 has 6 reference photos (target 10; no more members of other models, unlike enough and within the site cap)"
+ ],
+ "sets": [
+  {
+   "n": 1,
+   "dir": "set1",
+   "created": "2026-12-22 13:40",
+   "queries": [
+    "Keds Champion white canvas sneaker single shoe",
+    "Vans Authentic white canvas low sneaker side view",
+    "classic white low leather sneaker",
+    "white canvas low top sneaker side view",
+    "white low top canvas sneaker product photo"
+   ],
+   "kinds": [
+    "white|low|plimsoll|canvas"
+   ],
+   "group": {
+    "colour": "white",
+    "cut": "low",
+    "shape": "plimsoll",
+    "material": "canvas"
+   },
+   "vendi": 2.672,
+   "approved": null,
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://huckberry.imgix.net/spree/products/816535/original/96368_LUCA_Canvas_Sneaker_White_01_Product_on_White.jpg?auto=format%2C%20compress&crop=top&fit=fill&cs=tinysrgb&ar=4%3A5&fill=solid&fill-color=FFFFFF&ixlib=react-9.8.1",
+     "style": "casual sneaker, white canvas, gum sole, low-top",
+     "title": "Canvas Sneaker",
+     "phash": "bbc5c43a95e54a94",
+     "kind": "white|low|plimsoll|canvas",
+     "cand": "a5007d704cc8",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "low",
+      "cut_ratio": 0.305,
+      "colours": [
+       [
+        "white",
+        0.663
+       ],
+       [
+        "brown",
+        0.235
+       ],
+       [
+        "grey",
+        0.052
+       ],
+       [
+        "pink",
+        0.028
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://images.journeys.com/images/products/1_893865_FS_ALT5.JPG",
+     "style": "white canvas sneaker, low-top, casual, lace-up",
+     "title": "Vans Authentic Shoes (White)",
+     "phash": "af906b3ec02b946b",
+     "kind": "white|low|plimsoll|canvas",
+     "cand": "4f067a78f182",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "low",
+      "cut_ratio": 0.325,
+      "colours": [
+       [
+        "white",
+        0.986
+       ],
+       [
+        "grey",
+        0.01
+       ],
+       [
+        "pink",
+        0.003
+       ],
+       [
+        "black",
+        0.001
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "court",
+            "to": "plimsoll",
+            "feature": "canvas upper and vulcanised rubber sole"
+           }
+          },
+          "answers": {
+           "gpt": "plimsoll",
+           "claude": "plimsoll"
+          }
+         }
+        ],
+        "agreed": "plimsoll"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "canvas",
+            "feature": "woven texture visible on the upper"
+           }
+          },
+          "answers": {
+           "gpt": "canvas",
+           "claude": "canvas"
+          }
+         }
+        ],
+        "agreed": "canvas"
+       }
+      }
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://assets.designerbrands.com/match/Site_Name/52939_100_ss_01/",
+     "style": "casual, low-top, canvas, white, lace-up",
+     "title": "Champion Sneaker White",
+     "phash": "ae9069966c9ee19a",
+     "kind": "white|low|plimsoll|canvas",
+     "cand": "b552919fc28f",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.485,
+      "colours": [
+       [
+        "white",
+        0.932
+       ],
+       [
+        "grey",
+        0.038
+       ],
+       [
+        "blue",
+        0.015
+       ],
+       [
+        "pink",
+        0.007
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://besnard.co/cdn/shop/files/Besnard_DoekShoes_EcruOxfordSneaker_4.jpg?v=1746538997",
+     "style": "canvas sneakers, low-top, beige, casual, lace-up",
+     "title": "Ecru Canvas Sneakers | Japanese Sneakers by Doek | Besnard",
+     "phash": "f262859d7a62c49d",
+     "kind": "white|low|plimsoll|canvas",
+     "cand": "71cd513f86ed",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.392,
+      "colours": [
+       [
+        "white",
+        0.716
+       ],
+       [
+        "brown",
+        0.112
+       ],
+       [
+        "grey",
+        0.109
+       ],
+       [
+        "pink",
+        0.061
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 3
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://nothingnew.com/cdn/shop/files/1024x1024-Unisex-LowTop-OffWhite-051623-3.4_ffa5e9da-2925-4c49-a001-c7152354a210_1024x1024.jpg?v=1685979355",
+     "style": "low-top, canvas, white, casual, lace-up",
+     "title": "Men's Classic Low Top | Off-White, 9.5",
+     "phash": "bf97c0490fb570c2",
+     "kind": "white|low|plimsoll|canvas",
+     "cand": "1cfe548e4049",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.424,
+      "colours": [
+       [
+        "white",
+        0.929
+       ],
+       [
+        "grey",
+        0.066
+       ],
+       [
+        "black",
+        0.005
+       ],
+       [
+        "green",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 4
+      },
+      "debates": {
+       "view": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "yes",
+            "to": "no",
+            "feature": "toe-front angle"
+           },
+           "claude": {
+            "from": "no",
+            "to": "yes",
+            "feature": "The near shoe's outer side panel and sidewall are visible in one continuous run from the heel tab to the toe cap."
+           }
+          },
+          "answers": {
+           "gpt": "no",
+           "claude": "yes"
+          }
+         },
+         {
+          "round": 2,
+          "flips": {
+           "gpt": {
+            "from": "no",
+            "to": "yes",
+            "feature": "side of the upper is clearly visible"
+           }
+          },
+          "answers": {
+           "gpt": "yes",
+           "claude": "yes"
+          }
+         }
+        ],
+        "agreed": "yes"
+       }
+      }
+     }
+    }
+   ],
+   "reference": 8
+  },
+  {
+   "n": 2,
+   "dir": "set2",
+   "created": "2026-12-22 13:40",
+   "queries": [
+    "Converse Chuck Taylor All Star black canvas high top side view",
+    "black canvas high top sneaker side view",
+    "black canvas high top sneaker single shoe side view",
+    "classic black high-top plimsoll sneaker"
+   ],
+   "kinds": [
+    "black|high|plimsoll|canvas"
+   ],
+   "group": {
+    "colour": "black",
+    "cut": "high",
+    "shape": "plimsoll",
+    "material": "canvas"
+   },
+   "vendi": 2.339,
+   "approved": null,
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://m.media-amazon.com/images/I/71LACWqVmKL._AC_UY900_.jpg",
+     "style": "high-top, canvas, black, white accents, casual",
+     "title": "Amazon.com | ZGR Men's High Top Canvas Sneakers Lace Up Classic Walking Shoes  Black US7 | Breathable canvas upper,non-s",
+     "phash": "ea4a96b4cdd33489",
+     "kind": "black|high|plimsoll|canvas",
+     "cand": "30c6ba74402a",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "high",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.884,
+      "colours": [
+       [
+        "black",
+        0.589
+       ],
+       [
+        "white",
+        0.366
+       ],
+       [
+        "grey",
+        0.045
+       ],
+       [
+        "pink",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "court",
+            "to": "plimsoll",
+            "feature": "canvas upper and rubber toe cap"
+           }
+          },
+          "answers": {
+           "gpt": "plimsoll",
+           "claude": "plimsoll"
+          }
+         }
+        ],
+        "agreed": "plimsoll"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "canvas",
+            "feature": "black woven canvas upper"
+           }
+          },
+          "answers": {
+           "gpt": "canvas",
+           "claude": "canvas"
+          }
+         }
+        ],
+        "agreed": "canvas"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "low",
+            "to": "high",
+            "feature": "height of the collar"
+           }
+          },
+          "answers": {
+           "gpt": "high",
+           "claude": "high"
+          }
+         }
+        ],
+        "agreed": "high"
+       }
+      }
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://static.nike.com/a/images/t_PDP_1728_v1/f_auto,q_auto:eco,u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/e528a352-f591-405d-97db-5e1c5ceebabd/CTAS+LIFT+PLATFORM+CANVAS+HI.png",
+     "style": "high-top, canvas, black, white sole, casual",
+     "title": "Converse Chuck Taylor All Star Lift Women's Platform High-Top Sneakers, Size: 9.5, Black White",
+     "phash": "eacd95326acd9930",
+     "kind": "black|high|plimsoll|canvas",
+     "cand": "084113faf537",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "high",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.643,
+      "colours": [
+       [
+        "black",
+        0.844
+       ],
+       [
+        "white",
+        0.091
+       ],
+       [
+        "grey",
+        0.064
+       ],
+       [
+        "blue",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "court",
+            "to": "chunky",
+            "feature": "stacked thick midsole"
+           },
+           "claude": {
+            "from": "other",
+            "to": "plimsoll",
+            "feature": "Canvas upper with vulcanised white rubber foxing, rubber toe cap, and white laces with metal eyelets"
+           }
+          },
+          "answers": {
+           "gpt": "chunky",
+           "claude": "plimsoll"
+          }
+         },
+         {
+          "round": 2,
+          "flips": {
+           "gpt": {
+            "from": "chunky",
+            "to": "plimsoll",
+            "feature": "canvas upper and rubber toe cap"
+           }
+          },
+          "answers": {
+           "gpt": "plimsoll",
+           "claude": "plimsoll"
+          }
+         }
+        ],
+        "agreed": "plimsoll"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "canvas",
+            "feature": "woven texture visible on upper"
+           }
+          },
+          "answers": {
+           "gpt": "canvas",
+           "claude": "canvas"
+          }
+         }
+        ],
+        "agreed": "canvas"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "low",
+            "to": "high",
+            "feature": "tall collar"
+           }
+          },
+          "answers": {
+           "gpt": "high",
+           "claude": "high"
+          }
+         }
+        ],
+        "agreed": "high"
+       }
+      }
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://pfflyers.com/cdn/shop/files/AA26C1BK_000.jpg?v=1786562576&width=1946",
+     "style": "high-top, canvas, black, casual, lace-up",
+     "title": "All-American High-Top Black",
+     "phash": "bf9cc063b7190cac",
+     "kind": "black|high|plimsoll|canvas",
+     "cand": "478829aeab96",
+     "evidence": {
+      "typicality": {
+       "gpt": "anchor",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "high",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.567,
+      "colours": [
+       [
+        "black",
+        0.967
+       ],
+       [
+        "grey",
+        0.024
+       ],
+       [
+        "white",
+        0.009
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "court",
+            "to": "plimsoll",
+            "feature": "canvas upper and rubber toe cap"
+           }
+          },
+          "answers": {
+           "gpt": "plimsoll",
+           "claude": "plimsoll"
+          }
+         }
+        ],
+        "agreed": "plimsoll"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "canvas",
+            "feature": "black woven texture"
+           }
+          },
+          "answers": {
+           "gpt": "canvas",
+           "claude": "canvas"
+          }
+         }
+        ],
+        "agreed": "canvas"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "low",
+            "to": "high",
+            "feature": "ankle coverage"
+           }
+          },
+          "answers": {
+           "gpt": "high",
+           "claude": "high"
+          }
+         }
+        ],
+        "agreed": "high"
+       },
+       "typicality": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": 1,
+            "to": 2,
+            "feature": "High-top silhouette and round toe cap",
+            "was_stable": true
+           }
+          },
+          "answers": {
+           "gpt": 2,
+           "claude": 2
+          }
+         }
+        ],
+        "agreed": 2
+       }
+      }
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://pfflyers.com/cdn/shop/files/C24HC1BS_045_b4634509-0c69-4864-bf5e-04ac150ff1d8.jpg?v=1781187903&width=1946",
+     "style": "high-top, canvas, black, white sole, casual",
+     "title": "PF Flyers Women's Center High-Top Sneaker - Blue - High-Top Sneakers - 7",
+     "phash": "bd38c0e627d2932d",
+     "kind": "black|high|plimsoll|canvas",
+     "cand": "8fd9b701e601",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "high",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.63,
+      "colours": [
+       [
+        "black",
+        0.805
+       ],
+       [
+        "white",
+        0.168
+       ],
+       [
+        "grey",
+        0.026
+       ],
+       [
+        "brown",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "court",
+            "to": "plimsoll",
+            "feature": "canvas upper and rubber toe cap"
+           }
+          },
+          "answers": {
+           "gpt": "plimsoll",
+           "claude": "plimsoll"
+          }
+         }
+        ],
+        "agreed": "plimsoll"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "canvas",
+            "feature": "black woven canvas upper"
+           }
+          },
+          "answers": {
+           "gpt": "canvas",
+           "claude": "canvas"
+          }
+         }
+        ],
+        "agreed": "canvas"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "low",
+            "to": "mid",
+            "feature": "height of the collar"
+           },
+           "claude": {
+            "from": "mid",
+            "to": "high",
+            "feature": "Collar extends above the ankle bone with lace eyelets running high up the shaft"
+           }
+          },
+          "answers": {
+           "gpt": "mid",
+           "claude": "high"
+          }
+         },
+         {
+          "round": 2,
+          "flips": {
+           "gpt": {
+            "from": "mid",
+            "to": "high",
+            "feature": "tall padded collar"
+           }
+          },
+          "answers": {
+           "gpt": "high",
+           "claude": "high"
+          }
+         }
+        ],
+        "agreed": "high"
+       }
+      }
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://nothingnew.com/cdn/shop/products/1024x1024-NothingNew-HighTop-JetBlack-031122-3.4_1024x1024.jpg?v=1647966444",
+     "style": "high-top, black canvas, rubber sole, lace-up",
+     "title": "Nothing New Men's Sneaker High Top Black, 11.5",
+     "phash": "bf91c0688eb51bc9",
+     "kind": "black|high|plimsoll|canvas",
+     "cand": "1ba05754c64a",
+     "evidence": {
+      "typicality": {
+       "gpt": "anchor",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "high",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.587,
+      "colours": [
+       [
+        "black",
+        0.969
+       ],
+       [
+        "grey",
+        0.017
+       ],
+       [
+        "white",
+        0.014
+       ],
+       [
+        "blue",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "court",
+            "to": "plimsoll",
+            "feature": "canvas upper and vulcanised rubber sole"
+           }
+          },
+          "answers": {
+           "gpt": "plimsoll",
+           "claude": "plimsoll"
+          }
+         }
+        ],
+        "agreed": "plimsoll"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "canvas",
+            "feature": "black woven canvas upper"
+           }
+          },
+          "answers": {
+           "gpt": "canvas",
+           "claude": "canvas"
+          }
+         }
+        ],
+        "agreed": "canvas"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "low",
+            "to": "high",
+            "feature": "the height of the sneaker covers the ankle"
+           }
+          },
+          "answers": {
+           "gpt": "high",
+           "claude": "high"
+          }
+         }
+        ],
+        "agreed": "high"
+       },
+       "typicality": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {},
+          "answers": {
+           "gpt": 1,
+           "claude": 2
+          }
+         },
+         {
+          "round": 2,
+          "flips": {
+           "gpt": {
+            "from": 1,
+            "to": 2,
+            "feature": "High-top silhouette",
+            "was_stable": true
+           }
+          },
+          "answers": {
+           "gpt": 2,
+           "claude": 2
+          }
+         }
+        ],
+        "agreed": 2
+       }
+      }
+     }
+    }
+   ],
+   "reference": 5
+  },
+  {
+   "n": 3,
+   "dir": "set3",
+   "created": "2026-12-22 13:40",
+   "queries": [
+    "Superga 2750 red canvas sneaker",
+    "Vans Authentic red canvas sneaker",
+    "red low top canvas sneaker",
+    "red low top canvas sneaker classic"
+   ],
+   "kinds": [
+    "red|low|plimsoll|canvas"
+   ],
+   "group": {
+    "colour": "red",
+    "cut": "low",
+    "shape": "plimsoll",
+    "material": "canvas"
+   },
+   "vendi": 2.374,
+   "approved": null,
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://nothingnew.com/cdn/shop/products/1024x1024-NothingNew-LowTop-Red_White-031122-3.4_1024x1024.jpg?v=1647971667",
+     "style": "casual, low-top, canvas, red, white sole",
+     "title": "Nothing New Men's Sneaker Low Top Red, 9",
+     "phash": "bf96c0483f27d2d0",
+     "kind": "red|low|plimsoll|canvas",
+     "cand": "9ab9f20f6f8b",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "red",
+       "cut": "low",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.435,
+      "colours": [
+       [
+        "red",
+        0.68
+       ],
+       [
+        "white",
+        0.255
+       ],
+       [
+        "black",
+        0.022
+       ],
+       [
+        "grey",
+        0.016
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "court",
+            "to": "plimsoll",
+            "feature": "canvas upper with rubber toe cap"
+           }
+          },
+          "answers": {
+           "gpt": "plimsoll",
+           "claude": "plimsoll"
+          }
+         }
+        ],
+        "agreed": "plimsoll"
+       }
+      }
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://target.scene7.com/is/image/Target/GUEST_277a822e-e3ba-48c5-9940-a70469cf5428?wid=384&qlt=80",
+     "style": "canvas sneaker, low-top, red, white laces",
+     "title": "Men's Canvas Sneakers Classic Lace Up Fashion Casual Shoes, Red-7",
+     "phash": "eaca91b5644ac33e",
+     "kind": "red|low|plimsoll|canvas",
+     "cand": "7c0ef23b371d",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "red",
+       "cut": "low",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.522,
+      "colours": [
+       [
+        "red",
+        0.469
+       ],
+       [
+        "white",
+        0.314
+       ],
+       [
+        "green",
+        0.126
+       ],
+       [
+        "pink",
+        0.03
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "court",
+            "to": "plimsoll",
+            "feature": "canvas upper and vulcanised rubber sole"
+           }
+          },
+          "answers": {
+           "gpt": "plimsoll",
+           "claude": "plimsoll"
+          }
+         }
+        ],
+        "agreed": "plimsoll"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "canvas",
+            "feature": "red woven canvas upper"
+           }
+          },
+          "answers": {
+           "gpt": "canvas",
+           "claude": "canvas"
+          }
+         }
+        ],
+        "agreed": "canvas"
+       }
+      }
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://m.media-amazon.com/images/I/71lgVbOWuwL._AC_UY1000_.jpg",
+     "style": "canvas sneaker, low-top, red, white laces, casual",
+     "title": "Amazon.com | Converse Unisex Adult Chuck Taylor All Star Low Top, Red, 9.5  | Fashion Sneakers",
+     "phash": "eac99dc038cca56e",
+     "kind": "red|low|plimsoll|canvas",
+     "cand": "fb0752878ae8",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "red",
+       "cut": "low",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.552,
+      "colours": [
+       [
+        "red",
+        0.499
+       ],
+       [
+        "white",
+        0.306
+       ],
+       [
+        "pink",
+        0.074
+       ],
+       [
+        "grey",
+        0.053
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "court",
+            "to": "plimsoll",
+            "feature": "canvas upper and rubber toe cap"
+           }
+          },
+          "answers": {
+           "gpt": "plimsoll",
+           "claude": "plimsoll"
+          }
+         }
+        ],
+        "agreed": "plimsoll"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "canvas",
+            "feature": "red woven canvas upper"
+           }
+          },
+          "answers": {
+           "gpt": "canvas",
+           "claude": "canvas"
+          }
+         }
+        ],
+        "agreed": "canvas"
+       }
+      }
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://images.journeys.com/images/products/1_68935_FS.JPG",
+     "style": "canvas sneaker, low-top, red, white sole",
+     "title": "Vans Authentic Skate Shoe - Red",
+     "phash": "bfc0683fc03c97c8",
+     "kind": "red|low|plimsoll|canvas",
+     "cand": "0accf873518d",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "red",
+       "cut": "low",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "low",
+      "cut_ratio": 0.315,
+      "colours": [
+       [
+        "red",
+        0.717
+       ],
+       [
+        "white",
+        0.198
+       ],
+       [
+        "pink",
+        0.081
+       ],
+       [
+        "grey",
+        0.003
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "court",
+            "to": "plimsoll",
+            "feature": "canvas upper and vulcanised rubber sole"
+           }
+          },
+          "answers": {
+           "gpt": "plimsoll",
+           "claude": "plimsoll"
+          }
+         }
+        ],
+        "agreed": "plimsoll"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "canvas",
+            "feature": "red woven canvas upper"
+           }
+          },
+          "answers": {
+           "gpt": "canvas",
+           "claude": "canvas"
+          }
+         }
+        ],
+        "agreed": "canvas"
+       }
+      }
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://www.superga.com/cdn/shop/files/XBS0005P0___975_d927427d-2e9e-4562-a1ea-c492013a4167.jpg?v=1794847830&width=1080",
+     "style": "red canvas sneakers, low-top, lace-up, casual",
+     "title": "Red kids' cotton low-top sneakers 2750 BABY CLASSIC | Superga",
+     "phash": "b4cbc934c6cb3ca2",
+     "kind": "red|low|plimsoll|canvas",
+     "cand": "59c3aead84da",
+     "evidence": {
+      "typicality": {
+       "gpt": "anchor",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "red",
+       "cut": "low",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.592,
+      "colours": [
+       [
+        "red",
+        0.755
+       ],
+       [
+        "white",
+        0.196
+       ],
+       [
+        "pink",
+        0.03
+       ],
+       [
+        "brown",
+        0.009
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {
+       "typicality": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": 1,
+            "to": 2,
+            "feature": "Red canvas upper with cream rubber sole",
+            "was_stable": true
+           }
+          },
+          "answers": {
+           "gpt": 2,
+           "claude": 2
+          }
+         }
+        ],
+        "agreed": 2
+       },
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "court",
+            "to": "plimsoll",
+            "feature": "canvas upper and vulcanised rubber sole"
+           }
+          },
+          "answers": {
+           "gpt": "plimsoll",
+           "claude": "plimsoll"
+          }
+         }
+        ],
+        "agreed": "plimsoll"
+       }
+      }
+     }
+    }
+   ],
+   "reference": 5
+  },
+  {
+   "n": 4,
+   "dir": "set4",
+   "created": "2026-12-22 13:40",
+   "queries": [
+    "Adidas Campus black suede",
+    "Adidas Samba black suede sneaker side view",
+    "Nike Court Vision black leather low sneaker",
+    "Reebok Club C black suede",
+    "black suede low top sneaker side view"
+   ],
+   "kinds": [
+    "black|low|court|suede"
+   ],
+   "group": {
+    "colour": "black",
+    "cut": "low",
+    "shape": "court",
+    "material": "suede"
+   },
+   "vendi": 2.644,
+   "approved": null,
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://www.shopwss.com/cdn/shop/files/39978107_5.jpg?v=1780955381&width=320",
+     "style": "black suede, low-top, casual sneaker, classic silhouette",
+     "title": "Puma Suede Classic | Men's | Black/Black | ShopWSS",
+     "phash": "ea95956ac4953be0",
+     "kind": "black|low|court|suede",
+     "cand": "5664ccee1922",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "court",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.369,
+      "colours": [
+       [
+        "black",
+        0.924
+       ],
+       [
+        "grey",
+        0.048
+       ],
+       [
+        "white",
+        0.027
+       ],
+       [
+        "blue",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "suede",
+            "feature": "napped texture"
+           }
+          },
+          "answers": {
+           "gpt": "suede",
+           "claude": "suede"
+          }
+         }
+        ],
+        "agreed": "suede"
+       }
+      }
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://assets.adidas.com/images/w_600,f_auto,q_auto/b96b1eac2f1c435792ccb51629220f9c_9366/Campus_00s_Shoes_Black_JP9163_00_plp_standard.jpg",
+     "style": "black suede, white stripes, low-top, casual sneaker",
+     "title": "adidas Campus 00s Sneakers - Black | Free Shipping with adiClub",
+     "phash": "bbc06e33c03cf349",
+     "kind": "black|low|court|suede",
+     "cand": "8b948ccdfe35",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "court",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.377,
+      "colours": [
+       [
+        "black",
+        0.605
+       ],
+       [
+        "white",
+        0.323
+       ],
+       [
+        "grey",
+        0.06
+       ],
+       [
+        "blue",
+        0.011
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://cdn.shopify.com/s/files/1/0603/3031/1875/files/2_7af4a472-b79d-4017-999f-240f39e0d6b0.png?v=1709404636",
+     "style": "black suede, low-top, casual, retro, gum sole",
+     "title": "Reebok Club C 85 Suede 'Black White' - size 6.5",
+     "phash": "be94d04b29b456da",
+     "kind": "black|low|court|suede",
+     "cand": "41839d4b08ab",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "court",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.391,
+      "colours": [
+       [
+        "black",
+        0.961
+       ],
+       [
+        "grey",
+        0.022
+       ],
+       [
+        "white",
+        0.017
+       ],
+       [
+        "brown",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://jdsports.ca/cdn/shop/files/JR0887_adidas_originals_samba_og_black__grey___gold_4.jpg?v=1757492671&width=1200",
+     "style": "black suede, low-top, casual, lace-up, retro",
+     "title": "adidas Originals Samba OG Black / Grey - Gold – JD Sports",
+     "phash": "eac5953a4a841fda",
+     "kind": "black|low|court|suede",
+     "cand": "0c2a8c9234fe",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "court",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.486,
+      "colours": [
+       [
+        "black",
+        0.945
+       ],
+       [
+        "grey",
+        0.035
+       ],
+       [
+        "white",
+        0.018
+       ],
+       [
+        "blue",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/64e7f85b-5e87-4e10-8a52-e530bf4828ea/NIKE+COURT+VISION+LO+FL.png",
+     "style": "low-top, black suede, white accents, gum sole",
+     "title": "Nike Court Vision Low FL Men's Shoes. Nike.com",
+     "phash": "ea85917be4843bd1",
+     "kind": "black|low|court|suede",
+     "cand": "eade297a967f",
+     "evidence": {
+      "typicality": {
+       "gpt": "anchor",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "court",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.427,
+      "colours": [
+       [
+        "black",
+        0.76
+       ],
+       [
+        "grey",
+        0.128
+       ],
+       [
+        "white",
+        0.088
+       ],
+       [
+        "brown",
+        0.023
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {
+       "typicality": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": 1,
+            "to": 2,
+            "feature": "Gum sole and retro court silhouette",
+            "was_stable": true
+           }
+          },
+          "answers": {
+           "gpt": 2,
+           "claude": 2
+          }
+         }
+        ],
+        "agreed": 2
+       }
+      }
+     }
+    }
+   ],
+   "reference": 6
+  },
+  {
+   "n": 5,
+   "dir": "set5",
+   "created": "2026-12-22 13:40",
+   "queries": [
+    "Adidas Stan Smith side view",
+    "Lacoste Carnaby white leather tennis sneaker side view",
+    "Reebok Club C 85 white leather"
+   ],
+   "kinds": [
+    "white|low|court|smooth leather"
+   ],
+   "group": {
+    "colour": "white",
+    "cut": "low",
+    "shape": "court",
+    "material": "smooth leather"
+   },
+   "vendi": 2.479,
+   "approved": null,
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://cdn11.bigcommerce.com/s-ppsyskcavg/images/stencil/1280w/products/77489/301679/JP9710_6__52719.1778204680.jpg?c=2",
+     "style": "white leather sneaker with green accents, low-top silhouette",
+     "title": "adidas Stan Smith Shoes - Kids - Cloud White / Cloud White / Green - 3.5",
+     "phash": "eac0953d6ae2a595",
+     "kind": "white|low|court|smooth leather",
+     "cand": "4df279bb8767",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "court",
+       "material": "smooth leather"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.452,
+      "colours": [
+       [
+        "white",
+        0.857
+       ],
+       [
+        "grey",
+        0.068
+       ],
+       [
+        "green",
+        0.066
+       ],
+       [
+        "black",
+        0.009
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://www.reebok.com/cdn/shop/files/100260673_BLT_eCom.jpg?v=1779191374&width=800",
+     "style": "classic, low-top, leather, white, casual, retro",
+     "title": "Women's Club C 85 Vintage Shoes - Reebok Chalk/Elementalpink/Gum / 9.5",
+     "phash": "b492cb2db4d36994",
+     "kind": "white|low|court|smooth leather",
+     "cand": "dd8bd8978e15",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "court",
+       "material": "smooth leather"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.464,
+      "colours": [
+       [
+        "white",
+        0.819
+       ],
+       [
+        "grey",
+        0.148
+       ],
+       [
+        "green",
+        0.022
+       ],
+       [
+        "brown",
+        0.008
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://assets.footlocker.com/is/image/FLDM/45S8321G_01?$tile500jpg$=true&fmt=png-alpha",
+     "style": "white leather sneaker, low-top, minimalistic design",
+     "title": "Lacoste Women's Carnaby Pro BL Tonal Leather Sneakers - 6.5",
+     "phash": "bb85cc4ab5a94a95",
+     "kind": "white|low|court|smooth leather",
+     "cand": "e22ab42850be",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "court",
+       "material": "smooth leather"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.406,
+      "colours": [
+       [
+        "white",
+        0.965
+       ],
+       [
+        "grey",
+        0.025
+       ],
+       [
+        "green",
+        0.007
+       ],
+       [
+        "black",
+        0.001
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://slimages.macysassets.com/is/image/MCY/products/1/optimized/38631171_fpx.tif",
+     "style": "white leather sneaker, low-top, casual, minimalistic design",
+     "title": "Lacoste Men's Powercourt Leather Sneakers - 11.5",
+     "phash": "8390fc7e0381f87e",
+     "kind": "white|low|court|smooth leather",
+     "cand": "3603b151ad97",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "court",
+       "material": "smooth leather"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.35,
+      "colours": [
+       [
+        "white",
+        0.938
+       ],
+       [
+        "blue",
+        0.024
+       ],
+       [
+        "grey",
+        0.018
+       ],
+       [
+        "black",
+        0.014
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://m.media-amazon.com/images/I/51VX5aVMpRL.jpg",
+     "style": "white leather, low-top, casual, lace-up, minimalistic",
+     "title": "Amazon.com: Lacoste Men's Carnaby Cup Leather Sneakers",
+     "phash": "bc93c36c1ac76998",
+     "kind": "white|low|court|smooth leather",
+     "cand": "aef688019fe5",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "court",
+       "material": "smooth leather"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.405,
+      "colours": [
+       [
+        "white",
+        0.848
+       ],
+       [
+        "grey",
+        0.134
+       ],
+       [
+        "blue",
+        0.008
+       ],
+       [
+        "green",
+        0.007
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {}
+     }
+    }
+   ],
+   "reference": 6
+  }
+ ],
+ "self_review": {
+  "rounds": 72,
+  "relaxed": [
+   {
+    "check": "group_difference",
+    "from": "every pair >= 2",
+    "to": "one pair may differ in 1",
+    "deviation": "one pair of groups differs in a single attribute; that pair is the intruder test's hardest case",
+    "because": "the task shows the supply for it is used up",
+    "agent_reason": "Group 5 grey|low|runner|suede has only 4 models after many pools; no combo with 5+ models keeps the 2-difference rule. Allow one pair to differ in one attribute (grey|low|court|suede, 12 photos).",
+    "time": "2026-12-22 12:44:43"
+   },
+   {
+    "check": "separation",
+    "from": "all 5 per group",
+    "to": "4 of 5 per group",
+    "deviation": "one photo per group may sit nearer another group",
+    "because": "3 fix attempts without progress",
+    "agent_reason": "Budget nearly spent (~US$0.59 left); group 5 white leather court sits near white canvas group, repeated fixes across runs gave no progress and no top-up is affordable.",
+    "time": "2026-12-22 13:03:33"
+   }
+  ],
+  "levels": {
+   "complete": "as planned",
+   "side_view": "as required",
+   "group_difference": "one pair may differ in 1",
+   "near_duplicates": "cosine < 0.95",
+   "separation": "4 of 5 per group",
+   "sources": "<= 2 per site",
+   "intruder": "each judge >= 2 of 3",
+   "holistic": "no agreed issue"
+  }
+ }
+}

@@ -1,0 +1,67 @@
+{
+  "id": "e12ef17cd1",
+  "root": "sporty",
+  "poll_version": 3,
+  "positives": [
+    "3:p3",
+    "3:p4",
+    "3:p5"
+  ],
+  "negatives": [
+    "3:p1",
+    "1:p1",
+    "2:p1",
+    "3:p2",
+    "1:p2"
+  ],
+  "notes": {},
+  "sets_seen": [
+    1,
+    2,
+    3
+  ],
+  "means": [
+    "high-top or mid-top basketball silhouette",
+    "predominantly black matte synthetic leather upper",
+    "classic court basketball look with padded collar",
+    "contrasting white or light grey cushioned sole",
+    "subtle accents like red piping or white logo details",
+    "structured, supportive athletic build"
+  ],
+  "not_means": [
+    "low-top running shoes",
+    "navy or blue knit mesh uppers",
+    "neon or pastel colour accents",
+    "glossy patent leather finish",
+    "all-black tonal low-profile sneakers",
+    "retro caged or sculpted statement designs"
+  ],
+  "queries": {
+    "breathable": [
+      "breathable black high-top basketball sneaker",
+      "black synthetic high-top shoe breathable perforations",
+      "breathable mesh panel black basketball shoe"
+    ],
+    "modern": [
+      "modern black high-top basketball sneaker",
+      "modern black synthetic court shoe white sole",
+      "black high-top sneaker modern design red accents"
+    ],
+    "bold": [
+      "bold black high-top basketball sneaker red accents",
+      "bold contrast black white basketball shoe",
+      "black high-top shoe bold white logo"
+    ],
+    "grippy": [
+      "grippy herringbone sole black basketball sneaker",
+      "black high-top shoe grippy rubber outsole",
+      "grippy court traction black high-top sneaker"
+    ],
+    "springy": [
+      "springy cushioned black high-top basketball sneaker",
+      "black basketball shoe springy white midsole",
+      "springy bouncy sole black high-top shoe"
+    ]
+  },
+  "created": "2026-12-23 01:56"
+}

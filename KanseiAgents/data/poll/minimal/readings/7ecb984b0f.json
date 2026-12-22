@@ -1,0 +1,65 @@
+{
+  "id": "7ecb984b0f",
+  "root": "minimal",
+  "poll_version": 5,
+  "positives": [
+    "5:p3"
+  ],
+  "negatives": [
+    "5:p1",
+    "1:p1",
+    "2:p1",
+    "3:p1",
+    "4:p1"
+  ],
+  "notes": {},
+  "sets_seen": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "means": [
+    "all-white monochrome, same colour upper and sole",
+    "classic laceless slip-on with elastic side gores",
+    "simple canvas or smooth matte fabric upper",
+    "low, flat, even vulcanized-style sole",
+    "plain, clean, unbranded surfaces with minimal stitching"
+  ],
+  "not_means": [
+    "chunky platform or thick stacked soles",
+    "laces or lace-up sneaker styling",
+    "suede, nubuck or textured napped materials",
+    "dark, grey or beige colours",
+    "contrast soles such as gum or white-on-black"
+  ],
+  "queries": {
+    "flexible": [
+      "flexible white canvas slip-on sneaker",
+      "white slip-on shoe flexible flat sole",
+      "flexible low profile white slip-on sneaker"
+    ],
+    "smooth": [
+      "smooth white canvas slip-on sneaker",
+      "all white smooth slip-on shoe",
+      "smooth monochrome white slip-on sneaker"
+    ],
+    "sleek": [
+      "sleek all white slip-on sneaker",
+      "sleek white canvas laceless shoe",
+      "sleek low profile white slip-on sneaker"
+    ],
+    "streamlined": [
+      "streamlined white slip-on canvas sneaker",
+      "streamlined all white laceless shoe",
+      "streamlined low white slip-on sneaker"
+    ],
+    "light": [
+      "light white canvas slip-on sneaker",
+      "lightweight all white slip-on shoe",
+      "light low profile white slip-on sneaker"
+    ]
+  },
+  "created": "2026-12-23 01:34"
+}

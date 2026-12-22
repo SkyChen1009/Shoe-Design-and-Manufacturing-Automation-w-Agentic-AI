@@ -1,0 +1,60 @@
+{
+  "id": "51dbfa1f70",
+  "root": "sporty",
+  "poll_version": 1,
+  "positives": [
+    "1:p1",
+    "1:p2",
+    "1:p3"
+  ],
+  "negatives": [
+    "1:p4",
+    "1:p5"
+  ],
+  "notes": {},
+  "sets_seen": [
+    1
+  ],
+  "means": [
+    "deep navy / dark blue base with contrasting accent colour",
+    "knit or engineered mesh upper with visible texture pattern",
+    "chunky, thick cushioned midsole with sculpted sidewall",
+    "streamlined modern running silhouette",
+    "tonal two-colour look (navy + one pop accent)"
+  ],
+  "not_means": [
+    "bright royal blue or flat single-tone colourways",
+    "soft pastel teal / light blue all-over look",
+    "traditional slimmer midsole running shoe",
+    "busy multi-colour gradient graphics",
+    "plain smooth mesh with large logo overlays"
+  ],
+  "queries": {
+    "breathable": [
+      "breathable navy knit mesh running shoe",
+      "breathable engineered mesh navy sneaker",
+      "breathable dark blue running sneaker"
+    ],
+    "modern": [
+      "modern navy knit running shoe",
+      "modern chunky midsole navy sneaker",
+      "modern dark blue knit sneaker"
+    ],
+    "bold": [
+      "bold navy neon accent sneaker",
+      "bold dark blue contrast running shoe",
+      "bold navy yellow accent running shoe"
+    ],
+    "grippy": [
+      "grippy outsole navy running shoe",
+      "grippy rubber sole navy knit sneaker",
+      "grippy traction dark blue running sneaker"
+    ],
+    "springy": [
+      "springy thick foam navy running shoe",
+      "springy cushioned midsole navy sneaker",
+      "springy max cushion dark blue sneaker"
+    ]
+  },
+  "created": "2026-12-23 01:47"
+}

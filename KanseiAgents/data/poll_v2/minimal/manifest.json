@@ -1,0 +1,1849 @@
+{
+ "root": "minimal",
+ "generation": "v2-20261222-1224",
+ "built_by": "reference-set (agents/translator/reference_set.py)",
+ "anchors": {
+  "strong": "3ca468d49a3e",
+  "borderline": "7165e75ecec3",
+  "not": "anchor_6577f22b430da0fa360cf9bfe69e520d61e8a3b4.png",
+  "not_source": "retro/set1/p2.png"
+ },
+ "taxonomy": {
+  "version": 1,
+  "shape": {
+   "court": "court / tennis: flat thin cupsole, low profile, clean upper with few overlays, round toe",
+   "runner": "runner: wedge midsole higher at the heel, streamlined toe, layered overlays (nylon, suede, mesh)",
+   "basketball": "basketball: thick cupsole, padded collar, usually mid or high, maybe a strap",
+   "skate": "skate: wide, puffy tongue and padded collar, flat vulcanised or cup sole, reinforced toe",
+   "chunky": "chunky / dad: stacked thick midsole, many layered panels, heavy overall",
+   "plimsoll": "canvas plimsoll: canvas upper, vulcanised rubber sole with foxing, often a rubber toe cap",
+   "slip-on": "slip-on: no laces, elastic gores or a stretch upper"
+  },
+  "material": {
+   "smooth leather": "smooth or finely grained leather, coated leather included",
+   "suede": "suede / nubuck: napped leather, soft look, no shine",
+   "canvas": "canvas / textile: a woven cloth whose weave can be seen",
+   "mesh": "mesh / knit: open holes or a knitted structure",
+   "synthetic": "synthetic / patent: glossy patent, plastic-looking synthetic, TPU overlays"
+  },
+  "added": []
+ },
+ "notes": [
+  "group 1 has 6 reference photos (target 10; no more members of other models, unlike enough and within the site cap)",
+  "group 2 has 5 reference photos (target 10; no more members of other models, unlike enough and within the site cap)",
+  "group 3 has 5 reference photos (target 10; no more members of other models, unlike enough and within the site cap)",
+  "group 4 has 5 reference photos (target 10; no more members of other models, unlike enough and within the site cap)",
+  "group 5 has 5 reference photos (target 10; no more members of other models, unlike enough and within the site cap)"
+ ],
+ "sets": [
+  {
+   "n": 1,
+   "dir": "set1",
+   "created": "2026-12-22 12:24",
+   "queries": [
+    "Adidas Stan Smith black leather sneaker side view",
+    "Axel Arigato Clean 90 black leather sneaker",
+    "Common Projects Achilles black leather sneaker side view",
+    "black leather low top minimalist sneaker",
+    "simple black sneaker"
+   ],
+   "kinds": [
+    "black|low|court|smooth leather"
+   ],
+   "group": {
+    "colour": "black",
+    "cut": "low",
+    "shape": "court",
+    "material": "smooth leather"
+   },
+   "vendi": 2.3,
+   "approved": null,
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://origoshoes.com/cdn/shop/files/men-s-everyday-sneaker-gen-3-black-45-3_c40cd02d-9cac-4a3f-ba06-c0627e6c70ae.jpg?v=1794245853&width=900",
+     "style": "black leather sneaker, low profile, casual design",
+     "title": "The Everyday Sneaker for Men | Gen 3 in Natural Leather Black / 8.5",
+     "phash": "bfc0c02f37c0c83f",
+     "kind": "black|low|court|smooth leather",
+     "cand": "0435f2b86f1d",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "court",
+       "material": "smooth leather"
+      },
+      "cut_measured": "low",
+      "cut_ratio": 0.32,
+      "colours": [
+       [
+        "black",
+        0.745
+       ],
+       [
+        "grey",
+        0.174
+       ],
+       [
+        "white",
+        0.08
+       ],
+       [
+        "brown",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://cdnimg.brunomarc.com/thumbnail/600x600/brunomarc/product/product/2025-03-12/3141/03:11--4792db7ac1fa31b6bae63f32f5412670.jpg",
+     "style": "black leather, low-top, casual, lace-up, minimalist",
+     "title": "BRUNO MARC Men s Low Top Minimalist Sneakers",
+     "phash": "ea4685bd1bf27046",
+     "kind": "black|low|court|smooth leather",
+     "cand": "f9caf7224541",
+     "evidence": {
+      "typicality": {
+       "gpt": "anchor",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "court",
+       "material": "smooth leather"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.5,
+      "colours": [
+       [
+        "black",
+        0.809
+       ],
+       [
+        "grey",
+        0.178
+       ],
+       [
+        "white",
+        0.013
+       ],
+       [
+        "pink",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {
+       "typicality": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": 1,
+            "to": 2,
+            "feature": "All-black color and smooth leather",
+            "was_stable": true
+           }
+          },
+          "answers": {
+           "gpt": 2,
+           "claude": 2
+          }
+         }
+        ],
+        "agreed": 2
+       }
+      }
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://image-resizing.booztcdn.com/common-projects-/coj1528_cblack.webp?has_webp=1&version=9f08457f8b11bb4acfe0f4e394bbca27&size=w900",
+     "style": "black leather sneaker, low profile, minimalistic design",
+     "title": "Common Projects Original Achilles Low Sneakers (COJ1528) - Low Tops -  Boozt.com",
+     "phash": "c07abfc02e957887",
+     "kind": "black|low|court|smooth leather",
+     "cand": "6706f05f5f75",
+     "evidence": {
+      "typicality": {
+       "gpt": "anchor",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "court",
+       "material": "smooth leather"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.599,
+      "colours": [
+       [
+        "black",
+        0.907
+       ],
+       [
+        "grey",
+        0.083
+       ],
+       [
+        "white",
+        0.01
+       ],
+       [
+        "brown",
+        0.001
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {
+       "typicality": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": 1,
+            "to": 2,
+            "feature": "Monochrome black leather with a smooth clean upper.",
+            "was_stable": true
+           }
+          },
+          "answers": {
+           "gpt": 2,
+           "claude": 2
+          }
+         }
+        ],
+        "agreed": 2
+       }
+      }
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://media.occtoo.com/a5fb66f4-a21f-4b8f-97f8-f0c65eaef780/4149701c-2e34-595b-93f3-cd36cdab022a/28115_PRODUCTPAGE.png",
+     "style": "black leather sneaker, low-top, minimalistic design",
+     "title": "Clean 90 Sneaker - Black - 39",
+     "phash": "bf91c02c3e927bc1",
+     "kind": "black|low|court|smooth leather",
+     "cand": "9326c2e6e3d8",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "court",
+       "material": "smooth leather"
+      },
+      "cut_measured": "low",
+      "cut_ratio": 0.34,
+      "colours": [
+       [
+        "black",
+        0.778
+       ],
+       [
+        "white",
+        0.157
+       ],
+       [
+        "grey",
+        0.062
+       ],
+       [
+        "brown",
+        0.001
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://jp.kith.com/cdn/shop/files/AALM6376-Detail_3f10d5da-a1c0-4058-acab-5e42f626d300.jpg?v=1794988975&width=1920",
+     "style": "black leather sneaker, low-top, casual, minimalistic design",
+     "title": "Kith Classics for adidas Originals Stan Smith One Piece - Core Black – Kith  Japan",
+     "phash": "b4c3cb3c36c36d30",
+     "kind": "black|low|court|smooth leather",
+     "cand": "8cbb978cbc1e",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "court",
+       "material": "smooth leather"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.38,
+      "colours": [
+       [
+        "black",
+        0.87
+       ],
+       [
+        "white",
+        0.071
+       ],
+       [
+        "grey",
+        0.058
+       ],
+       [
+        "brown",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {}
+     }
+    }
+   ],
+   "reference": 6
+  },
+  {
+   "n": 2,
+   "dir": "set2",
+   "created": "2026-12-22 12:24",
+   "queries": [
+    "grey suede minimal sneaker",
+    "plain grey suede low sneaker product",
+    "plain light grey suede low sneaker"
+   ],
+   "kinds": [
+    "grey|low|court|suede"
+   ],
+   "group": {
+    "colour": "grey",
+    "cut": "low",
+    "shape": "court",
+    "material": "suede"
+   },
+   "vendi": 1.956,
+   "approved": null,
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://www.koio.co/cdn/shop/files/Capri-V2-mineral-2-hov.jpg?v=1779982850&width=1070",
+     "style": "casual, low-top, suede, grey, minimalist, lace-up",
+     "title": "Men's True Grey Suede Low-top Sneaker | Capri in Mineral | Koio",
+     "phash": "bc92c37c96c36934",
+     "kind": "grey|low|court|suede",
+     "cand": "3fa4b0095dc4",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "grey",
+       "cut": "low",
+       "shape": "court",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.365,
+      "colours": [
+       [
+        "grey",
+        0.922
+       ],
+       [
+        "white",
+        0.037
+       ],
+       [
+        "brown",
+        0.03
+       ],
+       [
+        "black",
+        0.011
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {},
+          "answers": {
+           "gpt": "plimsoll",
+           "claude": "court"
+          }
+         },
+         {
+          "round": 2,
+          "flips": {
+           "gpt": {
+            "from": "plimsoll",
+            "to": "court",
+            "feature": "flat thin cupsole"
+           }
+          },
+          "answers": {
+           "gpt": "court",
+           "claude": "court"
+          }
+         }
+        ],
+        "agreed": "court"
+       }
+      }
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://uniformstandard.com/cdn/shop/files/Mens_Relaxed_Sneaker_Grey_Suede_1copy.jpg?v=1754329241&width=600",
+     "style": "low-top, suede, grey, casual, minimalist",
+     "title": "Relaxed Sneaker Grey Suede UK 7 / EU41 / US 8",
+     "phash": "bfc0c03f33c02e3e",
+     "kind": "grey|low|court|suede",
+     "cand": "6046c4704d48",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "grey",
+       "cut": "low",
+       "shape": "court",
+       "material": "suede"
+      },
+      "cut_measured": "low",
+      "cut_ratio": 0.321,
+      "colours": [
+       [
+        "grey",
+        0.891
+       ],
+       [
+        "white",
+        0.1
+       ],
+       [
+        "pink",
+        0.008
+       ],
+       [
+        "black",
+        0.001
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://image.menswearhouse.com/is/image/TMW/TMW_43GN_04_AWEARNESS_KENNETH_COLE_SNEAKERS_GREY_MAIN?imPolicy=pdp-mob",
+     "style": "casual sneaker, grey suede, low profile, lace-up",
+     "title": "Awearness Kenneth Cole Plain Toe Suede Sneakers, Grey - Gray | Sneakers |  Men's Wearhouse",
+     "phash": "bf01c04e3fb5c16a",
+     "kind": "grey|low|court|suede",
+     "cand": "200c039e835f",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "grey",
+       "cut": "low",
+       "shape": "court",
+       "material": "suede"
+      },
+      "cut_measured": "low",
+      "cut_ratio": 0.342,
+      "colours": [
+       [
+        "grey",
+        0.921
+       ],
+       [
+        "white",
+        0.064
+       ],
+       [
+        "black",
+        0.015
+       ],
+       [
+        "green",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "http://fearofgod.com/cdn/shop/files/FG980-101NUB_AEROBIC_LOW-LIGHT_GREY_1.jpg?v=1772082697",
+     "style": "low-top, suede, light grey, minimalist design",
+     "title": "Suede Aerobic Low – Fear of God",
+     "phash": "bbb1c04e3fb3c148",
+     "kind": "grey|low|court|suede",
+     "cand": "c4eba6448ec6",
+     "evidence": {
+      "typicality": {
+       "gpt": "anchor",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "grey",
+       "cut": "low",
+       "shape": "court",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.351,
+      "colours": [
+       [
+        "grey",
+        0.662
+       ],
+       [
+        "white",
+        0.333
+       ],
+       [
+        "black",
+        0.004
+       ],
+       [
+        "brown",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {
+       "typicality": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": 1,
+            "to": 2,
+            "feature": "Smooth monochrome grey upper with clean lines",
+            "was_stable": true
+           }
+          },
+          "answers": {
+           "gpt": 2,
+           "claude": 2
+          }
+         }
+        ],
+        "agreed": 2
+       },
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "other",
+            "to": "chunky",
+            "feature": "stacked thick midsole"
+           }
+          },
+          "answers": {
+           "gpt": "chunky",
+           "claude": "court"
+          }
+         },
+         {
+          "round": 2,
+          "flips": {
+           "gpt": {
+            "from": "chunky",
+            "to": "court",
+            "feature": "clean upper with few overlays"
+           }
+          },
+          "answers": {
+           "gpt": "court",
+           "claude": "court"
+          }
+         }
+        ],
+        "agreed": "court"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "suede",
+            "feature": "napped texture"
+           }
+          },
+          "answers": {
+           "gpt": "suede",
+           "claude": "suede"
+          }
+         }
+        ],
+        "agreed": "suede"
+       }
+      }
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://thehouseofrare.com/cdn/shop/files/harshit20.skin-mens-sneaker-light-grey_1_49423638-ff72-4e3e-8cee-7fcbb43102d2.webp?v=1768997476",
+     "style": "casual sneaker, grey suede, low-top, minimal design",
+     "title": "Buy Skin - Light Grey Men's Perforated Seamless Suede Trainera | Rarez",
+     "phash": "e996986996396396",
+     "kind": "grey|low|court|suede",
+     "cand": "1f0c34588427",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "grey",
+       "cut": "low",
+       "shape": "court",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.361,
+      "colours": [
+       [
+        "grey",
+        0.8
+       ],
+       [
+        "white",
+        0.19
+       ],
+       [
+        "pink",
+        0.006
+       ],
+       [
+        "black",
+        0.004
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    }
+   ],
+   "reference": 5
+  },
+  {
+   "n": 3,
+   "dir": "set3",
+   "created": "2026-12-22 12:24",
+   "queries": [
+    "beige suede slip-on sneaker side view",
+    "brown tan suede low slip-on sneaker",
+    "clean beige leather minimalist sneaker",
+    "tan suede low slip-on sneaker product photo"
+   ],
+   "kinds": [
+    "brown|low|slip-on|suede"
+   ],
+   "group": {
+    "colour": "brown",
+    "cut": "low",
+    "shape": "slip-on",
+    "material": "suede"
+   },
+   "vendi": 1.747,
+   "approved": null,
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://myrqvist.com/cdn/shop/files/Alno_BN_02.jpg?v=1774893690&width=1445",
+     "style": "casual slip-on, suede material, beige color",
+     "title": "Myrqvist Alnö Monochrome II Sneakers Beige Nubuck - Size: 45",
+     "phash": "bec1c13e92c33cb4",
+     "kind": "brown|low|slip-on|suede",
+     "cand": "ec89193e30b8",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "brown",
+       "cut": "low",
+       "shape": "slip-on",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.353,
+      "colours": [
+       [
+        "brown",
+        0.626
+       ],
+       [
+        "white",
+        0.201
+       ],
+       [
+        "pink",
+        0.108
+       ],
+       [
+        "grey",
+        0.062
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "plimsoll",
+            "to": "slip-on",
+            "feature": "laceless design with elastic gores"
+           }
+          },
+          "answers": {
+           "gpt": "slip-on",
+           "claude": "slip-on"
+          }
+         }
+        ],
+        "agreed": "slip-on"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "suede",
+            "feature": "napped finish"
+           }
+          },
+          "answers": {
+           "gpt": "suede",
+           "claude": "suede"
+          }
+         }
+        ],
+        "agreed": "suede"
+       }
+      }
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "http://www.toms.com/cdn/shop/files/10023388-s.jpg?v=1784769211",
+     "style": "low-top, suede, neutral color, casual, minimalist",
+     "title": "TOMS - Mens TRVL Lite Miles Sneaker",
+     "phash": "bbc0cc3fc16c34c3",
+     "kind": "brown|low|slip-on|suede",
+     "cand": "e8063ad83cb0",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "brown",
+       "cut": "low",
+       "shape": "slip-on",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.364,
+      "colours": [
+       [
+        "brown",
+        0.861
+       ],
+       [
+        "white",
+        0.122
+       ],
+       [
+        "grey",
+        0.015
+       ],
+       [
+        "black",
+        0.001
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 5
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "court",
+            "to": "slip-on",
+            "feature": "laceless design with hidden elastic"
+           }
+          },
+          "answers": {
+           "gpt": "slip-on",
+           "claude": "slip-on"
+          }
+         }
+        ],
+        "agreed": "slip-on"
+       }
+      }
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://www.toms.com/cdn/shop/files/10023461-f.jpg?v=1784769213&width=3840",
+     "style": "slip-on, suede, beige, casual, low-profile, minimalist",
+     "title": "Womens Emily Slip On Sneaker Taupe Premium Microfiber Suede – TOMS.com",
+     "phash": "bc1ec1c14b3f3592",
+     "kind": "brown|low|slip-on|suede",
+     "cand": "9ba2c080104e",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "brown",
+       "cut": "low",
+       "shape": "slip-on",
+       "material": "suede"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.66,
+      "colours": [
+       [
+        "brown",
+        0.834
+       ],
+       [
+        "white",
+        0.097
+       ],
+       [
+        "orange",
+        0.033
+       ],
+       [
+        "yellow",
+        0.022
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://magnanni.com/media/catalog/product/2/6/26505-21_men_Cosmo-Slip_Tierra-Suede_076960_p45.jpg",
+     "style": "casual slip-on, suede material, beige color",
+     "title": "Cosmo Slip Tierra Suede Men's Slip-On Low-Top Sneakers | Magnanni EU",
+     "phash": "bc93c73cb6618866",
+     "kind": "brown|low|slip-on|suede",
+     "cand": "70355375ba91",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "brown",
+       "cut": "low",
+       "shape": "slip-on",
+       "material": "suede"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.583,
+      "colours": [
+       [
+        "brown",
+        0.643
+       ],
+       [
+        "pink",
+        0.177
+       ],
+       [
+        "white",
+        0.134
+       ],
+       [
+        "grey",
+        0.042
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 5
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "plimsoll",
+            "to": "slip-on",
+            "feature": "laceless design with elastic gores"
+           }
+          },
+          "answers": {
+           "gpt": "slip-on",
+           "claude": "slip-on"
+          }
+         }
+        ],
+        "agreed": "slip-on"
+       }
+      }
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://taftclothing.com/cdn/shop/files/JAMES-TSU_WEB2_a96a4081-a6dd-4234-881e-8a7dcd87afcd.jpg?v=1749744477&width=1000",
+     "style": "casual, slip-on, suede, beige, minimalist, low-top",
+     "title": "Taft Men's James Suede Slip On Sneakers, Mens, 9, Taupe",
+     "phash": "fac5957ac0955a70",
+     "kind": "brown|low|slip-on|suede",
+     "cand": "e1cf9b0d1e54",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "brown",
+       "cut": "low",
+       "shape": "slip-on",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.469,
+      "colours": [
+       [
+        "brown",
+        0.808
+       ],
+       [
+        "white",
+        0.149
+       ],
+       [
+        "grey",
+        0.033
+       ],
+       [
+        "black",
+        0.005
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "plimsoll",
+            "to": "slip-on",
+            "feature": "laceless design with elastic gores"
+           }
+          },
+          "answers": {
+           "gpt": "slip-on",
+           "claude": "slip-on"
+          }
+         }
+        ],
+        "agreed": "slip-on"
+       }
+      }
+     }
+    }
+   ],
+   "reference": 5
+  },
+  {
+   "n": 4,
+   "dir": "set4",
+   "created": "2026-12-22 12:24",
+   "queries": [
+    "black low slip-on suede sneaker",
+    "black suede laceless sneaker Common Projects",
+    "black suede slip-on sneaker single shoe",
+    "plain black suede laceless sneaker side view"
+   ],
+   "kinds": [
+    "black|low|slip-on|suede"
+   ],
+   "group": {
+    "colour": "black",
+    "cut": "low",
+    "shape": "slip-on",
+    "material": "suede"
+   },
+   "vendi": 1.923,
+   "approved": null,
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://www.mytheresa.com/image/1094/1238/100/81/P01166177.jpg",
+     "style": "black suede slip-on, low profile, casual, minimalistic",
+     "title": "The Row, MH suede slip-on shoes, Women, Black, US 5, Sneakers, Leather",
+     "phash": "bfd0c82fb44a8d34",
+     "kind": "black|low|slip-on|suede",
+     "cand": "d6fd799f43c3",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "slip-on",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.486,
+      "colours": [
+       [
+        "black",
+        0.854
+       ],
+       [
+        "brown",
+        0.09
+       ],
+       [
+        "grey",
+        0.032
+       ],
+       [
+        "white",
+        0.02
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "plimsoll",
+            "to": "slip-on",
+            "feature": "laceless design"
+           }
+          },
+          "answers": {
+           "gpt": "slip-on",
+           "claude": "slip-on"
+          }
+         }
+        ],
+        "agreed": "slip-on"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "suede",
+            "feature": "napped texture"
+           }
+          },
+          "answers": {
+           "gpt": "suede",
+           "claude": "suede"
+          }
+         }
+        ],
+        "agreed": "suede"
+       }
+      }
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://garmentproject.com/cdn/shop/files/Kit_Slip-On_-_Black_Suede-Sneakers-GPF2622-999-4.jpg?v=1770986478&width=1600",
+     "style": "slip-on, suede, black, casual, low-profile, minimalist",
+     "title": "Kit Slip-On - Black Suede – Garment Project",
+     "phash": "eb94946bc394686b",
+     "kind": "black|low|slip-on|suede",
+     "cand": "692c87fe1b6f",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "slip-on",
+       "material": "suede"
+      },
+      "cut_measured": "low",
+      "cut_ratio": 0.336,
+      "colours": [
+       [
+        "black",
+        0.684
+       ],
+       [
+        "white",
+        0.291
+       ],
+       [
+        "grey",
+        0.021
+       ],
+       [
+        "brown",
+        0.002
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://www.muloshoes.com/wp-content/uploads/Black-Suede-Slip-on-Sneakers-for-Men-1-500x282.jpg",
+     "style": "black slip-on sneaker, suede upper, platform sole",
+     "title": "Black Sneakers for Men | MULO Shoes | High-quality Italian Suede",
+     "phash": "af97d068783536c2",
+     "kind": "black|low|slip-on|suede",
+     "cand": "ba506e535b24",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "slip-on",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.374,
+      "colours": [
+       [
+        "black",
+        0.919
+       ],
+       [
+        "brown",
+        0.036
+       ],
+       [
+        "white",
+        0.029
+       ],
+       [
+        "grey",
+        0.015
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://cdn.clothbase.com/uploads/a04dfacf-d5fd-4774-b5ad-3c35e4cf5ff1/image.jpg",
+     "style": "black suede slip-on, minimalistic, casual, low-profile",
+     "title": "Common Projects Slip On Suede - Common Projects Black Slip On Suede  Sneakers Common Projects",
+     "phash": "ae34d1c92b26b4f4",
+     "kind": "black|low|slip-on|suede",
+     "cand": "230f20ccd45b",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "slip-on",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.448,
+      "colours": [
+       [
+        "black",
+        0.742
+       ],
+       [
+        "white",
+        0.225
+       ],
+       [
+        "grey",
+        0.023
+       ],
+       [
+        "brown",
+        0.009
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "plimsoll",
+            "to": "slip-on",
+            "feature": "no laces and elastic gores"
+           }
+          },
+          "answers": {
+           "gpt": "slip-on",
+           "claude": "slip-on"
+          }
+         }
+        ],
+        "agreed": "slip-on"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "suede",
+            "feature": "napped texture"
+           }
+          },
+          "answers": {
+           "gpt": "suede",
+           "claude": "suede"
+          }
+         }
+        ],
+        "agreed": "suede"
+       }
+      }
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://n.nordstrommedia.com/it/41918b11-9b21-4f0c-9a86-98c2493d649f.jpeg?h=368&w=240&dpr=2",
+     "style": "slip-on, suede, casual, black, minimalistic, low-profile",
+     "title": "Shop Black Common Projects Online | Nordstrom",
+     "phash": "afd06c37d02e93c8",
+     "kind": "black|low|slip-on|suede",
+     "cand": "587302f9d546",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "slip-on",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.376,
+      "colours": [
+       [
+        "black",
+        0.53
+       ],
+       [
+        "white",
+        0.339
+       ],
+       [
+        "grey",
+        0.062
+       ],
+       [
+        "brown",
+        0.046
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "plimsoll",
+            "to": "slip-on",
+            "feature": "laceless design with elastic gussets"
+           }
+          },
+          "answers": {
+           "gpt": "slip-on",
+           "claude": "slip-on"
+          }
+         }
+        ],
+        "agreed": "slip-on"
+       }
+      }
+     }
+    }
+   ],
+   "reference": 5
+  },
+  {
+   "n": 5,
+   "dir": "set5",
+   "created": "2026-12-22 12:24",
+   "queries": [
+    "Axel Arigato white leather laceless sneaker",
+    "plain white smooth leather slip-on sneaker",
+    "plain white smooth leather slip-on sneaker side view product photo",
+    "white leather slip-on sneaker elastic gusset no laces side view",
+    "white leather slip-on sneaker minimalist"
+   ],
+   "kinds": [
+    "white|low|slip-on|smooth leather"
+   ],
+   "group": {
+    "colour": "white",
+    "cut": "low",
+    "shape": "slip-on",
+    "material": "smooth leather"
+   },
+   "vendi": 2.255,
+   "approved": null,
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://n.nordstrommedia.com/it/42de31ea-ef81-4b3a-a1b3-1a5c8e207599.jpeg?h=368&w=240&dpr=2",
+     "style": "white slip-on, platform sole, casual, minimalistic",
+     "title": "Women's White Slip-On Sneakers & Athletic Shoes | Nordstrom",
+     "phash": "ef906996e11ae51a",
+     "kind": "white|low|slip-on|smooth leather",
+     "cand": "aa6a23303766",
+     "evidence": {
+      "typicality": {
+       "gpt": "anchor",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "slip-on",
+       "material": "smooth leather"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.515,
+      "colours": [
+       [
+        "white",
+        0.986
+       ],
+       [
+        "grey",
+        0.013
+       ],
+       [
+        "black",
+        0.001
+       ],
+       [
+        "green",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {
+       "typicality": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": 1,
+            "to": 2,
+            "feature": "All-white monochrome design with no laces",
+            "was_stable": true
+           }
+          },
+          "answers": {
+           "gpt": 2,
+           "claude": 2
+          }
+         }
+        ],
+        "agreed": 2
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "canvas",
+            "to": "smooth leather",
+            "feature": "smooth white surface"
+           }
+          },
+          "answers": {
+           "gpt": "smooth leather",
+           "claude": "smooth leather"
+          }
+         }
+        ],
+        "agreed": "smooth leather"
+       }
+      }
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://n.nordstrommedia.com/it/315faf06-1bc5-41b9-acfd-8f6ff1df6fcd.jpeg?h=368&w=240&dpr=2",
+     "style": "casual slip-on, white, simple design, low profile",
+     "title": "Women's White Slip-On Sneakers & Athletic Shoes | Nordstrom",
+     "phash": "bfc06a1fc033ad52",
+     "kind": "white|low|slip-on|smooth leather",
+     "cand": "63869df5b068",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "slip-on",
+       "material": "smooth leather"
+      },
+      "cut_measured": "low",
+      "cut_ratio": 0.256,
+      "colours": [
+       [
+        "white",
+        0.99
+       ],
+       [
+        "grey",
+        0.009
+       ],
+       [
+        "blue",
+        0.0
+       ],
+       [
+        "brown",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "plimsoll",
+            "to": "slip-on",
+            "feature": "elastic gores on the sides"
+           }
+          },
+          "answers": {
+           "gpt": "slip-on",
+           "claude": "slip-on"
+          }
+         }
+        ],
+        "agreed": "slip-on"
+       }
+      }
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://www.lugz.com/cdn/shop/files/WCLIPRLXV-100.png?v=1747174230&width=1250",
+     "style": "casual slip-on, white, canvas, low profile",
+     "title": "Lugz Women's Clipper Lx Slip-On Sneaker Black/White 7.5",
+     "phash": "ff803679c03359a6",
+     "kind": "white|low|slip-on|smooth leather",
+     "cand": "b10fe3e2ffbb",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "slip-on",
+       "material": "smooth leather"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.352,
+      "colours": [
+       [
+        "white",
+        0.95
+       ],
+       [
+        "grey",
+        0.048
+       ],
+       [
+        "blue",
+        0.001
+       ],
+       [
+        "pink",
+        0.001
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "plimsoll",
+            "to": "slip-on",
+            "feature": "elastic gores on the sides"
+           }
+          },
+          "answers": {
+           "gpt": "slip-on",
+           "claude": "slip-on"
+          }
+         }
+        ],
+        "agreed": "slip-on"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "canvas",
+            "to": "smooth leather",
+            "feature": "coated leather-look upper"
+           }
+          },
+          "answers": {
+           "gpt": "smooth leather",
+           "claude": "smooth leather"
+          }
+         }
+        ],
+        "agreed": "smooth leather"
+       }
+      }
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://i.etsystatic.com/31318848/r/il/61bba8/8450185313/il_570xN.8450185313_cvi1.jpg",
+     "style": "white slip-on, casual, smooth leather, minimalistic design",
+     "title": "Men Barefoot White SMOOTH Leather Slip On Shoes, Handmade, Moccasins, Soft and Flexible Rubber Outsole",
+     "phash": "bf31c1c0ce3e3931",
+     "kind": "white|low|slip-on|smooth leather",
+     "cand": "5b76e3ffd9aa",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "slip-on",
+       "material": "smooth leather"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.63,
+      "colours": [
+       [
+        "white",
+        0.858
+       ],
+       [
+        "grey",
+        0.141
+       ],
+       [
+        "pink",
+        0.001
+       ],
+       [
+        "black",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://media-catalog.giglio.com/images/f_auto/t_prodZoom/v1/products/J09943.001_2/axel-arigato.jpg",
+     "style": "white leather slip-on sneaker, minimalistic design",
+     "title": "Axel Arigato Dice Laceless Smooth Leather Slip-On Sneakers with Logo - White  | F3053003 | GIGLIO.COM",
+     "phash": "bcc3653cc33c9269",
+     "kind": "white|low|slip-on|smooth leather",
+     "cand": "d4d1282d05d5",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "slip-on",
+       "material": "smooth leather"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.459,
+      "colours": [
+       [
+        "white",
+        0.944
+       ],
+       [
+        "grey",
+        0.045
+       ],
+       [
+        "brown",
+        0.008
+       ],
+       [
+        "black",
+        0.001
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "court",
+            "to": "slip-on",
+            "feature": "laceless design"
+           }
+          },
+          "answers": {
+           "gpt": "slip-on",
+           "claude": "slip-on"
+          }
+         }
+        ],
+        "agreed": "slip-on"
+       }
+      }
+     }
+    }
+   ],
+   "reference": 5
+  }
+ ],
+ "self_review": {
+  "rounds": 27,
+  "relaxed": [
+   {
+    "check": "group_difference",
+    "from": "every pair >= 2",
+    "to": "one pair may differ in 1",
+    "deviation": "one pair of groups differs in a single attribute; that pair is the intruder test's hardest case",
+    "because": "the task shows the supply for it is used up",
+    "agent_reason": "Only 4 full combos keep the 2-difference rule; many pools and searches gave no 5th cell (mid/high or canvas) at 5+ photos; supply exhausted.",
+    "time": "2026-12-21 17:17:20"
+   }
+  ],
+  "levels": {
+   "complete": "as planned",
+   "side_view": "as required",
+   "group_difference": "one pair may differ in 1",
+   "near_duplicates": "cosine < 0.95",
+   "separation": "all 5 per group",
+   "sources": "<= 2 per site",
+   "intruder": "each judge >= 2 of 3",
+   "holistic": "no agreed issue"
+  }
+ }
+}

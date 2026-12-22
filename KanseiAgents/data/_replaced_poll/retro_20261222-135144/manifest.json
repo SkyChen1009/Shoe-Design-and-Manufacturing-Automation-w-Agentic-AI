@@ -1,0 +1,2464 @@
+{
+ "root": "retro",
+ "generation": "v2-20261218-1332",
+ "built_by": "reference-set (agents/translator/reference_set.py)",
+ "anchors": {
+  "strong": "2fdb30f3bc4f",
+  "borderline": "7194c56d252c",
+  "not": "d4c786bb7a86"
+ },
+ "taxonomy": {
+  "version": 1,
+  "shape": {
+   "court": "court / tennis: flat thin cupsole, low profile, clean upper with few overlays, round toe",
+   "runner": "runner: wedge midsole higher at the heel, streamlined toe, layered overlays (nylon, suede, mesh)",
+   "basketball": "basketball: thick cupsole, padded collar, usually mid or high, maybe a strap",
+   "skate": "skate: wide, puffy tongue and padded collar, flat vulcanised or cup sole, reinforced toe",
+   "chunky": "chunky / dad: stacked thick midsole, many layered panels, heavy overall",
+   "plimsoll": "canvas plimsoll: canvas upper, vulcanised rubber sole with foxing, often a rubber toe cap",
+   "slip-on": "slip-on: no laces, elastic gores or a stretch upper"
+  },
+  "material": {
+   "smooth leather": "smooth or finely grained leather, coated leather included",
+   "suede": "suede / nubuck: napped leather, soft look, no shine",
+   "canvas": "canvas / textile: a woven cloth whose weave can be seen",
+   "mesh": "mesh / knit: open holes or a knitted structure",
+   "synthetic": "synthetic / patent: glossy patent, plastic-looking synthetic, TPU overlays"
+  },
+  "added": []
+ },
+ "notes": [
+  "group 1 has 8 reference photos (target 10; no more members of other models, unlike enough and within the site cap)",
+  "group 2 has 5 reference photos (target 10; no more members of other models, unlike enough and within the site cap)",
+  "group 3 has 5 reference photos (target 10; no more members of other models, unlike enough and within the site cap)",
+  "group 4 has 5 reference photos (target 10; no more members of other models, unlike enough and within the site cap)",
+  "group 5 has 6 reference photos (target 10; no more members of other models, unlike enough and within the site cap)"
+ ],
+ "sets": [
+  {
+   "n": 1,
+   "dir": "set1",
+   "created": "2026-12-18 13:32",
+   "queries": [
+    "Asics Gel Lyte black suede retro sneaker",
+    "New Balance 574 black suede retro runner side view",
+    "Nike Cortez black suede vintage sneaker side view",
+    "retro black suede sneaker",
+    "vintage 70s style nylon suede runner sneaker"
+   ],
+   "kinds": [
+    "black|low|runner|suede"
+   ],
+   "group": {
+    "colour": "black",
+    "cut": "low",
+    "shape": "runner",
+    "material": "suede"
+   },
+   "vendi": 2.824,
+   "approved": {
+    "by": "admin",
+    "date": "2026-12-21"
+   },
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://media.neimanmarcus.com/f_auto,q_auto:low,ar_4:5,c_fill,dpr_2.0,w_790/01/nm_5724801_100269_c",
+     "style": "dark suede, low-top, casual, rubber sole",
+     "title": "rag & bone Suede Retro Runner Sneakers | Dark Chocolate Suede",
+     "phash": "bfb1c04e3eb1914a",
+     "kind": "black|low|runner|suede",
+     "cand": "3e920e0e7953",
+     "evidence": {
+      "typicality": {
+       "gpt": "anchor",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "runner",
+       "material": "suede"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.569,
+      "colours": [
+       [
+        "black",
+        0.844
+       ],
+       [
+        "brown",
+        0.066
+       ],
+       [
+        "white",
+        0.047
+       ],
+       [
+        "grey",
+        0.039
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {
+       "typicality": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {},
+          "answers": {
+           "gpt": 1,
+           "claude": 2
+          }
+         },
+         {
+          "round": 2,
+          "flips": {
+           "gpt": {
+            "from": 1,
+            "to": 2,
+            "feature": "Brown suede upper and gum sole",
+            "was_stable": true
+           }
+          },
+          "answers": {
+           "gpt": 2,
+           "claude": 2
+          }
+         }
+        ],
+        "agreed": 2
+       }
+      }
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://static.nike.com/a/images/t_PDP_1728_v1/f_auto,q_auto:eco,u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/50853075-70c1-4249-b0b7-e295f9c23fdc/W+NIKE+CORTEZ+SUEDE.png",
+     "style": "black fuzzy upper, white swoosh, gum sole, low silhouette",
+     "title": "Nike Cortez Suede Women's Shoes - Baroque Brown/Sail/Gum Light Brown/Cream  II",
+     "phash": "ee85917a66c51b19",
+     "kind": "black|low|runner|suede",
+     "cand": "0d01e4ad6432",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "runner",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.418,
+      "colours": [
+       [
+        "black",
+        0.725
+       ],
+       [
+        "white",
+        0.134
+       ],
+       [
+        "grey",
+        0.132
+       ],
+       [
+        "brown",
+        0.007
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "basketball",
+            "to": "runner",
+            "feature": "gum sole and streamlined toe"
+           }
+          },
+          "answers": {
+           "gpt": "runner",
+           "claude": "runner"
+          }
+         }
+        ],
+        "agreed": "runner"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "suede",
+            "feature": "shaggy fuzzy texture"
+           }
+          },
+          "answers": {
+           "gpt": "suede",
+           "claude": "suede"
+          }
+         }
+        ],
+        "agreed": "suede"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "high",
+            "to": "low",
+            "feature": "low-cut design"
+           }
+          },
+          "answers": {
+           "gpt": "low",
+           "claude": "low"
+          }
+         }
+        ],
+        "agreed": "low"
+       }
+      }
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://nb.scene7.com/is/image/NB/ml574evb_nb_05_i?$pdpflexf2$&wid=440&hei=440",
+     "style": "running shoes, suede and mesh, black and grey",
+     "title": "New Balance 574 Core - Black / White 11.5",
+     "phash": "ae94c16a2fa472cb",
+     "kind": "black|low|runner|suede",
+     "cand": "0e293253eb20",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "runner",
+       "material": "suede"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.524,
+      "colours": [
+       [
+        "black",
+        0.691
+       ],
+       [
+        "grey",
+        0.167
+       ],
+       [
+        "white",
+        0.131
+       ],
+       [
+        "pink",
+        0.009
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "basketball",
+            "to": "runner",
+            "feature": "wedge midsole"
+           }
+          },
+          "answers": {
+           "gpt": "runner",
+           "claude": "runner"
+          }
+         }
+        ],
+        "agreed": "runner"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "suede",
+            "feature": "black suede overlays"
+           }
+          },
+          "answers": {
+           "gpt": "suede",
+           "claude": "suede"
+          }
+         }
+        ],
+        "agreed": "suede"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "high",
+            "to": "low",
+            "feature": "low-cut design"
+           }
+          },
+          "answers": {
+           "gpt": "low",
+           "claude": "low"
+          }
+         }
+        ],
+        "agreed": "low"
+       },
+       "view": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {},
+          "answers": {
+           "gpt": "no",
+           "claude": "yes"
+          }
+         },
+         {
+          "round": 2,
+          "flips": {
+           "gpt": {
+            "from": "no",
+            "to": "yes",
+            "feature": "gray heel counter"
+           }
+          },
+          "answers": {
+           "gpt": "yes",
+           "claude": "yes"
+          }
+         }
+        ],
+        "agreed": "yes"
+       }
+      }
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://saintandsofia.com/cdn/shop/files/dalston-retro-sneaker-black-1259016697.jpg?v=1789582958&width=1500",
+     "style": "black suede, low profile, casual, lace-up, minimalist",
+     "title": "Black Suede Retro Sneakers for Women | Dalston | Saint + Sofia | Size 10",
+     "phash": "af90c06b17b05acf",
+     "kind": "black|low|runner|suede",
+     "cand": "e1d95b9954b1",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "runner",
+       "material": "suede"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.617,
+      "colours": [
+       [
+        "black",
+        0.865
+       ],
+       [
+        "grey",
+        0.065
+       ],
+       [
+        "white",
+        0.046
+       ],
+       [
+        "brown",
+        0.018
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://images.asics.com/is/image/asics/1201A298_001_SR_RT_GLB?$sfcc-product$",
+     "style": "black suede, athletic silhouette, modern design, cushioned sole",
+     "title": "GEL-LYTE III RE | Men | Black/Carrier Grey | Sportstyle Shoes | ASICS  United States",
+     "phash": "bbb3c44c0cb570d3",
+     "kind": "black|low|runner|suede",
+     "cand": "9fc88faad419",
+     "evidence": {
+      "typicality": {
+       "gpt": "anchor",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "black",
+       "cut": "low",
+       "shape": "runner",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.418,
+      "colours": [
+       [
+        "black",
+        0.822
+       ],
+       [
+        "grey",
+        0.162
+       ],
+       [
+        "white",
+        0.016
+       ],
+       [
+        "blue",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 1,
+       "claude": 4
+      },
+      "debates": {
+       "typicality": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": 1,
+            "to": 2,
+            "feature": "Chunky layered silhouette with retro color blocking",
+            "was_stable": true
+           }
+          },
+          "answers": {
+           "gpt": 2,
+           "claude": 2
+          }
+         }
+        ],
+        "agreed": 2
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "mesh",
+            "to": "suede",
+            "feature": "napped texture on the upper"
+           }
+          },
+          "answers": {
+           "gpt": "suede",
+           "claude": "suede"
+          }
+         }
+        ],
+        "agreed": "suede"
+       }
+      }
+     }
+    }
+   ],
+   "reference": 8
+  },
+  {
+   "n": 2,
+   "dir": "set2",
+   "created": "2026-12-18 13:32",
+   "queries": [
+    "Adidas Stan Smith white leather sneaker side view",
+    "Diadora white leather tennis sneaker",
+    "Fila Tennis Classic white leather low sneaker side view",
+    "Nike Blazer Low white leather sneaker side view",
+    "Reebok Club C 85 white leather sneaker side view"
+   ],
+   "kinds": [
+    "white|low|court|smooth leather"
+   ],
+   "group": {
+    "colour": "white",
+    "cut": "low",
+    "shape": "court",
+    "material": "smooth leather"
+   },
+   "vendi": 2.663,
+   "approved": {
+    "by": "admin",
+    "date": "2026-12-21"
+   },
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://assets.adidas.com/images/w_1200,f_auto,q_auto/027387a7f7a649f9be53340a0ecf256c_9366/Stan_Smith_Shoes_White_LA3150_04_standard.jpg",
+     "style": "low-top, leather, white, navy accents, casual",
+     "title": "adidas Stan Smith Shoes White 6.5 - Mens Originals",
+     "phash": "bc9cc3613c1e61f1",
+     "kind": "white|low|court|smooth leather",
+     "cand": "c48c76cfc714",
+     "evidence": {
+      "typicality": {
+       "gpt": "anchor",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "court",
+       "material": "smooth leather"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.461,
+      "colours": [
+       [
+        "white",
+        0.583
+       ],
+       [
+        "grey",
+        0.349
+       ],
+       [
+        "black",
+        0.022
+       ],
+       [
+        "brown",
+        0.019
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 3
+      },
+      "debates": {
+       "typicality": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": 1,
+            "to": 2,
+            "feature": "Classic clean white leather court shape",
+            "was_stable": true
+           }
+          },
+          "answers": {
+           "gpt": 2,
+           "claude": 2
+          }
+         }
+        ],
+        "agreed": 2
+       },
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "basketball",
+            "to": "court",
+            "feature": "clean upper with few overlays"
+           }
+          },
+          "answers": {
+           "gpt": "court",
+           "claude": "court"
+          }
+         }
+        ],
+        "agreed": "court"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "high",
+            "to": "low",
+            "feature": "low-cut design"
+           }
+          },
+          "answers": {
+           "gpt": "low",
+           "claude": "low"
+          }
+         }
+        ],
+        "agreed": "low"
+       }
+      }
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://www.quarkshoes.com/cdn/shop/files/100209030B2946_SID.jpg?v=1748450895&width=1445",
+     "style": "white leather, low-top, gum sole, retro silhouette",
+     "title": "Club C 85 Vintage White | Quarks Shoes",
+     "phash": "b6c2c93c92c96d96",
+     "kind": "white|low|court|smooth leather",
+     "cand": "0fe5d07ebbd4",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "court",
+       "material": "smooth leather"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.424,
+      "colours": [
+       [
+        "white",
+        0.647
+       ],
+       [
+        "grey",
+        0.17
+       ],
+       [
+        "yellow",
+        0.061
+       ],
+       [
+        "black",
+        0.045
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "basketball",
+            "to": "court",
+            "feature": "low profile and clean upper"
+           }
+          },
+          "answers": {
+           "gpt": "court",
+           "claude": "court"
+          }
+         }
+        ],
+        "agreed": "court"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "high",
+            "to": "low",
+            "feature": "low-cut design"
+           }
+          },
+          "answers": {
+           "gpt": "low",
+           "claude": "low"
+          }
+         }
+        ],
+        "agreed": "low"
+       }
+      }
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://www.diadora.com/dw/image/v2/BBPK_PRD/on/demandware.static/-/Sites-diadora-master/default/dw30324685/images/hi-res/201.181978_20006_00_HR.jpg?sw=1920",
+     "style": "low-top, leather, grey, white, casual, retro",
+     "title": "B.ELITE FORO USED ITALIA Heritage leather sneaker - Made in Italy -  All-gender - Diadora Online Store US",
+     "phash": "bb94c03b944b36b5",
+     "kind": "white|low|court|smooth leather",
+     "cand": "bd26377de4ac",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "court",
+       "material": "smooth leather"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.425,
+      "colours": [
+       [
+        "white",
+        0.819
+       ],
+       [
+        "grey",
+        0.119
+       ],
+       [
+        "brown",
+        0.04
+       ],
+       [
+        "orange",
+        0.007
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "basketball",
+            "to": "court",
+            "feature": "low profile and clean upper"
+           }
+          },
+          "answers": {
+           "gpt": "court",
+           "claude": "court"
+          }
+         }
+        ],
+        "agreed": "court"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "high",
+            "to": "low",
+            "feature": "low-cut design"
+           }
+          },
+          "answers": {
+           "gpt": "low",
+           "claude": "low"
+          }
+         }
+        ],
+        "agreed": "low"
+       }
+      }
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://m.media-amazon.com/images/I/615ifMeS78L.jpg",
+     "style": "low-top, leather, white, minimalistic, casual",
+     "title": "Amazon.com: Low Leather Trainers Nike Blazer",
+     "phash": "eaca962992a58bb6",
+     "kind": "white|low|court|smooth leather",
+     "cand": "8bf3d6fc85f1",
+     "evidence": {
+      "typicality": {
+       "gpt": "anchor",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "court",
+       "material": "smooth leather"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.467,
+      "colours": [
+       [
+        "white",
+        0.845
+       ],
+       [
+        "grey",
+        0.149
+       ],
+       [
+        "black",
+        0.002
+       ],
+       [
+        "pink",
+        0.002
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {
+       "typicality": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": 1,
+            "to": 2,
+            "feature": "Classic low-top silhouette with suede accents",
+            "was_stable": true
+           }
+          },
+          "answers": {
+           "gpt": 2,
+           "claude": 2
+          }
+         }
+        ],
+        "agreed": 2
+       },
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "basketball",
+            "to": "court",
+            "feature": "low profile and clean upper"
+           }
+          },
+          "answers": {
+           "gpt": "court",
+           "claude": "court"
+          }
+         }
+        ],
+        "agreed": "court"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "high",
+            "to": "low",
+            "feature": "low-cut design"
+           }
+          },
+          "answers": {
+           "gpt": "low",
+           "claude": "low"
+          }
+         }
+        ],
+        "agreed": "low"
+       }
+      }
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://m.media-amazon.com/images/I/411PEUdy1CS.jpg",
+     "style": "low-top, leather, cream color, casual silhouette",
+     "title": "Amazon.com: Fila Original Tennis Lx Mens Shoes",
+     "phash": "ea85957a63d43e81",
+     "kind": "white|low|court|smooth leather",
+     "cand": "2c80a53264d4",
+     "evidence": {
+      "typicality": {
+       "gpt": "anchor",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "court",
+       "material": "smooth leather"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.397,
+      "colours": [
+       [
+        "white",
+        0.976
+       ],
+       [
+        "grey",
+        0.014
+       ],
+       [
+        "brown",
+        0.006
+       ],
+       [
+        "pink",
+        0.003
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 3
+      },
+      "debates": {
+       "typicality": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {},
+          "answers": {
+           "gpt": 1,
+           "claude": 2
+          }
+         },
+         {
+          "round": 2,
+          "flips": {},
+          "answers": {
+           "gpt": 1,
+           "claude": 2
+          }
+         },
+         {
+          "round": 3,
+          "flips": {
+           "gpt": {
+            "from": 1,
+            "to": 2,
+            "feature": "Chunky cupsole and perforated toe",
+            "was_stable": true
+           }
+          },
+          "answers": {
+           "gpt": 2,
+           "claude": 2
+          }
+         }
+        ],
+        "agreed": 2
+       },
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "basketball",
+            "to": "court",
+            "feature": "low profile and clean upper"
+           }
+          },
+          "answers": {
+           "gpt": "court",
+           "claude": "court"
+          }
+         }
+        ],
+        "agreed": "court"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "high",
+            "to": "low",
+            "feature": "low-cut design"
+           }
+          },
+          "answers": {
+           "gpt": "low",
+           "claude": "low"
+          }
+         }
+        ],
+        "agreed": "low"
+       }
+      }
+     }
+    }
+   ],
+   "reference": 5
+  },
+  {
+   "n": 3,
+   "dir": "set3",
+   "created": "2026-12-18 13:32",
+   "queries": [
+    "Adidas Top Ten Hi grey leather high top sneaker",
+    "Nike Blazer Mid grey leather side view",
+    "Nike Dunk High grey leather sneaker side view",
+    "Nike Terminator High grey leather sneaker",
+    "retro 80s high top leather basketball sneaker"
+   ],
+   "kinds": [
+    "grey|high|basketball|smooth leather"
+   ],
+   "group": {
+    "colour": "grey",
+    "cut": "high",
+    "shape": "basketball",
+    "material": "smooth leather"
+   },
+   "vendi": 2.398,
+   "approved": {
+    "by": "admin",
+    "date": "2026-12-21"
+   },
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://i.etsystatic.com/6803699/r/il/884cfb/3867045264/il_570xN.3867045264_n1me.jpg",
+     "style": "high-top, white leather, silver accents, retro design",
+     "title": "Vintage Three Stripe High Top Basketball Shoes Mens 8 Deadstock NIB 80s -  Etsy",
+     "phash": "efc5981a9173856c",
+     "kind": "grey|high|basketball|smooth leather",
+     "cand": "055428c6f2cc",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "grey",
+       "cut": "high",
+       "shape": "basketball",
+       "material": "smooth leather"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.71,
+      "colours": [
+       [
+        "grey",
+        0.414
+       ],
+       [
+        "white",
+        0.247
+       ],
+       [
+        "brown",
+        0.141
+       ],
+       [
+        "yellow",
+        0.134
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 5
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://img01.ztat.net/article/spp-media-p1/7f538212e50e45c29f831de7854f826b/8e6c29cf2da14185897773c0e54bb5fa.jpg?imwidth=762",
+     "style": "high-top, leather, light blue, white, athletic",
+     "title": "Nike Sportswear DUNK HIGH - High-top trainers - phantom/wolf grey/white/grey  - Zalando.co.uk",
+     "phash": "e8c6953868c7b63c",
+     "kind": "grey|high|basketball|smooth leather",
+     "cand": "9b47e23dd6ae",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "grey",
+       "cut": "high",
+       "shape": "basketball",
+       "material": "smooth leather"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.673,
+      "colours": [
+       [
+        "grey",
+        0.513
+       ],
+       [
+        "white",
+        0.464
+       ],
+       [
+        "black",
+        0.014
+       ],
+       [
+        "pink",
+        0.004
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 3
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://static.nike.com/a/images/w_1280,q_auto,f_auto/8a3f56ab-6da8-48e7-a1bd-d3f38c5de4fb/terminator-high-granite-and-dark-obsidian-fb1832-001-release-date.jpg",
+     "style": "high-top, leather, grey, navy, athletic, retro",
+     "title": "Terminator High 'Granite and Dark Obsidian' (FB1832-001) Release Date. Nike  SNKRS",
+     "phash": "c02f3f904b67b13a",
+     "kind": "grey|high|basketball|smooth leather",
+     "cand": "d85d109c0d9a",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "grey",
+       "cut": "high",
+       "shape": "basketball",
+       "material": "smooth leather"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.548,
+      "colours": [
+       [
+        "grey",
+        0.449
+       ],
+       [
+        "black",
+        0.373
+       ],
+       [
+        "white",
+        0.177
+       ],
+       [
+        "green",
+        0.0
+       ]
+      ],
+      "score_debug": {
+       "gpt": 4,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://i.ebayimg.com/images/g/vUsAAOSwO4ZlS84Q/s-l1200.jpg",
+     "style": "high-top, grey leather, black stripes, perforated toe",
+     "title": "ADIDAS TOP TEN RB HI BASKETBALL TRAINERS SNEAKERS MEN SHOES GREY SIZE 7 NEW",
+     "phash": "bf1fc06038e6c2cb",
+     "kind": "grey|high|basketball|smooth leather",
+     "cand": "264c88e31442",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "grey",
+       "cut": "high",
+       "shape": "basketball",
+       "material": "smooth leather"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.811,
+      "colours": [
+       [
+        "grey",
+        0.557
+       ],
+       [
+        "white",
+        0.295
+       ],
+       [
+        "black",
+        0.115
+       ],
+       [
+        "brown",
+        0.023
+       ]
+      ],
+      "score_debug": {
+       "gpt": 5,
+       "claude": 4
+      },
+      "debates": {}
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://i.ebayimg.com/images/g/ADMAAeSw5m5ook3P/s-l1200.jpg",
+     "style": "high-top, white leather, grey accents, casual sneaker",
+     "title": "Nike Women's Blazer Mid 77 Shoes, White",
+     "phash": "ebc0951bd4379166",
+     "kind": "grey|high|basketball|smooth leather",
+     "cand": "7ea40d09cf01",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "grey",
+       "cut": "high",
+       "shape": "basketball",
+       "material": "smooth leather"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.988,
+      "colours": [
+       [
+        "grey",
+        0.622
+       ],
+       [
+        "orange",
+        0.12
+       ],
+       [
+        "brown",
+        0.102
+       ],
+       [
+        "white",
+        0.094
+       ]
+      ],
+      "score_debug": {
+       "gpt": 4,
+       "claude": 4
+      },
+      "debates": {
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "claude": {
+            "from": "mid",
+            "to": "high",
+            "feature": "Collar extends well above the ankle bone, with the padded top rising high over the laced eyelets"
+           }
+          },
+          "answers": {
+           "gpt": "high",
+           "claude": "high"
+          }
+         }
+        ],
+        "agreed": "high"
+       }
+      }
+     }
+    }
+   ],
+   "reference": 5
+  },
+  {
+   "n": 4,
+   "dir": "set4",
+   "created": "2026-12-18 13:32",
+   "queries": [
+    "Converse Chuck Taylor All Star low white canvas side view single shoe",
+    "Dunlop Green Flash white canvas shoe",
+    "Jack Purcell white canvas sneaker",
+    "Superga 2750 white canvas sneaker side view",
+    "retro canvas low top sneaker"
+   ],
+   "kinds": [
+    "white|low|plimsoll|canvas"
+   ],
+   "group": {
+    "colour": "white",
+    "cut": "low",
+    "shape": "plimsoll",
+    "material": "canvas"
+   },
+   "vendi": 2.775,
+   "approved": {
+    "by": "admin",
+    "date": "2026-12-21"
+   },
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://pfflyers.com/cdn/shop/files/pf-flyers-center-lo-vintage-white-product.gif?v=1744136695&width=1445",
+     "style": "canvas sneaker, low-top, beige, casual, rubber sole",
+     "title": "The Center Collection Vintage Low-Top Sneakers In White - Size MENS 10.5 / WMNS 12 - P.F. Flyers Classic #14 Canvas Snea",
+     "phash": "bbb5c04ea77318c8",
+     "kind": "white|low|plimsoll|canvas",
+     "cand": "511be83da84c",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.371,
+      "colours": [
+       [
+        "white",
+        0.604
+       ],
+       [
+        "brown",
+        0.305
+       ],
+       [
+        "pink",
+        0.06
+       ],
+       [
+        "grey",
+        0.016
+       ]
+      ],
+      "score_debug": {
+       "gpt": 4,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "basketball",
+            "to": "plimsoll",
+            "feature": "canvas upper and rubber toe cap"
+           }
+          },
+          "answers": {
+           "gpt": "plimsoll",
+           "claude": "plimsoll"
+          }
+         }
+        ],
+        "agreed": "plimsoll"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "canvas",
+            "feature": "woven texture visible on upper"
+           }
+          },
+          "answers": {
+           "gpt": "canvas",
+           "claude": "canvas"
+          }
+         }
+        ],
+        "agreed": "canvas"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "high",
+            "to": "low",
+            "feature": "low cut design"
+           }
+          },
+          "answers": {
+           "gpt": "low",
+           "claude": "low"
+          }
+         }
+        ],
+        "agreed": "low"
+       }
+      }
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://images.journeys.com/images/products/1_28992_FS_ALT1.JPG",
+     "style": "low-top, canvas, white, red accents",
+     "title": "Converse Chuck Taylor All Star Low Sneaker, 6 M, Optical White",
+     "phash": "ea857a66957a8568",
+     "kind": "white|low|plimsoll|canvas",
+     "cand": "e1493426f0d2",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.41,
+      "colours": [
+       [
+        "white",
+        0.905
+       ],
+       [
+        "red",
+        0.048
+       ],
+       [
+        "pink",
+        0.033
+       ],
+       [
+        "grey",
+        0.011
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "basketball",
+            "to": "plimsoll",
+            "feature": "canvas upper and vulcanised rubber sole"
+           }
+          },
+          "answers": {
+           "gpt": "plimsoll",
+           "claude": "plimsoll"
+          }
+         }
+        ],
+        "agreed": "plimsoll"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "canvas",
+            "feature": "woven texture visible on upper"
+           }
+          },
+          "answers": {
+           "gpt": "canvas",
+           "claude": "canvas"
+          }
+         }
+        ],
+        "agreed": "canvas"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "high",
+            "to": "low",
+            "feature": "low cut design"
+           }
+          },
+          "answers": {
+           "gpt": "low",
+           "claude": "low"
+          }
+         }
+        ],
+        "agreed": "low"
+       }
+      }
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://bennevisclothing.com/wp-content/uploads/2019/02/22749-37118a.jpg",
+     "style": "canvas sneaker, low-top, white and green, casual",
+     "title": "The Classic's Dunlop Green Flash - Bennevis Clothing",
+     "phash": "bf37e773e0c0c0c0",
+     "kind": "white|low|plimsoll|canvas",
+     "cand": "224239dc1c1d",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.52,
+      "colours": [
+       [
+        "white",
+        0.741
+       ],
+       [
+        "green",
+        0.213
+       ],
+       [
+        "grey",
+        0.018
+       ],
+       [
+        "black",
+        0.012
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "basketball",
+            "to": "plimsoll",
+            "feature": "canvas upper with rubber toe cap"
+           }
+          },
+          "answers": {
+           "gpt": "plimsoll",
+           "claude": "plimsoll"
+          }
+         }
+        ],
+        "agreed": "plimsoll"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "canvas",
+            "feature": "woven texture visible on the shoe"
+           }
+          },
+          "answers": {
+           "gpt": "canvas",
+           "claude": "canvas"
+          }
+         }
+        ],
+        "agreed": "canvas"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "high",
+            "to": "low",
+            "feature": "low cut design"
+           }
+          },
+          "answers": {
+           "gpt": "low",
+           "claude": "low"
+          }
+         }
+        ],
+        "agreed": "low"
+       }
+      }
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://m.media-amazon.com/images/I/61833gH5ICL.jpg",
+     "style": "low-top, canvas, white, casual, lace-up",
+     "title": "Amazon.com: Converse Jack Purcell CP Canvas Low Top",
+     "phash": "eaca9a03b4a5f135",
+     "kind": "white|low|plimsoll|canvas",
+     "cand": "b02ad13ff83a",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "anchor"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.426,
+      "colours": [
+       [
+        "white",
+        0.832
+       ],
+       [
+        "brown",
+        0.074
+       ],
+       [
+        "grey",
+        0.069
+       ],
+       [
+        "pink",
+        0.015
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {
+       "typicality": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "claude": {
+            "from": 1,
+            "to": 2,
+            "feature": "Plain white canvas upper with rounded rubber toe cap, stripe detail and thick foxing sidewall",
+            "was_stable": true
+           }
+          },
+          "answers": {
+           "gpt": 2,
+           "claude": 2
+          }
+         }
+        ],
+        "agreed": 2
+       },
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "basketball",
+            "to": "plimsoll",
+            "feature": "canvas upper with rubber toe cap"
+           }
+          },
+          "answers": {
+           "gpt": "plimsoll",
+           "claude": "plimsoll"
+          }
+         }
+        ],
+        "agreed": "plimsoll"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "canvas",
+            "feature": "woven texture visible on the upper"
+           }
+          },
+          "answers": {
+           "gpt": "canvas",
+           "claude": "canvas"
+          }
+         }
+        ],
+        "agreed": "canvas"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "high",
+            "to": "low",
+            "feature": "low cut design"
+           }
+          },
+          "answers": {
+           "gpt": "low",
+           "claude": "low"
+          }
+         }
+        ],
+        "agreed": "low"
+       }
+      }
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://www.superga-usa.com/cdn/shop/files/2_949f33de-6f78-46cf-a61b-4eaf07a98700.jpg?crop=center&height=2500&v=1790698455&width=2500",
+     "style": "white canvas sneakers, low-top, casual, lace-up",
+     "title": "2750 New Plus Sneakers - White",
+     "phash": "bf90c03ea55a876c",
+     "kind": "white|low|plimsoll|canvas",
+     "cand": "67a0186538ec",
+     "evidence": {
+      "typicality": {
+       "gpt": "anchor",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "white",
+       "cut": "low",
+       "shape": "plimsoll",
+       "material": "canvas"
+      },
+      "cut_measured": "high",
+      "cut_ratio": 0.53,
+      "colours": [
+       [
+        "white",
+        0.797
+       ],
+       [
+        "grey",
+        0.182
+       ],
+       [
+        "brown",
+        0.013
+       ],
+       [
+        "black",
+        0.006
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 3
+      },
+      "debates": {
+       "typicality": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": 1,
+            "to": 2,
+            "feature": "Classic white canvas with rubber toe cap and gum sole",
+            "was_stable": true
+           }
+          },
+          "answers": {
+           "gpt": 2,
+           "claude": 2
+          }
+         }
+        ],
+        "agreed": 2
+       }
+      }
+     }
+    }
+   ],
+   "reference": 5
+  },
+  {
+   "n": 5,
+   "dir": "set5",
+   "created": "2026-12-18 13:32",
+   "queries": [
+    "Adidas Gazelle blue suede side view",
+    "Onitsuka Tiger Mexico 66 blue suede sneaker",
+    "Puma Suede blue sneaker side view",
+    "classic 70s nylon suede retro runner sneaker",
+    "vintage blue suede court sneaker side view"
+   ],
+   "kinds": [
+    "blue|low|court|suede"
+   ],
+   "group": {
+    "colour": "blue",
+    "cut": "low",
+    "shape": "court",
+    "material": "suede"
+   },
+   "vendi": 2.652,
+   "approved": {
+    "by": "admin",
+    "date": "2026-12-21"
+   },
+   "images": [
+    {
+     "id": "p1",
+     "file": "p1.png",
+     "url": "https://plazashoestore.com/cdn/shop/files/SF0131207-4.jpg?v=1777671510&width=1200",
+     "style": "casual sneaker, blue and white, suede and canvas",
+     "title": "Sofft Women's Remmi Zante Blue / 7",
+     "phash": "bec1c13ee44b1cb4",
+     "kind": "blue|low|court|suede",
+     "cand": "db909b3b4185",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "blue",
+       "cut": "low",
+       "shape": "court",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.421,
+      "colours": [
+       [
+        "blue",
+        0.667
+       ],
+       [
+        "white",
+        0.232
+       ],
+       [
+        "grey",
+        0.047
+       ],
+       [
+        "orange",
+        0.032
+       ]
+      ],
+      "score_debug": {
+       "gpt": 4,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "basketball",
+            "to": "court",
+            "feature": "low profile with clean upper and few overlays"
+           }
+          },
+          "answers": {
+           "gpt": "court",
+           "claude": "court"
+          }
+         }
+        ],
+        "agreed": "court"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "suede",
+            "feature": "blue suede toe and heel"
+           }
+          },
+          "answers": {
+           "gpt": "suede",
+           "claude": "suede"
+          }
+         }
+        ],
+        "agreed": "suede"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "high",
+            "to": "low",
+            "feature": "low cut around the ankle"
+           }
+          },
+          "answers": {
+           "gpt": "low",
+           "claude": "low"
+          }
+         }
+        ],
+        "agreed": "low"
+       }
+      }
+     }
+    },
+    {
+     "id": "p2",
+     "file": "p2.png",
+     "url": "https://www.jaclarusa.com/cdn/shop/files/jaclar-1975-suede-court-sneaker-navy-gum-lateral.jpg?v=1792964711&width=1200",
+     "style": "navy suede, white accents, low-top silhouette, gum sole",
+     "title": "Jaclar 1975 Suede Court Sneaker – Navy Gum Sole | Retro Low-Top",
+     "phash": "e9c6963969c69638",
+     "kind": "blue|low|court|suede",
+     "cand": "67c4c77e1db9",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "blue",
+       "cut": "low",
+       "shape": "court",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.406,
+      "colours": [
+       [
+        "blue",
+        0.584
+       ],
+       [
+        "white",
+        0.17
+       ],
+       [
+        "black",
+        0.166
+       ],
+       [
+        "grey",
+        0.027
+       ]
+      ],
+      "score_debug": {
+       "gpt": 3,
+       "claude": 4
+      },
+      "debates": {
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "suede",
+            "feature": "napped texture on the upper"
+           }
+          },
+          "answers": {
+           "gpt": "suede",
+           "claude": "suede"
+          }
+         }
+        ],
+        "agreed": "suede"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "mid",
+            "to": "low",
+            "feature": "the height of the collar"
+           }
+          },
+          "answers": {
+           "gpt": "low",
+           "claude": "low"
+          }
+         }
+        ],
+        "agreed": "low"
+       }
+      }
+     }
+    },
+    {
+     "id": "p3",
+     "file": "p3.png",
+     "url": "https://xcdn.next.co.uk/common/items/default/default/itemimages/3_4Ratio/product/lge/G71108s.jpg?im=Resize,width=750",
+     "style": "suede, low-top, blue, casual, retro, gum sole",
+     "title": "Buy adidas Originals Blue Gazelle Indoor Trainers from Next USA",
+     "phash": "be817a3fc17a8548",
+     "kind": "blue|low|court|suede",
+     "cand": "1b1ae72476d2",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "blue",
+       "cut": "low",
+       "shape": "court",
+       "material": "suede"
+      },
+      "cut_measured": "low",
+      "cut_ratio": 0.337,
+      "colours": [
+       [
+        "blue",
+        0.303
+       ],
+       [
+        "black",
+        0.28
+       ],
+       [
+        "brown",
+        0.157
+       ],
+       [
+        "grey",
+        0.151
+       ]
+      ],
+      "score_debug": {
+       "gpt": 4,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "basketball",
+            "to": "court",
+            "feature": "low profile and clean upper"
+           }
+          },
+          "answers": {
+           "gpt": "court",
+           "claude": "court"
+          }
+         }
+        ],
+        "agreed": "court"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "suede",
+            "feature": "napped texture on the upper"
+           }
+          },
+          "answers": {
+           "gpt": "suede",
+           "claude": "suede"
+          }
+         }
+        ],
+        "agreed": "suede"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "high",
+            "to": "low",
+            "feature": "low cut design"
+           }
+          },
+          "answers": {
+           "gpt": "low",
+           "claude": "low"
+          }
+         }
+        ],
+        "agreed": "low"
+       }
+      }
+     }
+    },
+    {
+     "id": "p4",
+     "file": "p4.png",
+     "url": "https://i.ebayimg.com/images/g/9mYAAOSw7VJna46T/s-l1200.jpg",
+     "style": "retro, suede, low-top, blue, white accents, casual",
+     "title": "Onitsuka Tiger MEXICO 66 DELEGATION 1183C344 400 GREY FLOSS CREAM | eBay",
+     "phash": "af1fd0c069253e17",
+     "kind": "blue|low|court|suede",
+     "cand": "292c459335fb",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "blue",
+       "cut": "low",
+       "shape": "court",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.39,
+      "colours": [
+       [
+        "blue",
+        0.635
+       ],
+       [
+        "white",
+        0.165
+       ],
+       [
+        "brown",
+        0.09
+       ],
+       [
+        "grey",
+        0.051
+       ]
+      ],
+      "score_debug": {
+       "gpt": 2,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "basketball",
+            "to": "court",
+            "feature": "low profile with clean upper and few overlays"
+           }
+          },
+          "answers": {
+           "gpt": "court",
+           "claude": "court"
+          }
+         }
+        ],
+        "agreed": "court"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "suede",
+            "feature": "napped texture on the upper"
+           }
+          },
+          "answers": {
+           "gpt": "suede",
+           "claude": "suede"
+          }
+         }
+        ],
+        "agreed": "suede"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "high",
+            "to": "low",
+            "feature": "low cut design"
+           }
+          },
+          "answers": {
+           "gpt": "low",
+           "claude": "low"
+          }
+         }
+        ],
+        "agreed": "low"
+       }
+      }
+     }
+    },
+    {
+     "id": "p5",
+     "file": "p5.png",
+     "url": "https://kith.com/cdn/shop/files/PUMA-x-NAHMIAS-Suede-Crochet-_SB_-Sneakers.jpg?v=1793917020&width=1920",
+     "style": "casual sneaker, blue and orange, suede and textile",
+     "title": "PUMA x Nahmias Mens Suede Crochet SB Shoes 13",
+     "phash": "b4c3cb3c33c36c34",
+     "kind": "blue|low|court|suede",
+     "cand": "c5025e027659",
+     "evidence": {
+      "typicality": {
+       "gpt": "cand",
+       "claude": "cand"
+      },
+      "verdict": "pass",
+      "attributes": {
+       "colour": "blue",
+       "cut": "low",
+       "shape": "court",
+       "material": "suede"
+      },
+      "cut_measured": "mid",
+      "cut_ratio": 0.361,
+      "colours": [
+       [
+        "blue",
+        0.699
+       ],
+       [
+        "orange",
+        0.172
+       ],
+       [
+        "brown",
+        0.06
+       ],
+       [
+        "white",
+        0.039
+       ]
+      ],
+      "score_debug": {
+       "gpt": 4,
+       "claude": 4
+      },
+      "debates": {
+       "shape": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "basketball",
+            "to": "skate",
+            "feature": "low-profile vulcanised sole"
+           },
+           "claude": {
+            "from": "skate",
+            "to": "court",
+            "feature": "Low-cut thin cupsole with flat cream sole, clean suede upper, few overlays, and a rounded toe"
+           }
+          },
+          "answers": {
+           "gpt": "skate",
+           "claude": "court"
+          }
+         },
+         {
+          "round": 2,
+          "flips": {
+           "gpt": {
+            "from": "skate",
+            "to": "court",
+            "feature": "thin flat cupsole"
+           }
+          },
+          "answers": {
+           "gpt": "court",
+           "claude": "court"
+          }
+         }
+        ],
+        "agreed": "court"
+       },
+       "material": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "smooth leather",
+            "to": "suede",
+            "feature": "napped texture"
+           }
+          },
+          "answers": {
+           "gpt": "suede",
+           "claude": "suede"
+          }
+         }
+        ],
+        "agreed": "suede"
+       },
+       "cut": {
+        "rounds": [
+         {
+          "round": 1,
+          "flips": {
+           "gpt": {
+            "from": "high",
+            "to": "low",
+            "feature": "overall height of the sneaker"
+           }
+          },
+          "answers": {
+           "gpt": "low",
+           "claude": "low"
+          }
+         }
+        ],
+        "agreed": "low"
+       }
+      }
+     }
+    }
+   ],
+   "reference": 6
+  }
+ ],
+ "self_review": {
+  "rounds": 66,
+  "relaxed": [],
+  "levels": {
+   "complete": "as planned",
+   "side_view": "as required",
+   "group_difference": "every pair >= 2",
+   "near_duplicates": "cosine < 0.95",
+   "separation": "all 5 per group",
+   "sources": "<= 2 per site",
+   "intruder": "each judge >= 2 of 3",
+   "holistic": "no agreed issue"
+  }
+ }
+}

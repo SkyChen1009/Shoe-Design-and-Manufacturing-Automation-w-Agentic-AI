@@ -1,0 +1,67 @@
+{
+  "id": "cbf11e739d",
+  "root": "classic",
+  "poll_version": 5,
+  "positives": [
+    "5:p3"
+  ],
+  "negatives": [
+    "5:p1",
+    "1:p1",
+    "2:p1",
+    "3:p1",
+    "4:p1"
+  ],
+  "notes": {},
+  "sets_seen": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "means": [
+    "all-white, tonal look",
+    "smooth leather upper",
+    "low-top court/tennis silhouette",
+    "minimal, understated details with only a tiny logo",
+    "clean white cupsole",
+    "refined, polished simplicity"
+  ],
+  "not_means": [
+    "contrast colour accents like a green heel tab",
+    "canvas uppers",
+    "gum or contrasting soles",
+    "high-top silhouettes",
+    "bold colours such as red or black",
+    "suede or casual, vintage-skate vibe"
+  ],
+  "queries": {
+    "clean": [
+      "clean all white leather sneaker",
+      "clean minimalist white leather court shoe",
+      "clean low-top white leather sneaker"
+    ],
+    "elegant": [
+      "elegant white leather low-top sneaker",
+      "elegant minimalist white leather court shoe",
+      "elegant tonal white leather sneaker"
+    ],
+    "versatile": [
+      "versatile white leather low-top sneaker",
+      "versatile minimalist all-white leather shoe",
+      "versatile white leather court sneaker"
+    ],
+    "basic": [
+      "basic white leather low-top sneaker",
+      "basic all white leather tennis shoe",
+      "basic minimalist white leather sneaker"
+    ],
+    "preppy": [
+      "preppy white leather court sneaker",
+      "preppy minimalist white leather tennis shoe",
+      "preppy all-white leather low-top sneaker"
+    ]
+  },
+  "created": "2026-12-23 00:42"
+}

@@ -1,0 +1,66 @@
+{
+  "design": "design_classic_elegant_20261223-005024",
+  "method": "hand polygons along seams (Claude, 2026-12-08)",
+  "images": {
+    "i2d": {
+      "parts": {
+        "upper": {
+          "method": "polygon",
+          "area": 0.4626
+        },
+        "vamp": {
+          "method": "polygon",
+          "area": 0.0492
+        },
+        "toe_box": {
+          "method": "polygon",
+          "area": 0.0413
+        },
+        "counter": {
+          "method": "polygon",
+          "area": 0.0379
+        },
+        "eyelet": {
+          "method": "polygon",
+          "area": 0.0567
+        },
+        "sole": {
+          "method": "polygon",
+          "area": 0.35
+        }
+      },
+      "laces": 0.0023,
+      "unassigned": 0.0
+    },
+    "r_side": {
+      "parts": {
+        "upper": {
+          "method": "polygon",
+          "area": 0.4918
+        },
+        "vamp": {
+          "method": "polygon",
+          "area": 0.0351
+        },
+        "toe_box": {
+          "method": "polygon",
+          "area": 0.0352
+        },
+        "counter": {
+          "method": "polygon",
+          "area": 0.0471
+        },
+        "eyelet": {
+          "method": "polygon",
+          "area": 0.0612
+        },
+        "sole": {
+          "method": "polygon",
+          "area": 0.317
+        }
+      },
+      "laces": 0.0126,
+      "unassigned": 0.0
+    }
+  }
+}

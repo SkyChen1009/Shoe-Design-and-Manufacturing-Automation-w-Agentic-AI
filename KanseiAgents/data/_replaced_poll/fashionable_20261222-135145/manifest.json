@@ -1,0 +1,308 @@
+{
+  "root": "fashionable",
+  "sets": [
+    {
+      "n": 1,
+      "dir": "set1",
+      "created": "2026-11-03 15:13",
+      "queries": [
+        "fashionable futuristic sneaker",
+        "fashionable classy sneaker",
+        "fashionable cool sneaker",
+        "fashionable athletic sneaker",
+        "fashionable narrow sneaker",
+        "fashionable sneaker",
+        "fashionable shoe",
+        "fashionable sneaker product photo"
+      ],
+      "kinds": [
+        "athletic",
+        "futuristic"
+      ],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://i.etsystatic.com/18562476/r/il/b448c5/2486553911/il_fullxfull.2486553911_n73c.jpg",
+          "style": "sporty, black, turquoise accents, mesh, lace-up, modern design",
+          "title": "Cyberpunk Sneaker Futuristic Scifi Athletic Running Shoe Anime Cosplay Armor Space Suit Ro",
+          "phash": "bab1c34fe48e48b2",
+          "kind": "futuristic"
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "http://www.alpineswiss.com/cdn/shop/files/nate-blk_20img1_20.jpg?v=1783644603&width=2000",
+          "style": "black leather, low-top, sporty, casual, lace-up, textured",
+          "title": "Alpine Swiss Remy Mens Fashion Sneakers Casual Athletic Low Top Comfor \u2013  Alpine Swiss Bra",
+          "phash": "fbe08fbcd811d430",
+          "kind": "athletic"
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://m.media-amazon.com/images/I/51iX+IJ7NEL._AC_UY900_.jpg",
+          "style": "platform, white, casual, leather, lace-up, sporty, modern",
+          "title": "Amazon.com | Chouiss Sneakers for Women,Stylish Thick Soled Breathable  White Walking Shoe",
+          "phash": "e6a596728d568969",
+          "kind": ""
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://i5.walmartimages.com/seo/LELINTA-Men-Women-Sports-Shoes-Solid-Color-Simple-Fashionable-Flat-Bottom-Comfortable-Lightweight-Lace-up-Casual-Shoes-Sneakers_6c7b22bf-f91a-4ab0-ab7a-f272fc1d5d69.26c267566d27052d0a67bbe3a7199371.jpeg?odnHeight=768&odnWidth=768&odnBg=FFFFFF",
+          "style": "high-top, black and red, leather, sporty, casual",
+          "title": "LELINTA Men Women Sports Shoes Solid Color Simple Fashionable Flat Bottom  Comfortable Lig",
+          "phash": "bdb1d24ee543a01e",
+          "kind": ""
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://cdn.shopify.com/s/files/1/0853/7997/3439/files/intrepid_gray_715014f1-d16f-443c-babb-e4d5424381a5.png?v=1740773940&width=750",
+          "style": "casual slip-on, grey suede, white sole, modern design",
+          "title": "Naot Intrepid Slip On (Women) - Gray/Beige/Silver 37 / M",
+          "phash": "bc93c13e93c13e92",
+          "kind": ""
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "dir": "set2",
+      "created": "2026-11-03 15:15",
+      "queries": [
+        "fashionable retro 70s suede sneaker colorful",
+        "fashionable pastel canvas sneaker playful vintage",
+        "fashionable metallic chunky sneaker bold maximalist"
+      ],
+      "kinds": [],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://i.ebayimg.com/images/g/RFsAAOSw3RlnhANQ/s-l1200.jpg",
+          "style": "colorful, low-top, leather, retro, casual, vibrant, pink, green, white",
+          "title": "BACK 70 women shoes Slam D V7 sneaker white leather pink and green vintage",
+          "phash": "eb94956b84944be6",
+          "kind": ""
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://shushop.com/cdn/shop/files/RETRO25-BLUESUEDE-2_d604203e-4407-412e-9b16-28cbcb39d852.webp?v=1777669603&width=1500",
+          "style": "blue suede, low-top, casual, retro, gum sole",
+          "title": "Retro 25 - Blue Suede / 10",
+          "phash": "bfc04f39c02f90e3",
+          "kind": ""
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://www.byrdie.com/thmb/nu9fxxsU-BAzgmMjw6Y4RBmYsI0=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/birdiesthespeedbird-d28c6f5348f447a1a65932842a730b40.png",
+          "style": "retro, running, suede, blue, green, casual, low-top, lace-up",
+          "title": "Suede Sneakers Are Adding Retro-Chic Texture to Our Kicks",
+          "phash": "bf97c06834137b85",
+          "kind": ""
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://i.etsystatic.com/36922853/r/il/40fea9/8290476856/il_300x300.8290476856_69n5.jpg",
+          "style": "high-top, pastel colors, playful patterns, canvas material",
+          "title": "90s Pastel Sneakers - Etsy",
+          "phash": "be95c1680ea53b9a",
+          "kind": ""
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "http://ragnco.com/cdn/shop/files/CincinatiMetallicPleatherChunkySneakersRCSH5637GOLD_37_ca72aa39-3eda-4865-92d7-d1b6b966c975.jpg?v=1757335053&width=2048",
+          "style": "metallic, low-top, casual, platform, lace-up, round toe",
+          "title": "Rag & Co Cincinati Metallic Pleather Chunky Sneakers, Women's, Size: 5, Gold",
+          "phash": "bac5c63ab1c22cb5",
+          "kind": ""
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "dir": "set3",
+      "created": "2026-11-06 01:37",
+      "queries": [
+        "fashionable avant-garde deconstructed sneaker sculptural sole",
+        "fashionable minimalist knit sock sneaker monochrome",
+        "fashionable earthy woven raffia sneaker natural tones"
+      ],
+      "kinds": [],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://her.thesupermade.com/cdn/shop/files/1cfabefb8a1540d0ae13374d90ed834a.jpg?v=1761044497",
+          "style": "casual, low-top, denim, white accents, textured",
+          "title": "Retro Distressed Deconstructed Sneakers - 2517",
+          "phash": "eac4953f7ac08635",
+          "kind": ""
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://i5.walmartimages.com/seo/Kids-Running-Sneakers-Boys-Girls-Solid-Color-Sock-Shoes-Trendy-Knitted-Slip-Walking-Shoes-Thick-Soft-Sole-Gym-Workout-Athletic-Shoes-White-1-Big-Kid_22348e9a-afb9-4ca9-900f-f45c31212c4e.8f665eaec52eb61ab699990f36192a3a.jpeg",
+          "style": "knit upper, slip-on, white, casual, modern, lightweight",
+          "title": "JHOKCI Kids Running Sneakers Boys Girls Solid Color Sock Shoes Trendy Knitted Slip on Walk",
+          "phash": "bec0a59dd038961f",
+          "kind": ""
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://i5.walmartimages.com/seo/CHICVOMEY-Mens-Flyknit-Lace-Slip-Sneakers-Womens-Breathable-Lightweight-Casual-Shoes-Round-Toe-Minimalist-Couple-Athletic-Shoes-Gym-Running-School-We_dc9bc360-8d34-435a-8496-320cf79d6b34.e81c789aa857c60e3570430c3b6bfdf7.jpeg?odnHeight=768&odnWidth=768&odnBg=FFFFFF",
+          "style": "black, knit upper, slip-on, chunky sole, modern design",
+          "title": "Chicvomey Mens Flyknit No Lace Slip On Sneakers Womens Breathable Lightweight Casual Shoes",
+          "phash": "baa4d54f8d7891a1",
+          "kind": ""
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://cdn.clothbase.com/uploads/7692518b-744d-48a7-bbc8-aebd75c72876/192368M236002_4.jpg",
+          "style": "high-top, black, white sole, modern, sporty, sleek",
+          "title": "Neil Barrett Black and White Molecular Knit Sock Sneakers Neil Barrett",
+          "phash": "bc3487c3c32c1ed3",
+          "kind": ""
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://cdn.media.amplience.net/i/rb/RP6826PA20T-278-A/Ultra-Slim-Retro-Runner-Sneaker-278?$large$&fmt=auto",
+          "style": "woven texture, low profile, neutral colors, casual silhouette",
+          "title": "rag & bone Women's Retro Runner Ultra Slim Sneakers - Natural Raffia - Size 7",
+          "phash": "bfc0cc3fc12e32c1",
+          "kind": ""
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "dir": "set4",
+      "created": "2026-11-06 01:39",
+      "queries": [
+        "fashionable embroidered floral sneaker vintage",
+        "fashionable velvet jewel-tone luxury sneaker",
+        "fashionable hand-painted art graffiti sneaker"
+      ],
+      "kinds": [],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "http://us.solebliss.com/cdn/shop/files/Diva-Luxe-Berry-Velvet_394564be-5bfc-42ba-990f-e1a2cd26d052.jpg?v=1761824944",
+          "style": "velvet, platform, burgundy, casual, lace-up, low-top",
+          "title": "Sole Bliss Women's Sneakers - Platform Diva: Luxe Berry Velvet US 9 | For Wide Feet and Bu",
+          "phash": "bf91c04c3fb3c24c",
+          "kind": ""
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://birdies.com/cdn/shop/files/JSN-EBV_WEB1.png?v=1781104526&width=1376",
+          "style": "blue suede, low-top, casual, lace-up, minimalist design",
+          "title": "Sneakers For Women - Empire Blue Velvet Sneakers - Low Profile Sneakers With Arch Support ",
+          "phash": "b7fb40053f1bc168",
+          "kind": ""
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "http://www.agl.com/cdn/shop/files/D925300PGKL084G951_01.jpg?v=1791198886",
+          "style": "navy suede, low-top, casual, lace-up, platform sole",
+          "title": "Sneaker with velvet laces and rhinestones Crystal New | AGL Shoes",
+          "phash": "bec1c93ec3493c83",
+          "kind": ""
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://embelliv.com/cdn/shop/files/Shoe_28_new.png?v=1743591069&width=1946",
+          "style": "casual, low-top, beige, textured, lace-up, modern, minimalist",
+          "title": "Edge \u2013 Luxurious Ivory Shimmer Sneaker with a Velvet-Touch Finish \u2013 Embelliv",
+          "phash": "b9e486da8669863b",
+          "kind": ""
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://images.bloomingdalesassets.com/is/image/BLM/products/5/optimized/14902675_fpx.tif?$2014_BROWSE_FASHION$&qlt=80,0&resMode=sharp2&op_usm=1.75,0.3,2,0&fmt=jpeg&wid=342&hei=428",
+          "style": "low-top, burgundy suede, retro, casual, star detail",
+          "title": "Velvet Sneakers - Bloomingdale's",
+          "phash": "af95d026add02a6d",
+          "kind": ""
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "dir": "set5",
+      "created": "2026-11-06 01:41",
+      "queries": [
+        "fashionable transparent jelly sneaker neon",
+        "fashionable embroidered floral sneaker bohemian",
+        "fashionable leopard print patent sneaker"
+      ],
+      "kinds": [],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://cdn03.plentymarkets.com/nhhwd2yz3b0f/item/images/8022/full/FW9930-adidas-stan-smith-jelly-transparent-sneaker-signal-coral-neon-orange-5.jpg",
+          "style": "sneaker, translucent, orange, casual, low-top, rubber sole",
+          "title": "Adidas Originals Stan Smith Jelly Women's Sneaker Transparent FW9930 Neon  Orange | eBay",
+          "phash": "ac3c9ee8f1d8a542",
+          "kind": ""
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://i.ebayimg.com/images/g/HKgAAOSwwYVjthUp/s-l1200.jpg",
+          "style": "high-top, translucent, green, casual, rubber sole, lace-up",
+          "title": "adidas Nizza Hi Jelly Shoes - Women's - Signal Green / Cloud White - 8",
+          "phash": "bfe0c29c843d9933",
+          "kind": ""
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "http://chenshufang06.myshopify.com/cdn/shop/products/Brand-Spring-Trend-Women-Transparent-Sneakers-Harajuku-Ladies-Platform-Jelly-Shoes-Laser-Casual-Shoes-Shining-Running_0528c8fa-23b8-4ec9-9dec-ca22bfab145c_400x.jpg?v=1571719973",
+          "style": "chunky silhouette, mesh upper, iridescent finish, clear sole",
+          "title": "Spring Trend Women Transparent Sneakers Harajuku Ladies Platform Jelly  Shoes Laser Casual",
+          "phash": "ebc894366dc91a1e",
+          "kind": ""
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://www.fashionphile.com/cdn/shop/files/467cb752b83ab24ed5ea7f753e9a5565.jpg?v=1749697038&width=1946",
+          "style": "leather, animal print, low-top, casual, spikes, white, brown, black",
+          "title": "Christian Louboutin Patent Degrade Leopard Print Mens Louis Junior Spikes  Flat Sneakers 4",
+          "phash": "ea956b6a954ab434",
+          "kind": ""
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://www.springstepshoes.com/cdn/shop/files/GASCAR-LEO-07_b6011e2f-a200-4091-994c-3818a9969a2c.jpg?v=1787595271&width=3000",
+          "style": "leopard print, glitter, casual sneaker, low-top, mixed materials",
+          "title": "Patrizia Gascar Sneaker | Women's | Multicolor | Size EU 42 / US 10.5-11 | Sneakers",
+          "phash": "ebc494396dc6d291",
+          "kind": ""
+        }
+      ]
+    }
+  ]
+}

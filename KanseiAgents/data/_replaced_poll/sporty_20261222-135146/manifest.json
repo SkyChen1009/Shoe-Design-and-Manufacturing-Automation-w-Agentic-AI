@@ -1,0 +1,311 @@
+{
+  "root": "sporty",
+  "sets": [
+    {
+      "n": 1,
+      "dir": "set1",
+      "created": "2026-11-06 00:10",
+      "queries": [
+        "sporty breathable sneaker",
+        "sporty modern sneaker",
+        "sporty bold sneaker",
+        "sporty grippy sneaker",
+        "sporty springy sneaker",
+        "sporty sneaker",
+        "sporty shoe",
+        "sporty sneaker product photo"
+      ],
+      "kinds": [
+        "bold",
+        "breathable",
+        "grippy",
+        "modern",
+        "springy"
+      ],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://m.media-amazon.com/images/I/81eSsT6hL+L._AC_UY900_.jpg",
+          "style": "black, athletic, knit upper, air cushioning, modern silhouette",
+          "title": "Amazon.com | Men's Air Cushion Running Shoes Breathable Tennis Fashion  Sneakers Non Slip ",
+          "phash": "a9e98fbcc852d622",
+          "kind": "breathable"
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://www.sasshoes.com/dw/image/v2/BCFQ_PRD/on/demandware.static/-/Sites-sas-catalog-master/default/dw5b59855a/product/s/p/sportytaupestone_1.jpg?sw=800&sh=800&sm=fit",
+          "style": "casual, low-top, mesh, beige, black accents",
+          "title": "Sporty Lux Lace Up Sneaker",
+          "phash": "a797e319c8f88c62",
+          "kind": "modern"
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://www.colmar.com/dw/image/v2/BDNR_PRD/on/demandware.static/-/Sites-colmar-master-catalog/default/dw0392394a/images/E-TRAVISSPORTBOLDES26098-8-N.jpeg?sw=800&sh=1100",
+          "style": "green suede, mesh, sporty silhouette, white laces, casual",
+          "title": "Men's Men's Travis Sport Bold Sneakers in MILITARY GREEN | Colmar",
+          "phash": "fbc0843e7bc0851f",
+          "kind": "bold"
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://cdn.media.amplience.net/s/scvl/183262_406824_SET/1?fmt=auto&$webPdpProduct$",
+          "style": "black, casual, sneaker, low-top, lace-up, synthetic, simple design",
+          "title": "Genuine Grip Women's 210 Shoes 10 / Wide / Black",
+          "phash": "bf91c06e8d2713c9",
+          "kind": "grippy"
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://i5.walmartimages.com/seo/Scoop-Women-s-Sporty-Sneakers-with-Flower-Appliques_199a47b9-e3da-4fd2-9f93-ef06b8c37691.a13a87443f9e0f932c17d6bcb43e189f.jpeg?odnHeight=768&odnWidth=768&odnBg=FFFFFF",
+          "style": "pink, floral accents, athletic silhouette, mesh upper, chunky sole",
+          "title": "Scoop Women's Sporty Sneakers with Flower Appliques, Size: 6, Pink",
+          "phash": "bfb5c0482db61671",
+          "kind": "springy"
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "dir": "set2",
+      "created": "2026-11-06 00:12",
+      "queries": [
+        "retro 1970s nylon sporty sneaker",
+        "white leather court sporty sneaker",
+        "neon colorblock trail sporty sneaker"
+      ],
+      "kinds": [],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://assets.vogue.com/photos/5f49326c9a559c6507fac9f9/3:4/w_748%2Cc_limit/slide_7.jpg",
+          "style": "running shoe, blue, white accents, suede, low-top",
+          "title": "12 Retro Sneakers Inspired by the 1970s | Vogue",
+          "phash": "a1b0fe4f01b0f24f",
+          "kind": ""
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://i.ebayimg.com/images/g/TjkAAOSw5H5nYFYf/s-l1200.webp",
+          "style": "retro, low-top, canvas, green accents, gum sole",
+          "title": "Nylon Athletic Vintage Shoes for Men for sale | eBay",
+          "phash": "efc1b50f9232c235",
+          "kind": ""
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://i.ebayimg.com/images/g/tukAAOSwdO5nYatS/s-l2400.jpg",
+          "style": "high-top, white leather, blue accents, vintage, worn",
+          "title": "Nylon 1970s Vintage Shoes for Men for sale | eBay",
+          "phash": "bf3ac0f0cbc72494",
+          "kind": ""
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://huckberry.imgix.net/spree/products/782513/original/92925_LUCA_Court_Sneaker_White_01_Product_on_White.jpg?auto=format%2C%20compress&crop=top&fit=fill&cs=tinysrgb&ar=1%3A1&ixlib=react-9.8.1",
+          "style": "white leather, low-top, casual, minimalist, lace-up",
+          "title": "LUCA Court Sneaker - White | Casual Sneakers | Huckberry",
+          "phash": "bb85c43ab5c24ab5",
+          "kind": ""
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://cdn.media.amplience.net/i/hibbett/Puma-RS-Fast-min-1",
+          "style": "colorful, chunky, athletic, mesh, synthetic, modern, casual",
+          "title": "Sneakers Release &#8211; PUMA RS-Fast &#8220;Color Block&#8221;  Women&#8217;s Shoe",
+          "phash": "996c6492db659c8e",
+          "kind": ""
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "dir": "set3",
+      "created": "2026-11-06 01:37",
+      "queries": [
+        "sporty metallic silver futuristic sneaker",
+        "sporty neon orange track spike sneaker",
+        "sporty 1990s basketball high-top sneaker"
+      ],
+      "kinds": [],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://www.lanvin.com/dw/image/v2/BGDG_PRD/on/demandware.static/-/Sites-57/default/dw3ba90634/images/zoom/FUSKDK0IKNMCE26_10M2_1.jpg?strip=false",
+          "style": "silver, athletic, mesh, slip-on, modern, lightweight, casual",
+          "title": "LNV1 SNEAKERS IN CRINKLED METALLIC LEATHER in Black/Silver | Lanvin\u00ae",
+          "phash": "bec12e38c13e916e",
+          "kind": ""
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://static.nike.com/a/images/t_web_pdp_936_v2/f_auto,u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/e33db667-229f-4278-a7e2-422b41beb256/WMNS+NIKE+AIR+MAX+MUSE.png",
+          "style": "modern, chunky, leather, silver accents, neutral colors",
+          "title": "Nike Air Max Muse Women's Shoes. Nike ID",
+          "phash": "eb94956b64941bc5",
+          "kind": ""
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://wwd.com/wp-content/uploads/2025/07/nike-zoom-vomero-5-metallic.jpg?w=1000",
+          "style": "running shoe, mesh upper, grey and white, modern silhouette",
+          "title": "Eve Just Wore Nike's Zoom Vomero 5, Acing Fall's Metallic Shoe Trend",
+          "phash": "eea4911b69e0f607",
+          "kind": ""
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://run-cdn.outsideonline.com/wp-content/uploads/2024/08/ORANGE.png",
+          "style": "bright orange, spotted pattern, lightweight, athletic, modern, sleek",
+          "title": "Here are the Orange Track Spikes of the Paris Olympics",
+          "phash": "bbd0c42f32d0ad4b",
+          "kind": ""
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://i.etsystatic.com/13210025/r/il/3cc051/4151230421/il_fullxfull.4151230421_e2y2.jpg",
+          "style": "high-top, black, white accents, athletic, retro, padded collar",
+          "title": "Vintage 90s Pony M-41 Jr Hi Top Basketball Sneakers Big Kids Size 2.5 Shoes  NOS - Etsy",
+          "phash": "edc4c61e906b934e",
+          "kind": ""
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "dir": "set4",
+      "created": "2026-11-06 01:39",
+      "queries": [
+        "sporty trail sneaker rugged lugged outsole earthy",
+        "sporty futuristic sculpted sneaker translucent sole",
+        "sporty neon tennis sneaker 1980s colorblock"
+      ],
+      "kinds": [],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://twinathletic.com/cdn/shop/files/7_1ed53a05-e68a-4993-a911-7155261e6bdf.png?v=1772408278&width=1920",
+          "style": "trail running shoe, mesh upper, navy blue, yellow sole",
+          "title": "Trail-Ready Hiking Shoes with Lugged Grip Outsole - Blue / M 2.5 / W 4",
+          "phash": "eac694196be2961d",
+          "kind": ""
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://arkky.com/cdn/shop/files/AeroBB-45.jpg?v=1761535312&width=3000",
+          "style": "modern, slip-on, lightweight, white, textured, breathable, athletic",
+          "title": "AeroBB Futuristic 3D Printed Sneakers - White / 36",
+          "phash": "b48ec3312cb632cf",
+          "kind": ""
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://static.nike.com/a/images/t_PDP_1728_v1/f_auto,q_auto:eco,u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/761dbc00-b155-4b29-a276-f13ca7734333/W+NIKE+FIRST+SIGHT+MIRAGE.png",
+          "style": "modern, athletic, white, black, synthetic, low-top, textured, lace-up",
+          "title": "Nike First Sight Mirage Women's Shoes - Sail/Clear/Black",
+          "phash": "ea94956bc6943bc2",
+          "kind": ""
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://fearofgod.com/cdn/shop/files/KJ5967_ATHLETICS_III_BASKETBALL-WONDER_ALUMINA_2.jpg?v=1777386827&width=2560",
+          "style": "low-top, grey suede, white sole, casual, modern, athletic",
+          "title": "Athletics III Basketball \u2013 Fear of God",
+          "phash": "e864979b6964949d",
+          "kind": ""
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://i.etsystatic.com/46965181/r/il/68e933/5429893819/il_fullxfull.5429893819_5vl9.jpg",
+          "style": "colorful, casual, low-top, canvas, patterned, black, lace-up",
+          "title": "80s Neon Sneakers - Etsy",
+          "phash": "bb91914ec43d3b92",
+          "kind": ""
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "dir": "set5",
+      "created": "2026-11-06 01:40",
+      "queries": [
+        "sporty sneaker 1980s aerobics white leather velcro",
+        "sporty sneaker red patent leather sleek motorsport",
+        "sporty sneaker translucent rubber sole pastel retro-futuristic"
+      ],
+      "kinds": [],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://i.ebayimg.com/images/g/Nx0AAOSwfdFlrUVd/s-l400.jpg",
+          "style": "white, low-top, leather, casual, velcro straps",
+          "title": "Pro 900 Active Sport Walker Woman\u2019s Size 11D Strap White Sneakers-707 | eBay",
+          "phash": "eb9094edeb372109",
+          "kind": ""
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "http://celliniuomo.com/cdn/shop/files/m797-red3_27d6a10d-a44f-4e99-b80f-ddf1d3a57353.jpg?v=1785355350",
+          "style": "high-top, black and red, patent leather, athletic design",
+          "title": "Mauri M797 Patent Leather & Crocodile High-Top Sneakers",
+          "phash": "a9c1961ec678966b",
+          "kind": ""
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://i.ebayimg.com/images/g/Fv8AAOSwCHpno4Oy/s-l400.jpg",
+          "style": "running shoe, bright colors, mesh upper, lightweight, athletic",
+          "title": "Nike Speed Japan Racing Shoes Hot Pink & Neon Green | eBay",
+          "phash": "bfb1c04e4ea43792",
+          "kind": ""
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://www.shopwss.com/cdn/shop/files/IR5450600_5.jpg?v=1778109595",
+          "style": "red, low-top, leather, sporty, casual, lace-up, white accents",
+          "title": "Nike Air Force 1 '07 Light Crimson/White Women's Shoes, Size: 8",
+          "phash": "eac4957b60841bdb",
+          "kind": ""
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://assets.footlocker.com/is/image/FLDM/R1839607_01?$tile500jpg$=true&fmt=png-alpha",
+          "style": "chunky silhouette, pink color, mesh and suede materials",
+          "title": "Jordan Trunner O/S - Men's | Foot Locker",
+          "phash": "bb85c46a3e9553c4",
+          "kind": ""
+        }
+      ]
+    }
+  ]
+}

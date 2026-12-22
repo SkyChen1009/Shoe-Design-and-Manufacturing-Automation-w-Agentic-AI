@@ -1,0 +1,66 @@
+{
+  "id": "7f4b4247cc",
+  "root": "minimal",
+  "poll_version": 2,
+  "positives": [
+    "2:p1",
+    "2:p2",
+    "2:p3"
+  ],
+  "negatives": [
+    "2:p4",
+    "1:p1",
+    "2:p5",
+    "1:p2",
+    "1:p3"
+  ],
+  "notes": {},
+  "sets_seen": [
+    1,
+    2
+  ],
+  "means": [
+    "mid-grey suede upper with a soft, matte, napped texture",
+    "mostly tonal look: grey laces and often a matching grey sole",
+    "classic low-top court sneaker silhouette",
+    "thin, flat, low-profile cupsole",
+    "plain, unadorned upper with only seams and stitching",
+    "casual, understated, everyday lace-up"
+  ],
+  "not_means": [
+    "black or smooth shiny leather",
+    "perforations, punched logos or visible branding",
+    "chunky, sculpted or oversized midsoles",
+    "very pale or washed-out light grey",
+    "fashion-statement or designer-hype shapes",
+    "contrast details that break the tonal look"
+  ],
+  "queries": {
+    "flexible": [
+      "flexible grey suede low-top sneaker",
+      "flexible thin sole grey suede sneaker",
+      "flexible tonal grey suede lace-up shoe"
+    ],
+    "smooth": [
+      "smooth grey suede minimal sneaker",
+      "smooth clean grey suede low-top shoe",
+      "smooth plain upper grey suede sneaker"
+    ],
+    "sleek": [
+      "sleek grey suede low-top sneaker",
+      "sleek tonal grey suede court shoe",
+      "sleek slim profile grey suede sneaker"
+    ],
+    "streamlined": [
+      "streamlined grey suede low-top sneaker",
+      "streamlined tonal grey suede lace-up shoe",
+      "streamlined thin sole grey suede sneaker"
+    ],
+    "light": [
+      "light grey suede low-top sneaker",
+      "lightweight grey suede court shoe",
+      "light flat sole grey suede sneaker"
+    ]
+  },
+  "created": "2026-12-23 01:24"
+}
