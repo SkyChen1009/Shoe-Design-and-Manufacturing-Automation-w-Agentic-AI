@@ -1,0 +1,82 @@
+{
+ "design_retro_slim_20261222-212810": {
+  "root": "retro",
+  "feature": "slim",
+  "group": "set4",
+  "picks": [
+   "p1",
+   "p2",
+   "p4",
+   "p5"
+  ],
+  "session": "ce677dde",
+  "attempt": 1,
+  "checks": [
+   {
+    "design": "design_retro_slim_20261222-212810",
+    "image": "D:\\Sky\\KE engine\\KanseiAgents\\data\\generated\\designs\\design_retro_slim_20261222-212810.png",
+    "p_root": {
+     "classic": 0.151,
+     "fashionable": 0.206,
+     "minimal": 0.172,
+     "sporty": 0.351,
+     "retro": 0.12
+    },
+    "recognised": false,
+    "cos_picks": 0.6212,
+    "cos_unpicked_same_root": 0.5604,
+    "cos_representative": 0.74,
+    "representative": "set4/p1",
+    "like_picks": true,
+    "pass": true
+   }
+  ],
+  "superseded": "brief contradicted the reading (Mesh extra added a vintage-runner look); attempt 2 made after the agent.md fix, closer to the picks (0.74 vs 0.62)"
+ },
+ "design_retro_slim_20261222-213802": {
+  "root": "retro",
+  "feature": "slim",
+  "group": "set4",
+  "picks": [
+   "p1",
+   "p2",
+   "p4",
+   "p5"
+  ],
+  "session": "f84fea9f",
+  "attempt": 2,
+  "checks": [
+   {
+    "design": "design_retro_slim_20261222-213802",
+    "image": "D:\\Sky\\KE engine\\KanseiAgents\\data\\generated\\designs\\design_retro_slim_20261222-213802.png",
+    "p_root": {
+     "classic": 0.43,
+     "fashionable": 0.086,
+     "minimal": 0.326,
+     "sporty": 0.139,
+     "retro": 0.019
+    },
+    "recognised": false,
+    "cos_picks": 0.7411,
+    "cos_unpicked_same_root": 0.5503,
+    "cos_representative": 0.8162,
+    "representative": "set4/p1",
+    "like_picks": true,
+    "pass": true
+   },
+   {
+    "design": "design_retro_slim_20261222-213802",
+    "image": "D:\\Sky\\KE engine\\results\\part_ablation\\design_retro_slim_20261222-213802\\side\\r_side.png",
+    "p_root": {
+     "classic": 0.588,
+     "fashionable": 0.067,
+     "minimal": 0.141,
+     "sporty": 0.152,
+     "retro": 0.051
+    },
+    "recognised": false
+   }
+  ],
+  "kept": true
+ }
+}

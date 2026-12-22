@@ -1,0 +1,887 @@
+{
+ "classic": {
+  "set1/p1": {
+   "classic": 0.327,
+   "fashionable": 0.034,
+   "minimal": 0.576,
+   "sporty": 0.045,
+   "retro": 0.017
+  },
+  "set1/p2": {
+   "classic": 0.494,
+   "fashionable": 0.136,
+   "minimal": 0.087,
+   "sporty": 0.271,
+   "retro": 0.013
+  },
+  "set1/p3": {
+   "classic": 0.737,
+   "fashionable": 0.08,
+   "minimal": 0.071,
+   "sporty": 0.087,
+   "retro": 0.026
+  },
+  "set1/p4": {
+   "classic": 0.423,
+   "fashionable": 0.08,
+   "minimal": 0.186,
+   "sporty": 0.254,
+   "retro": 0.057
+  },
+  "set1/p5": {
+   "classic": 0.425,
+   "fashionable": 0.12,
+   "minimal": 0.288,
+   "sporty": 0.164,
+   "retro": 0.004
+  },
+  "set2/p1": {
+   "classic": 0.478,
+   "fashionable": 0.298,
+   "minimal": 0.091,
+   "sporty": 0.11,
+   "retro": 0.023
+  },
+  "set2/p2": {
+   "classic": 0.373,
+   "fashionable": 0.252,
+   "minimal": 0.116,
+   "sporty": 0.236,
+   "retro": 0.023
+  },
+  "set2/p3": {
+   "classic": 0.507,
+   "fashionable": 0.122,
+   "minimal": 0.309,
+   "sporty": 0.052,
+   "retro": 0.009
+  },
+  "set2/p4": {
+   "classic": 0.455,
+   "fashionable": 0.22,
+   "minimal": 0.129,
+   "sporty": 0.155,
+   "retro": 0.042
+  },
+  "set2/p5": {
+   "classic": 0.306,
+   "fashionable": 0.321,
+   "minimal": 0.239,
+   "sporty": 0.126,
+   "retro": 0.007
+  },
+  "set3/p1": {
+   "classic": 0.283,
+   "fashionable": 0.32,
+   "minimal": 0.086,
+   "sporty": 0.302,
+   "retro": 0.01
+  },
+  "set3/p2": {
+   "classic": 0.441,
+   "fashionable": 0.139,
+   "minimal": 0.097,
+   "sporty": 0.255,
+   "retro": 0.067
+  },
+  "set3/p3": {
+   "classic": 0.628,
+   "fashionable": 0.16,
+   "minimal": 0.069,
+   "sporty": 0.1,
+   "retro": 0.043
+  },
+  "set3/p4": {
+   "classic": 0.627,
+   "fashionable": 0.043,
+   "minimal": 0.11,
+   "sporty": 0.203,
+   "retro": 0.017
+  },
+  "set3/p5": {
+   "classic": 0.338,
+   "fashionable": 0.131,
+   "minimal": 0.076,
+   "sporty": 0.416,
+   "retro": 0.039
+  },
+  "set4/p1": {
+   "classic": 0.577,
+   "fashionable": 0.092,
+   "minimal": 0.066,
+   "sporty": 0.21,
+   "retro": 0.053
+  },
+  "set4/p2": {
+   "classic": 0.338,
+   "fashionable": 0.143,
+   "minimal": 0.077,
+   "sporty": 0.411,
+   "retro": 0.032
+  },
+  "set4/p3": {
+   "classic": 0.394,
+   "fashionable": 0.078,
+   "minimal": 0.098,
+   "sporty": 0.305,
+   "retro": 0.125
+  },
+  "set4/p4": {
+   "classic": 0.473,
+   "fashionable": 0.079,
+   "minimal": 0.188,
+   "sporty": 0.215,
+   "retro": 0.045
+  },
+  "set4/p5": {
+   "classic": 0.397,
+   "fashionable": 0.23,
+   "minimal": 0.087,
+   "sporty": 0.224,
+   "retro": 0.062
+  },
+  "set5/p1": {
+   "classic": 0.618,
+   "fashionable": 0.065,
+   "minimal": 0.128,
+   "sporty": 0.18,
+   "retro": 0.009
+  },
+  "set5/p2": {
+   "classic": 0.319,
+   "fashionable": 0.088,
+   "minimal": 0.128,
+   "sporty": 0.241,
+   "retro": 0.224
+  },
+  "set5/p3": {
+   "classic": 0.591,
+   "fashionable": 0.074,
+   "minimal": 0.141,
+   "sporty": 0.183,
+   "retro": 0.011
+  },
+  "set5/p4": {
+   "classic": 0.505,
+   "fashionable": 0.06,
+   "minimal": 0.161,
+   "sporty": 0.189,
+   "retro": 0.085
+  },
+  "set5/p5": {
+   "classic": 0.57,
+   "fashionable": 0.06,
+   "minimal": 0.052,
+   "sporty": 0.253,
+   "retro": 0.065
+  }
+ },
+ "fashionable": {
+  "set1/p1": {
+   "classic": 0.591,
+   "fashionable": 0.057,
+   "minimal": 0.135,
+   "sporty": 0.187,
+   "retro": 0.03
+  },
+  "set1/p2": {
+   "classic": 0.564,
+   "fashionable": 0.071,
+   "minimal": 0.11,
+   "sporty": 0.24,
+   "retro": 0.015
+  },
+  "set1/p3": {
+   "classic": 0.259,
+   "fashionable": 0.084,
+   "minimal": 0.073,
+   "sporty": 0.328,
+   "retro": 0.256
+  },
+  "set1/p4": {
+   "classic": 0.347,
+   "fashionable": 0.071,
+   "minimal": 0.482,
+   "sporty": 0.088,
+   "retro": 0.011
+  },
+  "set1/p5": {
+   "classic": 0.343,
+   "fashionable": 0.064,
+   "minimal": 0.565,
+   "sporty": 0.021,
+   "retro": 0.007
+  },
+  "set2/p1": {
+   "classic": 0.411,
+   "fashionable": 0.181,
+   "minimal": 0.072,
+   "sporty": 0.09,
+   "retro": 0.245
+  },
+  "set2/p2": {
+   "classic": 0.197,
+   "fashionable": 0.36,
+   "minimal": 0.264,
+   "sporty": 0.177,
+   "retro": 0.002
+  },
+  "set2/p3": {
+   "classic": 0.29,
+   "fashionable": 0.208,
+   "minimal": 0.2,
+   "sporty": 0.26,
+   "retro": 0.043
+  },
+  "set2/p4": {
+   "classic": 0.396,
+   "fashionable": 0.263,
+   "minimal": 0.106,
+   "sporty": 0.231,
+   "retro": 0.004
+  },
+  "set2/p5": {
+   "classic": 0.531,
+   "fashionable": 0.167,
+   "minimal": 0.19,
+   "sporty": 0.093,
+   "retro": 0.019
+  },
+  "set3/p1": {
+   "classic": 0.189,
+   "fashionable": 0.119,
+   "minimal": 0.366,
+   "sporty": 0.322,
+   "retro": 0.004
+  },
+  "set3/p2": {
+   "classic": 0.142,
+   "fashionable": 0.126,
+   "minimal": 0.533,
+   "sporty": 0.196,
+   "retro": 0.002
+  },
+  "set3/p3": {
+   "classic": 0.109,
+   "fashionable": 0.115,
+   "minimal": 0.537,
+   "sporty": 0.236,
+   "retro": 0.003
+  },
+  "set3/p4": {
+   "classic": 0.07,
+   "fashionable": 0.342,
+   "minimal": 0.315,
+   "sporty": 0.268,
+   "retro": 0.005
+  },
+  "set3/p5": {
+   "classic": 0.109,
+   "fashionable": 0.339,
+   "minimal": 0.168,
+   "sporty": 0.371,
+   "retro": 0.013
+  },
+  "set4/p1": {
+   "classic": 0.139,
+   "fashionable": 0.335,
+   "minimal": 0.028,
+   "sporty": 0.422,
+   "retro": 0.076
+  },
+  "set4/p2": {
+   "classic": 0.192,
+   "fashionable": 0.314,
+   "minimal": 0.049,
+   "sporty": 0.325,
+   "retro": 0.12
+  },
+  "set4/p3": {
+   "classic": 0.095,
+   "fashionable": 0.464,
+   "minimal": 0.015,
+   "sporty": 0.339,
+   "retro": 0.087
+  },
+  "set4/p4": {
+   "classic": 0.192,
+   "fashionable": 0.191,
+   "minimal": 0.214,
+   "sporty": 0.314,
+   "retro": 0.089
+  },
+  "set4/p5": {
+   "classic": 0.117,
+   "fashionable": 0.142,
+   "minimal": 0.051,
+   "sporty": 0.337,
+   "retro": 0.353
+  },
+  "set5/p1": {
+   "classic": 0.04,
+   "fashionable": 0.17,
+   "minimal": 0.043,
+   "sporty": 0.734,
+   "retro": 0.013
+  },
+  "set5/p2": {
+   "classic": 0.039,
+   "fashionable": 0.153,
+   "minimal": 0.077,
+   "sporty": 0.712,
+   "retro": 0.019
+  },
+  "set5/p3": {
+   "classic": 0.084,
+   "fashionable": 0.241,
+   "minimal": 0.118,
+   "sporty": 0.535,
+   "retro": 0.023
+  },
+  "set5/p4": {
+   "classic": 0.429,
+   "fashionable": 0.116,
+   "minimal": 0.057,
+   "sporty": 0.277,
+   "retro": 0.12
+  },
+  "set5/p5": {
+   "classic": 0.024,
+   "fashionable": 0.138,
+   "minimal": 0.011,
+   "sporty": 0.814,
+   "retro": 0.013
+  }
+ },
+ "minimal": {
+  "set1/p1": {
+   "classic": 0.22,
+   "fashionable": 0.079,
+   "minimal": 0.591,
+   "sporty": 0.109,
+   "retro": 0.001
+  },
+  "set1/p2": {
+   "classic": 0.299,
+   "fashionable": 0.289,
+   "minimal": 0.214,
+   "sporty": 0.197,
+   "retro": 0.001
+  },
+  "set1/p3": {
+   "classic": 0.538,
+   "fashionable": 0.052,
+   "minimal": 0.401,
+   "sporty": 0.006,
+   "retro": 0.002
+  },
+  "set1/p4": {
+   "classic": 0.227,
+   "fashionable": 0.016,
+   "minimal": 0.743,
+   "sporty": 0.014,
+   "retro": 0.001
+  },
+  "set1/p5": {
+   "classic": 0.23,
+   "fashionable": 0.078,
+   "minimal": 0.553,
+   "sporty": 0.136,
+   "retro": 0.003
+  },
+  "set2/p1": {
+   "classic": 0.237,
+   "fashionable": 0.148,
+   "minimal": 0.491,
+   "sporty": 0.123,
+   "retro": 0.002
+  },
+  "set2/p2": {
+   "classic": 0.11,
+   "fashionable": 0.038,
+   "minimal": 0.798,
+   "sporty": 0.053,
+   "retro": 0.001
+  },
+  "set2/p3": {
+   "classic": 0.096,
+   "fashionable": 0.05,
+   "minimal": 0.794,
+   "sporty": 0.059,
+   "retro": 0.001
+  },
+  "set2/p4": {
+   "classic": 0.119,
+   "fashionable": 0.115,
+   "minimal": 0.451,
+   "sporty": 0.307,
+   "retro": 0.007
+  },
+  "set2/p5": {
+   "classic": 0.101,
+   "fashionable": 0.177,
+   "minimal": 0.336,
+   "sporty": 0.379,
+   "retro": 0.007
+  },
+  "set3/p1": {
+   "classic": 0.084,
+   "fashionable": 0.112,
+   "minimal": 0.555,
+   "sporty": 0.249,
+   "retro": 0.001
+  },
+  "set3/p2": {
+   "classic": 0.197,
+   "fashionable": 0.172,
+   "minimal": 0.299,
+   "sporty": 0.331,
+   "retro": 0.001
+  },
+  "set3/p3": {
+   "classic": 0.203,
+   "fashionable": 0.395,
+   "minimal": 0.117,
+   "sporty": 0.282,
+   "retro": 0.003
+  },
+  "set3/p4": {
+   "classic": 0.169,
+   "fashionable": 0.268,
+   "minimal": 0.314,
+   "sporty": 0.247,
+   "retro": 0.002
+  },
+  "set3/p5": {
+   "classic": 0.158,
+   "fashionable": 0.296,
+   "minimal": 0.254,
+   "sporty": 0.288,
+   "retro": 0.004
+  },
+  "set4/p1": {
+   "classic": 0.146,
+   "fashionable": 0.101,
+   "minimal": 0.69,
+   "sporty": 0.049,
+   "retro": 0.014
+  },
+  "set4/p2": {
+   "classic": 0.328,
+   "fashionable": 0.091,
+   "minimal": 0.531,
+   "sporty": 0.047,
+   "retro": 0.003
+  },
+  "set4/p3": {
+   "classic": 0.124,
+   "fashionable": 0.091,
+   "minimal": 0.74,
+   "sporty": 0.043,
+   "retro": 0.001
+  },
+  "set4/p4": {
+   "classic": 0.356,
+   "fashionable": 0.033,
+   "minimal": 0.6,
+   "sporty": 0.009,
+   "retro": 0.003
+  },
+  "set4/p5": {
+   "classic": 0.387,
+   "fashionable": 0.088,
+   "minimal": 0.493,
+   "sporty": 0.028,
+   "retro": 0.005
+  },
+  "set5/p1": {
+   "classic": 0.139,
+   "fashionable": 0.085,
+   "minimal": 0.701,
+   "sporty": 0.074,
+   "retro": 0.001
+  },
+  "set5/p2": {
+   "classic": 0.51,
+   "fashionable": 0.078,
+   "minimal": 0.369,
+   "sporty": 0.039,
+   "retro": 0.004
+  },
+  "set5/p3": {
+   "classic": 0.347,
+   "fashionable": 0.145,
+   "minimal": 0.202,
+   "sporty": 0.304,
+   "retro": 0.002
+  },
+  "set5/p4": {
+   "classic": 0.536,
+   "fashionable": 0.147,
+   "minimal": 0.248,
+   "sporty": 0.066,
+   "retro": 0.003
+  },
+  "set5/p5": {
+   "classic": 0.234,
+   "fashionable": 0.111,
+   "minimal": 0.279,
+   "sporty": 0.365,
+   "retro": 0.01
+  }
+ },
+ "sporty": {
+  "set1/p1": {
+   "classic": 0.018,
+   "fashionable": 0.071,
+   "minimal": 0.019,
+   "sporty": 0.89,
+   "retro": 0.002
+  },
+  "set1/p2": {
+   "classic": 0.004,
+   "fashionable": 0.122,
+   "minimal": 0.005,
+   "sporty": 0.865,
+   "retro": 0.003
+  },
+  "set1/p3": {
+   "classic": 0.067,
+   "fashionable": 0.124,
+   "minimal": 0.076,
+   "sporty": 0.709,
+   "retro": 0.025
+  },
+  "set1/p4": {
+   "classic": 0.047,
+   "fashionable": 0.071,
+   "minimal": 0.041,
+   "sporty": 0.8,
+   "retro": 0.04
+  },
+  "set1/p5": {
+   "classic": 0.018,
+   "fashionable": 0.146,
+   "minimal": 0.052,
+   "sporty": 0.774,
+   "retro": 0.009
+  },
+  "set2/p1": {
+   "classic": 0.021,
+   "fashionable": 0.293,
+   "minimal": 0.019,
+   "sporty": 0.662,
+   "retro": 0.006
+  },
+  "set2/p2": {
+   "classic": 0.123,
+   "fashionable": 0.183,
+   "minimal": 0.143,
+   "sporty": 0.504,
+   "retro": 0.047
+  },
+  "set2/p3": {
+   "classic": 0.099,
+   "fashionable": 0.267,
+   "minimal": 0.076,
+   "sporty": 0.523,
+   "retro": 0.035
+  },
+  "set2/p4": {
+   "classic": 0.032,
+   "fashionable": 0.195,
+   "minimal": 0.072,
+   "sporty": 0.694,
+   "retro": 0.007
+  },
+  "set2/p5": {
+   "classic": 0.006,
+   "fashionable": 0.457,
+   "minimal": 0.008,
+   "sporty": 0.506,
+   "retro": 0.023
+  },
+  "set3/p1": {
+   "classic": 0.401,
+   "fashionable": 0.207,
+   "minimal": 0.062,
+   "sporty": 0.238,
+   "retro": 0.092
+  },
+  "set3/p2": {
+   "classic": 0.153,
+   "fashionable": 0.281,
+   "minimal": 0.052,
+   "sporty": 0.482,
+   "retro": 0.033
+  },
+  "set3/p3": {
+   "classic": 0.12,
+   "fashionable": 0.095,
+   "minimal": 0.005,
+   "sporty": 0.743,
+   "retro": 0.037
+  },
+  "set3/p4": {
+   "classic": 0.078,
+   "fashionable": 0.185,
+   "minimal": 0.011,
+   "sporty": 0.706,
+   "retro": 0.02
+  },
+  "set3/p5": {
+   "classic": 0.084,
+   "fashionable": 0.195,
+   "minimal": 0.012,
+   "sporty": 0.694,
+   "retro": 0.016
+  },
+  "set4/p1": {
+   "classic": 0.015,
+   "fashionable": 0.037,
+   "minimal": 0.013,
+   "sporty": 0.932,
+   "retro": 0.003
+  },
+  "set4/p2": {
+   "classic": 0.011,
+   "fashionable": 0.185,
+   "minimal": 0.006,
+   "sporty": 0.791,
+   "retro": 0.008
+  },
+  "set4/p3": {
+   "classic": 0.007,
+   "fashionable": 0.242,
+   "minimal": 0.013,
+   "sporty": 0.724,
+   "retro": 0.013
+  },
+  "set4/p4": {
+   "classic": 0.011,
+   "fashionable": 0.296,
+   "minimal": 0.014,
+   "sporty": 0.663,
+   "retro": 0.016
+  },
+  "set4/p5": {
+   "classic": 0.044,
+   "fashionable": 0.175,
+   "minimal": 0.039,
+   "sporty": 0.682,
+   "retro": 0.06
+  },
+  "set5/p1": {
+   "classic": 0.162,
+   "fashionable": 0.419,
+   "minimal": 0.017,
+   "sporty": 0.343,
+   "retro": 0.059
+  },
+  "set5/p2": {
+   "classic": 0.057,
+   "fashionable": 0.245,
+   "minimal": 0.013,
+   "sporty": 0.633,
+   "retro": 0.052
+  },
+  "set5/p3": {
+   "classic": 0.059,
+   "fashionable": 0.433,
+   "minimal": 0.013,
+   "sporty": 0.469,
+   "retro": 0.026
+  },
+  "set5/p4": {
+   "classic": 0.045,
+   "fashionable": 0.286,
+   "minimal": 0.074,
+   "sporty": 0.584,
+   "retro": 0.011
+  },
+  "set5/p5": {
+   "classic": 0.099,
+   "fashionable": 0.374,
+   "minimal": 0.058,
+   "sporty": 0.405,
+   "retro": 0.064
+  }
+ },
+ "retro": {
+  "set1/p1": {
+   "classic": 0.297,
+   "fashionable": 0.146,
+   "minimal": 0.029,
+   "sporty": 0.424,
+   "retro": 0.105
+  },
+  "set1/p2": {
+   "classic": 0.446,
+   "fashionable": 0.191,
+   "minimal": 0.066,
+   "sporty": 0.192,
+   "retro": 0.104
+  },
+  "set1/p3": {
+   "classic": 0.065,
+   "fashionable": 0.179,
+   "minimal": 0.029,
+   "sporty": 0.651,
+   "retro": 0.077
+  },
+  "set1/p4": {
+   "classic": 0.122,
+   "fashionable": 0.115,
+   "minimal": 0.022,
+   "sporty": 0.62,
+   "retro": 0.121
+  },
+  "set1/p5": {
+   "classic": 0.296,
+   "fashionable": 0.063,
+   "minimal": 0.046,
+   "sporty": 0.3,
+   "retro": 0.295
+  },
+  "set2/p1": {
+   "classic": 0.242,
+   "fashionable": 0.094,
+   "minimal": 0.088,
+   "sporty": 0.318,
+   "retro": 0.257
+  },
+  "set2/p2": {
+   "classic": 0.489,
+   "fashionable": 0.077,
+   "minimal": 0.015,
+   "sporty": 0.317,
+   "retro": 0.102
+  },
+  "set2/p3": {
+   "classic": 0.391,
+   "fashionable": 0.062,
+   "minimal": 0.036,
+   "sporty": 0.253,
+   "retro": 0.258
+  },
+  "set2/p4": {
+   "classic": 0.64,
+   "fashionable": 0.06,
+   "minimal": 0.097,
+   "sporty": 0.17,
+   "retro": 0.033
+  },
+  "set2/p5": {
+   "classic": 0.525,
+   "fashionable": 0.062,
+   "minimal": 0.108,
+   "sporty": 0.227,
+   "retro": 0.078
+  },
+  "set3/p1": {
+   "classic": 0.513,
+   "fashionable": 0.11,
+   "minimal": 0.073,
+   "sporty": 0.214,
+   "retro": 0.09
+  },
+  "set3/p2": {
+   "classic": 0.27,
+   "fashionable": 0.184,
+   "minimal": 0.048,
+   "sporty": 0.266,
+   "retro": 0.232
+  },
+  "set3/p3": {
+   "classic": 0.223,
+   "fashionable": 0.106,
+   "minimal": 0.016,
+   "sporty": 0.249,
+   "retro": 0.406
+  },
+  "set3/p4": {
+   "classic": 0.176,
+   "fashionable": 0.287,
+   "minimal": 0.043,
+   "sporty": 0.382,
+   "retro": 0.111
+  },
+  "set3/p5": {
+   "classic": 0.406,
+   "fashionable": 0.135,
+   "minimal": 0.047,
+   "sporty": 0.268,
+   "retro": 0.145
+  },
+  "set4/p1": {
+   "classic": 0.386,
+   "fashionable": 0.179,
+   "minimal": 0.072,
+   "sporty": 0.348,
+   "retro": 0.014
+  },
+  "set4/p2": {
+   "classic": 0.685,
+   "fashionable": 0.049,
+   "minimal": 0.137,
+   "sporty": 0.122,
+   "retro": 0.007
+  },
+  "set4/p3": {
+   "classic": 0.3,
+   "fashionable": 0.239,
+   "minimal": 0.027,
+   "sporty": 0.296,
+   "retro": 0.137
+  },
+  "set4/p4": {
+   "classic": 0.522,
+   "fashionable": 0.039,
+   "minimal": 0.13,
+   "sporty": 0.237,
+   "retro": 0.071
+  },
+  "set4/p5": {
+   "classic": 0.66,
+   "fashionable": 0.025,
+   "minimal": 0.109,
+   "sporty": 0.165,
+   "retro": 0.041
+  },
+  "set5/p1": {
+   "classic": 0.308,
+   "fashionable": 0.049,
+   "minimal": 0.033,
+   "sporty": 0.249,
+   "retro": 0.361
+  },
+  "set5/p2": {
+   "classic": 0.298,
+   "fashionable": 0.119,
+   "minimal": 0.054,
+   "sporty": 0.372,
+   "retro": 0.156
+  },
+  "set5/p3": {
+   "classic": 0.178,
+   "fashionable": 0.054,
+   "minimal": 0.02,
+   "sporty": 0.198,
+   "retro": 0.549
+  },
+  "set5/p4": {
+   "classic": 0.193,
+   "fashionable": 0.135,
+   "minimal": 0.028,
+   "sporty": 0.333,
+   "retro": 0.311
+  },
+  "set5/p5": {
+   "classic": 0.197,
+   "fashionable": 0.04,
+   "minimal": 0.013,
+   "sporty": 0.243,
+   "retro": 0.508
+  }
+ }
+}

@@ -1,0 +1,365 @@
+{
+ "method": "medoid of the 5 shown photos, raw OpenCLIP ViT-L-14 (yourtake.Enc), white-square framing",
+ "roots": {
+  "classic": {
+   "groups": {
+    "set1": {
+     "rep": "p4",
+     "mean_cos_to_others": {
+      "p1": 0.6308,
+      "p2": 0.6289,
+      "p3": 0.6329,
+      "p4": 0.6787,
+      "p5": 0.6636
+     },
+     "margin_to_second": 0.015
+    },
+    "set2": {
+     "rep": "p1",
+     "mean_cos_to_others": {
+      "p1": 0.7537,
+      "p2": 0.6917,
+      "p3": 0.7373,
+      "p4": 0.7065,
+      "p5": 0.7379
+     },
+     "margin_to_second": 0.0158
+    },
+    "set3": {
+     "rep": "p2",
+     "mean_cos_to_others": {
+      "p1": 0.6944,
+      "p2": 0.76,
+      "p3": 0.7108,
+      "p4": 0.7021,
+      "p5": 0.6976
+     },
+     "margin_to_second": 0.0492
+    },
+    "set4": {
+     "rep": "p3",
+     "mean_cos_to_others": {
+      "p1": 0.64,
+      "p2": 0.6343,
+      "p3": 0.6718,
+      "p4": 0.6608,
+      "p5": 0.632
+     },
+     "margin_to_second": 0.011
+    },
+    "set5": {
+     "rep": "p3",
+     "mean_cos_to_others": {
+      "p1": 0.6394,
+      "p2": 0.6158,
+      "p3": 0.7048,
+      "p4": 0.6608,
+      "p5": 0.7041
+     },
+     "margin_to_second": 0.0007
+    }
+   },
+   "rep_pair_cos": {
+    "set1~set2": 0.6861,
+    "set1~set3": 0.7081,
+    "set1~set4": 0.5869,
+    "set1~set5": 0.5639,
+    "set2~set3": 0.7497,
+    "set2~set4": 0.5767,
+    "set2~set5": 0.5555,
+    "set3~set4": 0.5692,
+    "set3~set5": 0.5772,
+    "set4~set5": 0.6028
+   },
+   "least_alike_pair": "set2~set5"
+  },
+  "fashionable": {
+   "groups": {
+    "set1": {
+     "rep": "p1",
+     "mean_cos_to_others": {
+      "p1": 0.6689,
+      "p2": 0.6497,
+      "p3": 0.5828,
+      "p4": 0.6609,
+      "p5": 0.6453
+     },
+     "margin_to_second": 0.008
+    },
+    "set2": {
+     "rep": "p4",
+     "mean_cos_to_others": {
+      "p1": 0.6665,
+      "p2": 0.7309,
+      "p3": 0.7257,
+      "p4": 0.7465,
+      "p5": 0.7075
+     },
+     "margin_to_second": 0.0156
+    },
+    "set3": {
+     "rep": "p3",
+     "mean_cos_to_others": {
+      "p1": 0.7,
+      "p2": 0.778,
+      "p3": 0.8158,
+      "p4": 0.7773,
+      "p5": 0.7561
+     },
+     "margin_to_second": 0.0378
+    },
+    "set4": {
+     "rep": "p5",
+     "mean_cos_to_others": {
+      "p1": 0.7534,
+      "p2": 0.7425,
+      "p3": 0.7346,
+      "p4": 0.7683,
+      "p5": 0.7726
+     },
+     "margin_to_second": 0.0043
+    },
+    "set5": {
+     "rep": "p2",
+     "mean_cos_to_others": {
+      "p1": 0.6483,
+      "p2": 0.6747,
+      "p3": 0.6632,
+      "p4": 0.6151,
+      "p5": 0.6253
+     },
+     "margin_to_second": 0.0115
+    }
+   },
+   "rep_pair_cos": {
+    "set1~set2": 0.6018,
+    "set1~set3": 0.5504,
+    "set1~set4": 0.5029,
+    "set1~set5": 0.6988,
+    "set2~set3": 0.6162,
+    "set2~set4": 0.5822,
+    "set2~set5": 0.5905,
+    "set3~set4": 0.6107,
+    "set3~set5": 0.5331,
+    "set4~set5": 0.527
+   },
+   "least_alike_pair": "set1~set4"
+  },
+  "minimal": {
+   "groups": {
+    "set1": {
+     "rep": "p1",
+     "mean_cos_to_others": {
+      "p1": 0.7544,
+      "p2": 0.7287,
+      "p3": 0.6947,
+      "p4": 0.7095,
+      "p5": 0.7016
+     },
+     "margin_to_second": 0.0257
+    },
+    "set2": {
+     "rep": "p2",
+     "mean_cos_to_others": {
+      "p1": 0.8067,
+      "p2": 0.8268,
+      "p3": 0.8195,
+      "p4": 0.7652,
+      "p5": 0.7516
+     },
+     "margin_to_second": 0.0073
+    },
+    "set3": {
+     "rep": "p1",
+     "mean_cos_to_others": {
+      "p1": 0.8332,
+      "p2": 0.8322,
+      "p3": 0.8122,
+      "p4": 0.8313,
+      "p5": 0.8315
+     },
+     "margin_to_second": 0.001
+    },
+    "set4": {
+     "rep": "p2",
+     "mean_cos_to_others": {
+      "p1": 0.7382,
+      "p2": 0.7954,
+      "p3": 0.7771,
+      "p4": 0.7806,
+      "p5": 0.7615
+     },
+     "margin_to_second": 0.0149
+    },
+    "set5": {
+     "rep": "p3",
+     "mean_cos_to_others": {
+      "p1": 0.7312,
+      "p2": 0.7369,
+      "p3": 0.7483,
+      "p4": 0.7285,
+      "p5": 0.6522
+     },
+     "margin_to_second": 0.0114
+    }
+   },
+   "rep_pair_cos": {
+    "set1~set2": 0.7685,
+    "set1~set3": 0.7497,
+    "set1~set4": 0.7591,
+    "set1~set5": 0.6618,
+    "set2~set3": 0.7798,
+    "set2~set4": 0.7019,
+    "set2~set5": 0.5917,
+    "set3~set4": 0.7908,
+    "set3~set5": 0.6813,
+    "set4~set5": 0.7141
+   },
+   "least_alike_pair": "set2~set5"
+  },
+  "sporty": {
+   "groups": {
+    "set1": {
+     "rep": "p3",
+     "mean_cos_to_others": {
+      "p1": 0.6807,
+      "p2": 0.7145,
+      "p3": 0.7442,
+      "p4": 0.741,
+      "p5": 0.7081
+     },
+     "margin_to_second": 0.0032
+    },
+    "set2": {
+     "rep": "p4",
+     "mean_cos_to_others": {
+      "p1": 0.6943,
+      "p2": 0.6555,
+      "p3": 0.6189,
+      "p4": 0.6954,
+      "p5": 0.6601
+     },
+     "margin_to_second": 0.0011
+    },
+    "set3": {
+     "rep": "p3",
+     "mean_cos_to_others": {
+      "p1": 0.594,
+      "p2": 0.6339,
+      "p3": 0.6609,
+      "p4": 0.6587,
+      "p5": 0.6601
+     },
+     "margin_to_second": 0.0008
+    },
+    "set4": {
+     "rep": "p2",
+     "mean_cos_to_others": {
+      "p1": 0.7301,
+      "p2": 0.7524,
+      "p3": 0.7326,
+      "p4": 0.6161,
+      "p5": 0.7368
+     },
+     "margin_to_second": 0.0156
+    },
+    "set5": {
+     "rep": "p3",
+     "mean_cos_to_others": {
+      "p1": 0.7021,
+      "p2": 0.6917,
+      "p3": 0.7162,
+      "p4": 0.6925,
+      "p5": 0.7016
+     },
+     "margin_to_second": 0.0142
+    }
+   },
+   "rep_pair_cos": {
+    "set1~set2": 0.7367,
+    "set1~set3": 0.5156,
+    "set1~set4": 0.5238,
+    "set1~set5": 0.5335,
+    "set2~set3": 0.6133,
+    "set2~set4": 0.6247,
+    "set2~set5": 0.6068,
+    "set3~set4": 0.5495,
+    "set3~set5": 0.7021,
+    "set4~set5": 0.5368
+   },
+   "least_alike_pair": "set1~set3"
+  },
+  "retro": {
+   "groups": {
+    "set1": {
+     "rep": "p5",
+     "mean_cos_to_others": {
+      "p1": 0.6514,
+      "p2": 0.6464,
+      "p3": 0.6557,
+      "p4": 0.6593,
+      "p5": 0.6717
+     },
+     "margin_to_second": 0.0125
+    },
+    "set2": {
+     "rep": "p5",
+     "mean_cos_to_others": {
+      "p1": 0.6867,
+      "p2": 0.6462,
+      "p3": 0.6938,
+      "p4": 0.6705,
+      "p5": 0.715
+     },
+     "margin_to_second": 0.0212
+    },
+    "set3": {
+     "rep": "p1",
+     "mean_cos_to_others": {
+      "p1": 0.7105,
+      "p2": 0.6828,
+      "p3": 0.697,
+      "p4": 0.6046,
+      "p5": 0.6632
+     },
+     "margin_to_second": 0.0135
+    },
+    "set4": {
+     "rep": "p1",
+     "mean_cos_to_others": {
+      "p1": 0.6886,
+      "p2": 0.576,
+      "p3": 0.574,
+      "p4": 0.6746,
+      "p5": 0.6881
+     },
+     "margin_to_second": 0.0005
+    },
+    "set5": {
+     "rep": "p5",
+     "mean_cos_to_others": {
+      "p1": 0.702,
+      "p2": 0.639,
+      "p3": 0.7171,
+      "p4": 0.6859,
+      "p5": 0.7472
+     },
+     "margin_to_second": 0.0301
+    }
+   },
+   "rep_pair_cos": {
+    "set1~set2": 0.6028,
+    "set1~set3": 0.5232,
+    "set1~set4": 0.5356,
+    "set1~set5": 0.645,
+    "set2~set3": 0.5831,
+    "set2~set4": 0.6879,
+    "set2~set5": 0.6164,
+    "set3~set4": 0.4688,
+    "set3~set5": 0.5165,
+    "set4~set5": 0.6266
+   },
+   "least_alike_pair": "set3~set4"
+  }
+ }
+}
