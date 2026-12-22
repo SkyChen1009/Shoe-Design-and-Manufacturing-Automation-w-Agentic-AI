@@ -48,8 +48,11 @@ The Lead dispatches Mesh when the user leaves the Fit step. Load
    user's reading, leave out a generic photo of that feature: a generic
    photo's colours are someone else's.
 
-   The brief writes the user's reading (what they mean and do not mean) and
-   each reference's part-by-part colour and material. The proportions come
+   The brief, and every later `extra`, follows the user's reading (what they
+   mean and do not mean): what it rules out stays out, even where it is the
+   usual look of the words (2026-12-22: a retro + slim `extra` asked for a
+   vintage runner the reading had ruled out). The brief also writes each
+   reference's part-by-part colour and material. The proportions come
    from the photos with usable numbers, or else the corpus' averages
    (`parameters_from`). Look
    at the image it returns: does it show the user's words, is it one whole
