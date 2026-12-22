@@ -1,0 +1,311 @@
+{
+  "root": "classic",
+  "sets": [
+    {
+      "n": 1,
+      "dir": "set1",
+      "created": "2026-11-05 00:36",
+      "queries": [
+        "classic clean sneaker",
+        "classic elegant sneaker",
+        "classic versatile sneaker",
+        "classic basic sneaker",
+        "classic preppy sneaker",
+        "classic sneaker",
+        "classic shoe",
+        "classic sneaker product photo"
+      ],
+      "kinds": [
+        "basic",
+        "clean",
+        "elegant",
+        "preppy",
+        "versatile"
+      ],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://images.puma.com/image/upload/f_auto,q_auto,b_rgb:fafafa,w_2000,h_2000/global/402223/13/sv01/fnd/EEA/fmt/png/Court-Classic-Clean-Sneakers-Unisex",
+          "style": "white leather, blue accents, low-top, casual sneaker",
+          "title": "Court Classic Clean Sneakers Unisex | Puma Norway",
+          "phash": "eac4953b62c89c37",
+          "kind": "clean"
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://i.ebayimg.com/images/g/k58AAOSwLzNmoE4n/s-l400.jpg",
+          "style": "white leather, low-top, retro, athletic, casual, lace-up",
+          "title": "Reebok Classic Leather Sneakers Women's 7 835 White Casual Preppy Retro |  eBay",
+          "phash": "d645e9d0066a79b5",
+          "kind": "preppy"
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://s7d2.scene7.com/is/image/aeo/0213_7738_100_f?$pdp-m-opt$",
+          "style": "casual, low-top, white canvas, beige accents, lace-up",
+          "title": "AE Men's Classic Sneaker | American Eagle",
+          "phash": "cf3578c2276b90e4",
+          "kind": "elegant"
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://marvel-b1-cdn.bc0a.com/f00000000114847/www.stacyadams.com/shop/images/25749-001.jpg",
+          "style": "black leather, low-top, casual, perforated, white sole",
+          "title": "Stacy Adams Dorian Sneaker | Men's | Black | Size 7.5 | Sneakers",
+          "phash": "bf3fc0c0683c1ec3",
+          "kind": "versatile"
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://simpleshoes.com/cdn/shop/files/SS05494001_1.jpg?v=1779397517&width=1200",
+          "style": "black leather, low-top, casual, gum sole, simple design",
+          "title": "OS Retro Sneaker - M10 / W12 / Black",
+          "phash": "bfc0c03e37d1486e",
+          "kind": "basic"
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "dir": "set2",
+      "created": "2026-11-06 01:20",
+      "queries": [
+        "classic high-top suede sneaker vintage",
+        "classic 1970s nylon running sneaker colorful",
+        "classic retro basketball sneaker bold colorway"
+      ],
+      "kinds": [],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://assets.vogue.com/photos/5f493276439c8867cd4af68f/3:4/w_748%2Cc_limit/slide_8.jpg",
+          "style": "retro, running, suede, leather, orange, cream, low-top",
+          "title": "12 Retro Sneakers Inspired by the 1970s | Vogue",
+          "phash": "8180fe7f0380f87f",
+          "kind": ""
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://www.soleclassics.com/cdn/shop/files/AURORA_CT8013-103_PHSRH001-2000.jpg?v=1788279136&width=2000",
+          "style": "high-top, leather, green, white, athletic, retro, textured, sporty",
+          "title": "Air Jordan 12 Retro (Summit White/Gorge Green) 11.5",
+          "phash": "bb94c46b959c6394",
+          "kind": ""
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://pfflyers.com/cdn/shop/files/Center_Vintage_High-Top_in_Vintage_Indigo_Product_Gif.gif?v=1782161584&width=1445",
+          "style": "high-top, canvas, navy blue, rubber sole, casual",
+          "title": "Center Vintage High-Top Indigo",
+          "phash": "bf9dc06023d21f2d",
+          "kind": ""
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://ae-pic-a1.aliexpress-media.com/kf/S242bc35b248a4c0e9d7859fd36c50b52n.jpg",
+          "style": "high-top, black suede, platform sole, casual, lace-up",
+          "title": "Vintage Suede High Top Canvas Sneakers Women Double Layer Platform Skate  Shoes Casual Wal",
+          "phash": "eacc953362ce4c78",
+          "kind": ""
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "http://static1.squarespace.com/static/5b8c557c8f51308965aa6dd8/5ddd0ad5880bee44736656af/5ddd1536d41b08504bf2f154/1738942608444/HTNAVYSUEDEVINTAGE.jpg?format=1500w",
+          "style": "high-top, suede, navy blue, casual, minimalist, lace-up",
+          "title": "High Top Essential Sneakers - Navy Suede Vintage | Artisan Lab",
+          "phash": "be93c06c3e92c16d",
+          "kind": ""
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "dir": "set3",
+      "created": "2026-11-06 01:37",
+      "queries": [
+        "classic slip-on checkerboard sneaker",
+        "classic red canvas sneaker 1950s",
+        "classic tennis sneaker pastel mesh"
+      ],
+      "kinds": [],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://assets.vans.com/images/t_img/c_fill,g_center,f_auto,h_2500,w_2000/v1748031883/VN000EYEBWW-ALT1/Classic-SlipOn-Checkerboard-Shoe-VANS-BlackOff-White-ALT1.png",
+          "style": "slip-on, checkerboard pattern, canvas, casual, low profile, black, white",
+          "title": "Vans | Classic Checkerboard Slip-On Black/White Shoe",
+          "phash": "a796d8612fdcb403",
+          "kind": ""
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "http://www.reebok.com/cdn/shop/files/100255982_SLC_eCom.jpg?v=1770729292&width=1200",
+          "style": "retro, running, mesh, suede, light blue, grey, low-top",
+          "title": "Classic Nylon 89 Shoes - Reebok Light Fog/Alabaster/Tranquil Teal / M 4 / W 5.5",
+          "phash": "bbc0c63b91c36ec4",
+          "kind": ""
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://static.nike.com/a/images/t_web_pdp_936_v2/f_auto,u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/d8729145-eb2e-432f-aa4f-4282273f4e4b/W+TENNIS+CLASSIC+CS.png",
+          "style": "pink suede, low-top, casual, classic silhouette",
+          "title": "Nike Women's Tennis Classic Shoes in Pink, Size: 7 | IQ7388-602",
+          "phash": "ee95916a64953b61",
+          "kind": ""
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://sj-lifestyle.com/cdn/shop/files/640254-G91-WEB01_2048x.jpg?v=1773310863",
+          "style": "low-top, casual, mesh, suede, beige, green accents, gum sole",
+          "title": "LEGEND PASTEL MESH",
+          "phash": "bf81c06a3e95e16a",
+          "kind": ""
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://assets.vans.com/images/t_img/c_fill,g_center,f_auto,h_2500,w_2000/v1740196655/VN000EYE276-ALT1/Classic-SlipOn-Checkerboard-Shoe-VANS-BlackBlack-Check-ALT1.png",
+          "style": "slip-on, checkerboard pattern, black and white, casual",
+          "title": "Vans Classic Slip-On (Checkerboard) Black",
+          "phash": "be3cc0c13f3ed0c1",
+          "kind": ""
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "dir": "set4",
+      "created": "2026-11-06 01:39",
+      "queries": [
+        "classic red patent leather sneaker",
+        "classic 1980s basketball sneaker chunky",
+        "classic burgundy corduroy sneaker vintage"
+      ],
+      "kinds": [],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://i.ebayimg.com/images/g/aRAAAOSwmudaCjV6/s-l1200.jpg",
+          "style": "red, glossy, low-top, sneaker, lace-up, casual, rubber sole",
+          "title": "Puma Foil Bright Red Basket Classic Patent Leather Shoes Men's 6.5 NWOT  DISC | eBay",
+          "phash": "af99d0680f3730da",
+          "kind": ""
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://www.tcwmenswear.com/cdn/shop/files/tcw-s441-burgandy-studio-v2.png?v=1788920611&width=1254",
+          "style": "sleek, glossy, burgundy, low-top, casual, lace-up, rubber sole",
+          "title": "Santino Luciano Patent Sneakers (Rocco) - ROCCO Original (S441) \u2014 Size up  \u00bd\u20131 / Burgundy ",
+          "phash": "bb15c04a3fb57252",
+          "kind": ""
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://i.etsystatic.com/6803699/r/il/884cfb/3867045264/il_570xN.3867045264_n1me.jpg",
+          "style": "high-top, white leather, retro, athletic, silver accents",
+          "title": "Vintage Three Stripe High Top Basketball Shoes Mens 8 Deadstock NIB 80s -  Etsy",
+          "phash": "efc5981a9173856c",
+          "kind": ""
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://i.etsystatic.com/13210025/r/il/87ce69/7387928349/il_fullxfull.7387928349_huxj.jpg",
+          "style": "high-top, blue leather, retro, athletic, lace-up",
+          "title": "Vintage Reebok Fitness Hi Shoes Sneakers Youth Kids Boys Size 13 Original  Box 80s GUC - E",
+          "phash": "edc5961e9031c3d3",
+          "kind": ""
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://shushop.com/cdn/shop/files/RETRO25-BURGUNDY-1.webp?v=1787687170&width=1500",
+          "style": "retro, suede, low-top, burgundy, tan, casual, lace-up",
+          "title": "RETRO 25 Burgundy Retro Sneakers for Women | SHU \u2013 SHUSHOP",
+          "phash": "bf95c04a3d3556c8",
+          "kind": ""
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "dir": "set5",
+      "created": "2026-11-06 01:41",
+      "queries": [
+        "classic white mid-top tennis sneaker",
+        "classic knit sock sneaker monochrome grey",
+        "classic chunky 90s dad sneaker"
+      ],
+      "kinds": [],
+      "approved": null,
+      "images": [
+        {
+          "id": "p1",
+          "file": "p1.png",
+          "url": "https://i.etsystatic.com/18875194/r/il/5d6903/6201068460/il_300x300.6201068460_ejsx.jpg",
+          "style": "black leather, athletic silhouette, lace-up, rounded toe",
+          "title": "90s Dad Shoe - Etsy",
+          "phash": "d9d3a40c5bfb2491",
+          "kind": ""
+        },
+        {
+          "id": "p2",
+          "file": "p2.png",
+          "url": "https://www.shoebacca.com/cdn/shop/files/39726505_1l.jpg?v=1792726982&width=375",
+          "style": "high-top, canvas, cream color, casual, retro silhouette",
+          "title": "PUMA Court Classic Vulcanized Mid Formstrip Lace Up Sneakers",
+          "phash": "bf91c06eb5997a80",
+          "kind": ""
+        },
+        {
+          "id": "p3",
+          "file": "p3.png",
+          "url": "https://fabcoshoes.com/cdn/shop/files/92686-1.jpg?v=1778181563&width=2016",
+          "style": "white leather, low-top, athletic, lace-up, casual",
+          "title": "Boy`s White Classic Mid Top Sneakers - 1 / WHITE",
+          "phash": "bf974a95e0f0e070",
+          "kind": ""
+        },
+        {
+          "id": "p4",
+          "file": "p4.png",
+          "url": "https://assets.adidas.com/images/w_500,f_auto,q_auto/ba742fb3ae344c4c9f9911b3ad0120f6_9366/HOOPS_MID_CLASSIC_SHOES_White_KI1032_04_standard.jpg",
+          "style": "high-top, white leather, black stripes, sporty, retro",
+          "title": "adidas Hoops Mid Classic Shoes - Men's - Cloud White / Orbit Grey - 8",
+          "phash": "b89cc7633dcc7031",
+          "kind": ""
+        },
+        {
+          "id": "p5",
+          "file": "p5.png",
+          "url": "https://images.footlocker.com/is/image/EBFL2/R2271100?wid=500&hei=500",
+          "style": "high-top, white leather, shiny accents, athletic silhouette",
+          "title": "Mid-Top White Sneakers | Foot Locker",
+          "phash": "80877fff7050818f",
+          "kind": ""
+        }
+      ]
+    }
+  ]
+}

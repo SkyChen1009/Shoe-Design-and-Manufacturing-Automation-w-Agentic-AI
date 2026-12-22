@@ -1,0 +1,572 @@
+{
+ "item001.png": {
+  "other_root": "classic",
+  "is_root": "no"
+ },
+ "item002.png": {
+  "other_root": "sporty",
+  "is_root": "no"
+ },
+ "item003.png": {
+  "cand": "6c02b633722f",
+  "is_root": "yes",
+  "material": "suede",
+  "main_colour": "black"
+ },
+ "item004.png": {
+  "cand": "efd3df906ef3",
+  "is_root": "yes",
+  "material": "suede",
+  "main_colour": "black"
+ },
+ "item005.png": {
+  "cand": "b56ef7a70a95",
+  "is_root": "yes",
+  "material": "smooth leather",
+  "main_colour": "white"
+ },
+ "item006.png": {
+  "other_root": "minimal",
+  "is_root": "no"
+ },
+ "item007.png": {
+  "cand": "773521168690",
+  "is_root": "no",
+  "material": "suede",
+  "main_colour": "grey"
+ },
+ "item008.png": {
+  "cand": "b1ff3984ea4a",
+  "is_root": "no",
+  "material": "canvas",
+  "main_colour": "white"
+ },
+ "item009.png": {
+  "cand": "822dc1093b76",
+  "is_root": "no",
+  "material": "smooth leather",
+  "main_colour": "white"
+ },
+ "item010.png": {
+  "cand": "92df23f3f5c0",
+  "is_root": "yes",
+  "material": "suede",
+  "main_colour": "black"
+ },
+ "item011.png": {
+  "cand": "28e8fc91d089",
+  "is_root": "yes",
+  "material": "suede",
+  "main_colour": "black"
+ },
+ "item012.png": {
+  "other_root": "fashionable",
+  "is_root": "no"
+ },
+ "item013.png": {
+  "cand": "a1eca0589e63",
+  "is_root": "yes",
+  "material": "suede",
+  "main_colour": "blue"
+ },
+ "item014.png": {
+  "other_root": "classic",
+  "is_root": "no"
+ },
+ "item015.png": {
+  "cand": "825e6085a46a",
+  "is_root": "yes",
+  "material": "suede",
+  "main_colour": "black"
+ },
+ "item016.png": {
+  "cand": "be80a3267d32",
+  "is_root": "no",
+  "material": null,
+  "main_colour": "grey"
+ },
+ "item017.png": {
+  "cand": "fd9bfdcb25fb",
+  "is_root": "yes",
+  "material": "smooth leather",
+  "main_colour": "grey"
+ },
+ "item018.png": {
+  "other_root": "classic",
+  "is_root": "no"
+ },
+ "item019.png": {
+  "other_root": "sporty",
+  "is_root": "no"
+ },
+ "item020.png": {
+  "cand": "782b7068b204",
+  "is_root": "no",
+  "material": "suede",
+  "main_colour": "black"
+ },
+ "item021.png": {
+  "cand": "87fd8107b4fe",
+  "is_root": "no",
+  "material": "smooth leather",
+  "main_colour": "white"
+ },
+ "item022.png": {
+  "cand": "0ee9b8bb34a7",
+  "is_root": "no",
+  "material": "suede",
+  "main_colour": "blue"
+ },
+ "item023.png": {
+  "cand": "5d8a5ce67840",
+  "is_root": "no",
+  "material": "suede",
+  "main_colour": "black"
+ },
+ "item024.png": {
+  "cand": "73abb977a644",
+  "is_root": "yes",
+  "material": "canvas",
+  "main_colour": "blue"
+ },
+ "item025.png": {
+  "cand": "dc80a8bbd5e6",
+  "is_root": "no",
+  "material": "synthetic",
+  "main_colour": "white"
+ },
+ "item026.png": {
+  "cand": "13ad2a8cf352",
+  "is_root": "yes",
+  "material": "suede",
+  "main_colour": "black"
+ },
+ "item027.png": {
+  "cand": "34d33cdc73b8",
+  "is_root": "no",
+  "material": "suede",
+  "main_colour": "blue"
+ },
+ "item028.png": {
+  "cand": "055428c6f2cc",
+  "is_root": "yes",
+  "material": "smooth leather",
+  "main_colour": "grey"
+ },
+ "item029.png": {
+  "cand": "faf62e81b0a5",
+  "is_root": "yes",
+  "material": null,
+  "main_colour": "white"
+ },
+ "item030.png": {
+  "other_root": "minimal",
+  "is_root": "no"
+ },
+ "item031.png": {
+  "cand": "0241d24f786e",
+  "is_root": "yes",
+  "material": "mesh",
+  "main_colour": "black"
+ },
+ "item032.png": {
+  "cand": "86b84a76c20c",
+  "is_root": "yes",
+  "material": "suede",
+  "main_colour": "grey"
+ },
+ "item033.png": {
+  "cand": "3891e195c1f1",
+  "is_root": "yes",
+  "material": "smooth leather",
+  "main_colour": "white"
+ },
+ "item034.png": {
+  "cand": "1b74242c1f85",
+  "is_root": "yes",
+  "material": "suede",
+  "main_colour": "grey"
+ },
+ "item035.png": {
+  "cand": "bd26377de4ac",
+  "is_root": "yes",
+  "material": "smooth leather",
+  "main_colour": "white"
+ },
+ "item036.png": {
+  "cand": "deee8f11bb8b",
+  "is_root": "yes",
+  "material": "suede",
+  "main_colour": "black"
+ },
+ "item037.png": {
+  "cand": "bdff17499472",
+  "is_root": "no",
+  "material": "canvas",
+  "main_colour": "white"
+ },
+ "item038.png": {
+  "cand": "311eacaad983",
+  "is_root": "no",
+  "material": "smooth leather",
+  "main_colour": "white"
+ },
+ "item039.png": {
+  "cand": "f940019dcee9",
+  "is_root": "yes",
+  "material": "smooth leather",
+  "main_colour": "white"
+ },
+ "item040.png": {
+  "other_root": "sporty",
+  "is_root": "no"
+ },
+ "item041.png": {
+  "other_root": "sporty",
+  "is_root": "no"
+ },
+ "item042.png": {
+  "cand": "b94b57dd2ac6",
+  "is_root": "yes",
+  "material": "suede",
+  "main_colour": "grey"
+ },
+ "item043.png": {
+  "cand": "dd262e6aedc0",
+  "is_root": "no",
+  "material": "smooth leather",
+  "main_colour": "white"
+ },
+ "item044.png": {
+  "cand": "ae801f7a5a94",
+  "is_root": "yes",
+  "material": "smooth leather",
+  "main_colour": "white"
+ },
+ "item045.png": {
+  "cand": "9316064ae562",
+  "is_root": "yes",
+  "material": "suede",
+  "main_colour": "grey"
+ },
+ "item046.png": {
+  "cand": "b9573e5de16f",
+  "is_root": "yes",
+  "material": "suede",
+  "main_colour": "black"
+ },
+ "item047.png": {
+  "cand": "ce57bfedac7e",
+  "is_root": "yes",
+  "material": "smooth leather",
+  "main_colour": "grey"
+ },
+ "item048.png": {
+  "cand": "c48c76cfc714",
+  "is_root": "yes",
+  "material": "smooth leather",
+  "main_colour": "white"
+ },
+ "item049.png": {
+  "cand": "db909b3b4185",
+  "is_root": "yes",
+  "material": "suede",
+  "main_colour": "blue"
+ },
+ "item050.png": {
+  "other_root": "classic",
+  "is_root": "no"
+ },
+ "item051.png": {
+  "cand": "fa2647739ddd",
+  "is_root": "yes",
+  "material": "smooth leather",
+  "main_colour": "white"
+ },
+ "item052.png": {
+  "other_root": "classic",
+  "is_root": "no"
+ },
+ "item053.png": {
+  "cand": "fd720ad989e5",
+  "is_root": "no",
+  "material": null,
+  "main_colour": "white"
+ },
+ "item054.png": {
+  "other_root": "fashionable",
+  "is_root": "no"
+ },
+ "item055.png": {
+  "cand": "0c6a380d1f66",
+  "is_root": "yes",
+  "material": "canvas",
+  "main_colour": "white"
+ },
+ "item056.png": {
+  "other_root": "sporty",
+  "is_root": "no"
+ },
+ "item057.png": {
+  "cand": "5a44ab4f18a8",
+  "is_root": "yes",
+  "material": "suede",
+  "main_colour": "grey"
+ },
+ "item058.png": {
+  "other_root": "sporty",
+  "is_root": "no"
+ },
+ "item059.png": {
+  "cand": "b57663ae8e7c",
+  "is_root": "yes",
+  "material": "smooth leather",
+  "main_colour": "grey"
+ },
+ "item060.png": {
+  "cand": "0635d922dcea",
+  "is_root": "no",
+  "material": "suede",
+  "main_colour": "grey"
+ },
+ "triplet01": {
+  "group": 1,
+  "cands": [
+   "e1d95b9954b1",
+   "5c25fbfc3a48",
+   "8e21b4a836c6"
+  ]
+ },
+ "triplet02": {
+  "group": 1,
+  "cands": [
+   "b32bd6d45c6e",
+   "855cec0e6877",
+   "a068a3dc2263"
+  ]
+ },
+ "triplet03": {
+  "group": 1,
+  "cands": [
+   "efd3df906ef3",
+   "04eef51eb434",
+   "477305ef69d4"
+  ]
+ },
+ "triplet04": {
+  "group": 1,
+  "cands": [
+   "398ad44f6055",
+   "3e920e0e7953",
+   "ae096802b43d"
+  ]
+ },
+ "triplet05": {
+  "group": 1,
+  "cands": [
+   "efd3df906ef3",
+   "72dc99e0043b",
+   "422ac81fe38e"
+  ]
+ },
+ "triplet06": {
+  "group": 1,
+  "cands": [
+   "477305ef69d4",
+   "398ad44f6055",
+   "8bc916006905"
+  ]
+ },
+ "triplet07": {
+  "group": 2,
+  "cands": [
+   "e3a9647670da",
+   "c48c76cfc714",
+   "0fe5d07ebbd4"
+  ]
+ },
+ "triplet08": {
+  "group": 2,
+  "cands": [
+   "c48c76cfc714",
+   "6f015f2ccaa5",
+   "fa2647739ddd"
+  ]
+ },
+ "triplet09": {
+  "group": 2,
+  "cands": [
+   "c48c76cfc714",
+   "0fe5d07ebbd4",
+   "20ccf1ccd197"
+  ]
+ },
+ "triplet10": {
+  "group": 2,
+  "cands": [
+   "f964efe781e6",
+   "9c975f9d839b",
+   "11d6abc73484"
+  ]
+ },
+ "triplet11": {
+  "group": 2,
+  "cands": [
+   "fe351802b160",
+   "08885742835d",
+   "0fe5d07ebbd4"
+  ]
+ },
+ "triplet12": {
+  "group": 2,
+  "cands": [
+   "6f015f2ccaa5",
+   "ff1b460b9a8a",
+   "ae801f7a5a94"
+  ]
+ },
+ "triplet13": {
+  "group": 3,
+  "cands": [
+   "6ea37f3b953b",
+   "e292af218594",
+   "9b47e23dd6ae"
+  ]
+ },
+ "triplet14": {
+  "group": 3,
+  "cands": [
+   "f7452dcbd1be",
+   "d85d109c0d9a",
+   "d0a8c1a8fb92"
+  ]
+ },
+ "triplet15": {
+  "group": 3,
+  "cands": [
+   "f7452dcbd1be",
+   "aef5693a895e",
+   "8f524f9fcd39"
+  ]
+ },
+ "triplet16": {
+  "group": 3,
+  "cands": [
+   "8f524f9fcd39",
+   "6ea37f3b953b",
+   "aef5693a895e"
+  ]
+ },
+ "triplet17": {
+  "group": 3,
+  "cands": [
+   "8f524f9fcd39",
+   "421c71d9f770",
+   "f7452dcbd1be"
+  ]
+ },
+ "triplet18": {
+  "group": 3,
+  "cands": [
+   "d85d109c0d9a",
+   "b2fa86698acd",
+   "055428c6f2cc"
+  ]
+ },
+ "triplet19": {
+  "group": 4,
+  "cands": [
+   "817a3f7beb6e",
+   "511be83da84c",
+   "20b77425969c"
+  ]
+ },
+ "triplet20": {
+  "group": 4,
+  "cands": [
+   "511be83da84c",
+   "67a0186538ec",
+   "20b77425969c"
+  ]
+ },
+ "triplet21": {
+  "group": 4,
+  "cands": [
+   "3f34ba225459",
+   "67a0186538ec",
+   "224239dc1c1d"
+  ]
+ },
+ "triplet22": {
+  "group": 4,
+  "cands": [
+   "3f34ba225459",
+   "224239dc1c1d",
+   "95f55b29f876"
+  ]
+ },
+ "triplet23": {
+  "group": 4,
+  "cands": [
+   "20b77425969c",
+   "bfa885fdb2e2",
+   "8ce085e99905"
+  ]
+ },
+ "triplet24": {
+  "group": 4,
+  "cands": [
+   "20b77425969c",
+   "224239dc1c1d",
+   "67a0186538ec"
+  ]
+ },
+ "triplet25": {
+  "group": 5,
+  "cands": [
+   "c5025e027659",
+   "292c459335fb",
+   "a1eca0589e63"
+  ]
+ },
+ "triplet26": {
+  "group": 5,
+  "cands": [
+   "3ba023bf45fc",
+   "1b1ae72476d2",
+   "bf504e86b248"
+  ]
+ },
+ "triplet27": {
+  "group": 5,
+  "cands": [
+   "3ba023bf45fc",
+   "48b64894d7d7",
+   "138bc6a9ef45"
+  ]
+ },
+ "triplet28": {
+  "group": 5,
+  "cands": [
+   "a1eca0589e63",
+   "3ba023bf45fc",
+   "bf504e86b248"
+  ]
+ },
+ "triplet29": {
+  "group": 5,
+  "cands": [
+   "67c4c77e1db9",
+   "48b64894d7d7",
+   "d8453aa96399"
+  ]
+ },
+ "triplet30": {
+  "group": 5,
+  "cands": [
+   "db909b3b4185",
+   "67c4c77e1db9",
+   "e8d783656c62"
+  ]
+ }
+}

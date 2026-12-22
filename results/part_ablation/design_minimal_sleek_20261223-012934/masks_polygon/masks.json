@@ -1,0 +1,66 @@
+{
+  "design": "design_minimal_sleek_20261223-012934",
+  "method": "hand polygons along seams (Claude, 2026-12-08)",
+  "images": {
+    "i2d": {
+      "parts": {
+        "upper": {
+          "method": "polygon",
+          "area": 0.4972
+        },
+        "vamp": {
+          "method": "polygon",
+          "area": 0.0244
+        },
+        "toe_box": {
+          "method": "polygon",
+          "area": 0.0428
+        },
+        "counter": {
+          "method": "polygon",
+          "area": 0.0241
+        },
+        "eyelet": {
+          "method": "polygon",
+          "area": 0.0244
+        },
+        "sole": {
+          "method": "polygon",
+          "area": 0.3298
+        }
+      },
+      "laces": 0.0573,
+      "unassigned": 0.0
+    },
+    "r_side": {
+      "parts": {
+        "upper": {
+          "method": "polygon",
+          "area": 0.4558
+        },
+        "vamp": {
+          "method": "polygon",
+          "area": 0.0323
+        },
+        "toe_box": {
+          "method": "polygon",
+          "area": 0.056
+        },
+        "counter": {
+          "method": "polygon",
+          "area": 0.0107
+        },
+        "eyelet": {
+          "method": "polygon",
+          "area": 0.0502
+        },
+        "sole": {
+          "method": "polygon",
+          "area": 0.3526
+        }
+      },
+      "laces": 0.0425,
+      "unassigned": 0.0
+    }
+  }
+}

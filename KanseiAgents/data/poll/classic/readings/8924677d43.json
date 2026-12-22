@@ -1,0 +1,64 @@
+{
+  "id": "8924677d43",
+  "root": "classic",
+  "poll_version": 2,
+  "positives": [
+    "2:p1",
+    "2:p2",
+    "2:p4"
+  ],
+  "negatives": [
+    "2:p3",
+    "1:p1",
+    "2:p5",
+    "1:p2",
+    "1:p3"
+  ],
+  "notes": {},
+  "sets_seen": [
+    1,
+    2
+  ],
+  "means": [
+    "black canvas high-top",
+    "contrasting white rubber sole and toe cap",
+    "black-and-white two-tone look",
+    "vulcanized retro court sneaker silhouette",
+    "visible white or cream midsole/foxing"
+  ],
+  "not_means": [
+    "all-black monochrome (black sole)",
+    "low-top silhouettes",
+    "all-white sneakers",
+    "gum or brown soles",
+    "tonal, low-contrast designs"
+  ],
+  "queries": {
+    "clean": [
+      "clean black canvas high-top sneaker",
+      "clean white sole black high-top shoe",
+      "clean minimal black white high-top sneaker"
+    ],
+    "elegant": [
+      "elegant black canvas high-top sneaker",
+      "elegant black white toe cap sneaker",
+      "elegant two-tone high-top canvas shoe"
+    ],
+    "versatile": [
+      "versatile black high-top canvas sneaker",
+      "versatile black white sole sneaker",
+      "versatile everyday black high-top shoe"
+    ],
+    "basic": [
+      "basic black canvas high-top sneaker",
+      "basic black white high-top shoe",
+      "basic white sole canvas sneaker black"
+    ],
+    "preppy": [
+      "preppy black canvas high-top sneaker",
+      "preppy black white retro sneaker",
+      "preppy cream sole high-top canvas shoe"
+    ]
+  },
+  "created": "2026-12-23 00:27"
+}

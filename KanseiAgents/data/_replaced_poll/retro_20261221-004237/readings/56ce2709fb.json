@@ -1,0 +1,69 @@
+{
+  "id": "56ce2709fb",
+  "root": "retro",
+  "poll_version": 5,
+  "positives": [
+    "5:p2"
+  ],
+  "negatives": [
+    "5:p1",
+    "1:p1",
+    "2:p1",
+    "3:p1",
+    "4:p1"
+  ],
+  "notes": {
+    "5:p2": "I prefer a darker color instead of white."
+  },
+  "sets_seen": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "means": [
+    "1970s-80s track/jogger-style runner silhouette",
+    "slim low-profile low-top with tapered toe",
+    "nylon/leather upper with suede overlays at toe and heel",
+    "bold contrasting side stripes in red and blue",
+    "sporty heritage colour-blocking, ideally on a darker base than white",
+    "thin serrated gum-edged runner sole"
+  ],
+  "not_means": [
+    "all-white or pale monochrome tonal shoes",
+    "plain black leather skate/court shoes",
+    "printed canvas plimsolls with floral patterns",
+    "futuristic chunky metallic athletic designs",
+    "high-top metallic aerobic boots",
+    "bulky or visible-air cushioned soles"
+  ],
+  "queries": {
+    "chunky": [
+      "chunky retro navy runner sneaker stripes",
+      "chunky sole retro jogger sneaker red blue",
+      "navy suede chunky retro trainer shoe"
+    ],
+    "vintage": [
+      "vintage navy nylon jogger sneaker stripes",
+      "vintage 70s runner shoe red blue",
+      "vintage suede track sneaker dark blue"
+    ],
+    "chic": [
+      "chic navy retro runner sneaker suede",
+      "chic slim jogger sneaker red stripes",
+      "chic dark suede retro trainer shoe"
+    ],
+    "slim": [
+      "slim navy retro jogger sneaker",
+      "slim low-profile runner shoe red stripes",
+      "slim suede track sneaker dark blue"
+    ],
+    "colorful": [
+      "colorful retro runner sneaker navy red",
+      "colorful striped jogger sneaker suede",
+      "colorful 70s track shoe dark base"
+    ]
+  },
+  "created": "2026-11-17 17:05"
+}

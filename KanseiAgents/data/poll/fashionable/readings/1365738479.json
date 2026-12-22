@@ -1,0 +1,67 @@
+{
+  "id": "1365738479",
+  "root": "fashionable",
+  "poll_version": 4,
+  "positives": [
+    "4:p2",
+    "4:p4",
+    "4:p5"
+  ],
+  "negatives": [
+    "4:p1",
+    "1:p1",
+    "2:p1",
+    "3:p1",
+    "4:p3"
+  ],
+  "notes": {},
+  "sets_seen": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "means": [
+    "warm brown/tan/camel suede retro trainers",
+    "sleek low-profile 70s runner silhouette",
+    "contrasting stripe or swoosh side panel",
+    "serrated sawtooth or wavy outsole",
+    "earthy tonal palette with cream/white accents"
+  ],
+  "not_means": [
+    "white leather tennis classics",
+    "black canvas logo sneakers",
+    "chunky platform slip-ons",
+    "plain monochrome suede without a side stripe",
+    "dark chocolate suede with decorative stitching",
+    "pale beige with logo embroidery instead of stripe"
+  ],
+  "queries": {
+    "futuristic": [
+      "futuristic brown suede retro sneaker",
+      "futuristic tan suede runner sneaker metallic stripe",
+      "futuristic low-profile suede sneaker sawtooth sole"
+    ],
+    "classy": [
+      "classy brown suede retro sneaker",
+      "classy tan suede leather stripe sneaker",
+      "classy low-profile camel suede shoe"
+    ],
+    "cool": [
+      "cool tan suede retro runner sneaker",
+      "cool brown suede sneaker white stripe",
+      "cool camel suede sawtooth sole sneaker"
+    ],
+    "athletic": [
+      "athletic retro tan suede running sneaker",
+      "athletic brown suede trainer white stripe",
+      "athletic low-profile suede sneaker serrated sole"
+    ],
+    "narrow": [
+      "narrow brown suede retro sneaker",
+      "narrow tan suede low-profile sneaker",
+      "narrow camel suede runner shoe stripe"
+    ]
+  },
+  "created": "2026-12-23 01:11"
+}

@@ -1,0 +1,69 @@
+{
+  "id": "9f1b9ee88d",
+  "root": "retro",
+  "poll_version": 5,
+  "positives": [
+    "5:p2"
+  ],
+  "negatives": [
+    "5:p1",
+    "1:p1",
+    "2:p1",
+    "3:p1",
+    "4:p1"
+  ],
+  "notes": {
+    "5:p2": "I like all dark cold color instead of white."
+  },
+  "sets_seen": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "means": [
+    "70s-style slim low-top runner/trainer silhouette",
+    "bold cold-toned color accents like navy and royal blue stripes",
+    "dark cool colors preferred over plain white",
+    "suede and nylon/leather mix with racing stripes",
+    "navy midsole with sawtooth gum outsole",
+    "sporty heritage track-shoe look"
+  ],
+  "not_means": [
+    "all-white or pale grey tonal shoes",
+    "warm orange or floral prints",
+    "futuristic chunky metallic designs",
+    "high-top metallic basketball/aerobic styles",
+    "plain all-black minimal court shoes",
+    "canvas novelty prints"
+  ],
+  "queries": {
+    "chunky": [
+      "chunky navy retro runner sneaker",
+      "chunky dark blue suede retro sneaker",
+      "chunky navy striped trainer shoe"
+    ],
+    "vintage": [
+      "vintage navy suede runner sneaker",
+      "vintage blue striped track shoe",
+      "vintage dark blue nylon trainer sneaker"
+    ],
+    "chic": [
+      "chic navy suede retro sneaker",
+      "chic dark blue low-top trainer shoe",
+      "chic navy striped retro runner sneaker"
+    ],
+    "slim": [
+      "slim navy suede runner sneaker",
+      "slim dark blue retro trainer shoe",
+      "slim low-profile navy striped sneaker"
+    ],
+    "colorful": [
+      "colorful navy red stripe retro sneaker",
+      "colorful dark blue suede runner shoe",
+      "colorful cobalt navy retro trainer sneaker"
+    ]
+  },
+  "created": "2026-11-17 20:09"
+}

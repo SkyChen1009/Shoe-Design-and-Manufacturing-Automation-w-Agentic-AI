@@ -1,0 +1,66 @@
+{
+  "design": "design_sporty_springy_20261223-015154",
+  "method": "hand polygons along seams (Claude, 2026-12-08)",
+  "images": {
+    "i2d": {
+      "parts": {
+        "upper": {
+          "method": "polygon",
+          "area": 0.2593
+        },
+        "vamp": {
+          "method": "polygon",
+          "area": 0.1345
+        },
+        "toe_box": {
+          "method": "polygon",
+          "area": 0.043
+        },
+        "counter": {
+          "method": "polygon",
+          "area": 0.0493
+        },
+        "eyelet": {
+          "method": "polygon",
+          "area": 0.0329
+        },
+        "sole": {
+          "method": "polygon",
+          "area": 0.4433
+        }
+      },
+      "laces": 0.0376,
+      "unassigned": 0.0
+    },
+    "r_side": {
+      "parts": {
+        "upper": {
+          "method": "polygon",
+          "area": 0.288
+        },
+        "vamp": {
+          "method": "polygon",
+          "area": 0.1394
+        },
+        "toe_box": {
+          "method": "polygon",
+          "area": 0.0393
+        },
+        "counter": {
+          "method": "polygon",
+          "area": 0.0525
+        },
+        "eyelet": {
+          "method": "polygon",
+          "area": 0.0231
+        },
+        "sole": {
+          "method": "polygon",
+          "area": 0.4345
+        }
+      },
+      "laces": 0.0232,
+      "unassigned": 0.0
+    }
+  }
+}

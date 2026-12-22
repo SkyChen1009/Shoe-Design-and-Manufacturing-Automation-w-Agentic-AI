@@ -1,0 +1,66 @@
+{
+  "id": "9f73a20bb0",
+  "root": "retro",
+  "poll_version": 3,
+  "positives": [
+    "3:p1",
+    "3:p2",
+    "3:p5"
+  ],
+  "negatives": [
+    "3:p3",
+    "1:p1",
+    "2:p1",
+    "3:p4",
+    "1:p2"
+  ],
+  "notes": {},
+  "sets_seen": [
+    1,
+    2,
+    3
+  ],
+  "means": [
+    "high-top basketball-style sneaker silhouette",
+    "smooth leather upper with classic colour-blocked overlays",
+    "soft muted greys, pale blues and whites",
+    "clean white cupsole midsole",
+    "understated, wearable, minimal palette"
+  ],
+  "not_means": [
+    "low-top runners or court shoes",
+    "suede and mesh running silhouettes",
+    "all-black or dark heavy colourways",
+    "metallic or flashy finishes",
+    "high-contrast dark navy blocking or big lettering",
+    "distressed or aged off-white looks"
+  ],
+  "queries": {
+    "chunky": [
+      "chunky grey white leather high-top sneaker",
+      "chunky sole pale blue high-top sneaker",
+      "chunky cupsole grey leather basketball sneaker"
+    ],
+    "vintage": [
+      "vintage grey white high-top leather sneaker",
+      "vintage basketball high-top sneaker light blue",
+      "vintage colour-block leather high-top shoe grey"
+    ],
+    "chic": [
+      "chic grey white leather high-top sneaker",
+      "chic pale blue cream high-top sneaker",
+      "chic minimalist grey leather high-top shoe"
+    ],
+    "slim": [
+      "slim grey leather high-top sneaker",
+      "slim profile white grey high-top sneaker",
+      "slim minimalist leather high-top shoe sage"
+    ],
+    "colorful": [
+      "colorful pastel leather high-top sneaker",
+      "colorful colour-block high-top basketball sneaker",
+      "colorful soft-tone leather high-top shoe"
+    ]
+  },
+  "created": "2026-12-23 00:13"
+}
