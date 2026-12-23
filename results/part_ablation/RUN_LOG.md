@@ -469,3 +469,11 @@ Sky 質疑「幾乎全是不影響」、「拿掉整雙鞋 CLIP 反而更高」�
 - `test_medoid/REPORT.md` 的檔案清單補上 Excel。
 - RUN_LOG 備份在 scratchpad `RUN_LOG.before_xlsx_refs.md`。
 - 沒有花費，沒有 commit。
+
+## 2026-12-23 第五輪報告與第四輪歸檔（雲端工作階段）
+
+- **新增 `KanseiAgents/agents/eval/part_ablation/round5_summary.py`**：從十個 `round5/<design>/ablation.json` 重算每部件總表（`round5/summary.csv`、`summary_rows.json`）與跨鞋統計（`round5/stats.json`），只需要 numpy + scipy。
+- **第 8 雙 minimal_smooth 改為 5 部件分析**（Sky 12-23）：eyelet 遮罩只有鬆緊帶；鬆緊帶保留不填補，排名、#1 次數、面積佔比只算 5 個部件，text Shapley 重算成五人賽局。
+- **`REPORT.md` 改寫為第五輪報告**（只看側視、機制 1 為主、text LOO 只在 CLIP 認得的 5 雙當佐證）。核對時發現舊 `summary_rows.json` 的 16 設定 #1 次數和 `ablation.json` 不一致，以 `ablation.json` 為準，對照表在 REPORT §4。
+- **第四輪歸檔到 `round4_3shoes/`**：`REPORT.md` 與 `bench/`（和第三輪 `round3_style/` 的做法相同）。三雙鞋的資料夾（`design_retro_colorful_*`、`design_minimal_streamlined_*`、`design_sporty_modern_*`）留在原位，因為量測程式從 `results/part_ablation/<design>/` 讀取。之後重跑 `bench.py` 會在原處建立新的 `bench/`。
+- 沒有花費。
