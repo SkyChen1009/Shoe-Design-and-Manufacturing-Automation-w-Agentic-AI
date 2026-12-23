@@ -1,0 +1,66 @@
+{
+  "design": "design_fashionable_narrow_20261223-010500",
+  "method": "hand polygons along seams (Claude, 2026-12-08)",
+  "images": {
+    "i2d": {
+      "parts": {
+        "upper": {
+          "method": "polygon",
+          "area": 0.4842
+        },
+        "vamp": {
+          "method": "polygon",
+          "area": 0.0266
+        },
+        "toe_box": {
+          "method": "polygon",
+          "area": 0.034
+        },
+        "counter": {
+          "method": "polygon",
+          "area": 0.0218
+        },
+        "eyelet": {
+          "method": "polygon",
+          "area": 0.0462
+        },
+        "sole": {
+          "method": "polygon",
+          "area": 0.3626
+        }
+      },
+      "laces": 0.0246,
+      "unassigned": 0.0
+    },
+    "r_side": {
+      "parts": {
+        "upper": {
+          "method": "polygon",
+          "area": 0.5067
+        },
+        "vamp": {
+          "method": "polygon",
+          "area": 0.0377
+        },
+        "toe_box": {
+          "method": "polygon",
+          "area": 0.025
+        },
+        "counter": {
+          "method": "polygon",
+          "area": 0.0309
+        },
+        "eyelet": {
+          "method": "polygon",
+          "area": 0.0319
+        },
+        "sole": {
+          "method": "polygon",
+          "area": 0.3413
+        }
+      },
+      "laces": 0.0265,
+      "unassigned": 0.0
+    }
+  }
+}

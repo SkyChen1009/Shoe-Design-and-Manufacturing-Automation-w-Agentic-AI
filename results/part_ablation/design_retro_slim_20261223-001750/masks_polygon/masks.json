@@ -1,0 +1,66 @@
+{
+  "design": "design_retro_slim_20261223-001750",
+  "method": "hand polygons along seams (Claude, 2026-12-08)",
+  "images": {
+    "i2d": {
+      "parts": {
+        "upper": {
+          "method": "polygon",
+          "area": 0.2697
+        },
+        "vamp": {
+          "method": "polygon",
+          "area": 0.0546
+        },
+        "toe_box": {
+          "method": "polygon",
+          "area": 0.0391
+        },
+        "counter": {
+          "method": "polygon",
+          "area": 0.2251
+        },
+        "eyelet": {
+          "method": "polygon",
+          "area": 0.0463
+        },
+        "sole": {
+          "method": "polygon",
+          "area": 0.321
+        }
+      },
+      "laces": 0.0442,
+      "unassigned": 0.0
+    },
+    "r_side": {
+      "parts": {
+        "upper": {
+          "method": "polygon",
+          "area": 0.2684
+        },
+        "vamp": {
+          "method": "polygon",
+          "area": 0.0824
+        },
+        "toe_box": {
+          "method": "polygon",
+          "area": 0.0464
+        },
+        "counter": {
+          "method": "polygon",
+          "area": 0.2044
+        },
+        "eyelet": {
+          "method": "polygon",
+          "area": 0.0618
+        },
+        "sole": {
+          "method": "polygon",
+          "area": 0.2796
+        }
+      },
+      "laces": 0.057,
+      "unassigned": 0.0
+    }
+  }
+}

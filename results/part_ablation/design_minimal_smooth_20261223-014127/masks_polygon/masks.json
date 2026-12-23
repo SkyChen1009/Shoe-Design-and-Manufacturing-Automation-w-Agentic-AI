@@ -1,0 +1,66 @@
+{
+  "design": "design_minimal_smooth_20261223-014127",
+  "method": "hand polygons along seams (Claude, 2026-12-08)",
+  "images": {
+    "i2d": {
+      "parts": {
+        "upper": {
+          "method": "polygon",
+          "area": 0.2293
+        },
+        "vamp": {
+          "method": "polygon",
+          "area": 0.2654
+        },
+        "toe_box": {
+          "method": "polygon",
+          "area": 0.05
+        },
+        "counter": {
+          "method": "polygon",
+          "area": 0.0629
+        },
+        "eyelet": {
+          "method": "polygon",
+          "area": 0.0126
+        },
+        "sole": {
+          "method": "polygon",
+          "area": 0.3798
+        }
+      },
+      "laces": 0.0,
+      "unassigned": 0.0
+    },
+    "r_side": {
+      "parts": {
+        "upper": {
+          "method": "polygon",
+          "area": 0.2659
+        },
+        "vamp": {
+          "method": "polygon",
+          "area": 0.1719
+        },
+        "toe_box": {
+          "method": "polygon",
+          "area": 0.0442
+        },
+        "counter": {
+          "method": "polygon",
+          "area": 0.1159
+        },
+        "eyelet": {
+          "method": "polygon",
+          "area": 0.0165
+        },
+        "sole": {
+          "method": "polygon",
+          "area": 0.3857
+        }
+      },
+      "laces": 0.0,
+      "unassigned": 0.0
+    }
+  }
+}

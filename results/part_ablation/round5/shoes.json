@@ -78,5 +78,407 @@
    }
   ],
   "kept": true
+ },
+ "design_retro_slim_20261223-001750": {
+  "root": "retro",
+  "feature": "slim",
+  "group": "set3",
+  "picks": [
+   "p1",
+   "p2",
+   "p5"
+  ],
+  "session": "a9c4bd9c",
+  "attempt": 1,
+  "collar": "high",
+  "checks": [
+   {
+    "design": "design_retro_slim_20261223-001750",
+    "image": "D:\\Sky\\KE engine\\KanseiAgents\\data\\generated\\designs\\design_retro_slim_20261223-001750.png",
+    "p_root": {
+     "classic": 0.245,
+     "fashionable": 0.246,
+     "minimal": 0.19,
+     "sporty": 0.294,
+     "retro": 0.025
+    },
+    "recognised": false,
+    "cos_picks": 0.6359,
+    "cos_unpicked_same_root": 0.4943,
+    "cos_representative": 0.7044,
+    "representative": "set3/p1",
+    "like_picks": true,
+    "pass": true
+   },
+   {
+    "design": "design_retro_slim_20261223-001750",
+    "image": "D:\\Sky\\KE engine\\results\\part_ablation\\design_retro_slim_20261223-001750\\side\\r_side.png",
+    "p_root": {
+     "classic": 0.259,
+     "fashionable": 0.261,
+     "minimal": 0.187,
+     "sporty": 0.262,
+     "retro": 0.031
+    },
+    "recognised": false
+   }
+  ],
+  "kept": true
+ },
+ "design_classic_basic_20261223-003458": {
+  "root": "classic",
+  "feature": "basic",
+  "group": "set2",
+  "picks": [
+   "p1",
+   "p2",
+   "p4"
+  ],
+  "session": "6a23d684",
+  "attempt": 1,
+  "collar": "high",
+  "checks": [
+   {
+    "design": "design_classic_basic_20261223-003458",
+    "image": "D:\\Sky\\KE engine\\KanseiAgents\\data\\generated\\designs\\design_classic_basic_20261223-003458.png",
+    "p_root": {
+     "classic": 0.526,
+     "fashionable": 0.18,
+     "minimal": 0.127,
+     "sporty": 0.149,
+     "retro": 0.017
+    },
+    "recognised": true,
+    "cos_picks": 0.8282,
+    "cos_unpicked_same_root": 0.6216,
+    "cos_representative": 0.9411,
+    "representative": "set2/p1",
+    "like_picks": true,
+    "pass": true
+   },
+   {
+    "design": "design_classic_basic_20261223-003458",
+    "image": "D:\\Sky\\KE engine\\results\\part_ablation\\design_classic_basic_20261223-003458\\side\\r_side.png",
+    "p_root": {
+     "classic": 0.507,
+     "fashionable": 0.236,
+     "minimal": 0.136,
+     "sporty": 0.097,
+     "retro": 0.024
+    },
+    "recognised": true
+   }
+  ]
+ },
+ "design_classic_elegant_20261223-005024": {
+  "root": "classic",
+  "feature": "elegant",
+  "group": "set5",
+  "picks": [
+   "p3"
+  ],
+  "session": "3a315c97",
+  "attempt": 1,
+  "collar": "low",
+  "checks": [
+   {
+    "design": "design_classic_elegant_20261223-005024",
+    "image": "D:\\Sky\\KE engine\\KanseiAgents\\data\\generated\\designs\\design_classic_elegant_20261223-005024.png",
+    "p_root": {
+     "classic": 0.225,
+     "fashionable": 0.041,
+     "minimal": 0.581,
+     "sporty": 0.154,
+     "retro": 0.001
+    },
+    "recognised": false,
+    "cos_picks": 0.7142,
+    "cos_unpicked_same_root": 0.6143,
+    "cos_representative": 0.7142,
+    "representative": "set5/p3",
+    "like_picks": true,
+    "pass": true
+   },
+   {
+    "design": "design_classic_elegant_20261223-005024",
+    "image": "D:\\Sky\\KE engine\\results\\part_ablation\\design_classic_elegant_20261223-005024\\side\\r_side.png",
+    "p_root": {
+     "classic": 0.272,
+     "fashionable": 0.065,
+     "minimal": 0.622,
+     "sporty": 0.039,
+     "retro": 0.002
+    },
+    "recognised": false
+   }
+  ]
+ },
+ "design_fashionable_narrow_20261223-010500": {
+  "root": "fashionable",
+  "feature": "narrow",
+  "group": "set1",
+  "picks": [
+   "p2",
+   "p4",
+   "p5"
+  ],
+  "session": "b412f3c0",
+  "attempt": 1,
+  "collar": "low",
+  "checks": [
+   {
+    "design": "design_fashionable_narrow_20261223-010500",
+    "image": "D:\\Sky\\KE engine\\KanseiAgents\\data\\generated\\designs\\design_fashionable_narrow_20261223-010500.png",
+    "p_root": {
+     "classic": 0.188,
+     "fashionable": 0.018,
+     "minimal": 0.773,
+     "sporty": 0.02,
+     "retro": 0.0
+    },
+    "recognised": false,
+    "cos_picks": 0.7023,
+    "cos_unpicked_same_root": 0.6179,
+    "cos_representative": 0.6658,
+    "representative": "set1/p1",
+    "like_picks": true,
+    "pass": true
+   },
+   {
+    "design": "design_fashionable_narrow_20261223-010500",
+    "image": "D:\\Sky\\KE engine\\results\\part_ablation\\design_fashionable_narrow_20261223-010500\\side\\r_side.png",
+    "p_root": {
+     "classic": 0.298,
+     "fashionable": 0.022,
+     "minimal": 0.662,
+     "sporty": 0.018,
+     "retro": 0.001
+    },
+    "recognised": false
+   }
+  ]
+ },
+ "design_fashionable_cool_20261223-011836": {
+  "root": "fashionable",
+  "feature": "cool",
+  "group": "set4",
+  "picks": [
+   "p2",
+   "p4",
+   "p5"
+  ],
+  "session": "ec51e065",
+  "attempt": 1,
+  "collar": "low",
+  "checks": [
+   {
+    "design": "design_fashionable_cool_20261223-011836",
+    "image": "D:\\Sky\\KE engine\\KanseiAgents\\data\\generated\\designs\\design_fashionable_cool_20261223-011836.png",
+    "p_root": {
+     "classic": 0.085,
+     "fashionable": 0.138,
+     "minimal": 0.031,
+     "sporty": 0.373,
+     "retro": 0.373
+    },
+    "recognised": false,
+    "cos_picks": 0.8368,
+    "cos_unpicked_same_root": 0.5565,
+    "cos_representative": 0.8492,
+    "representative": "set4/p5",
+    "like_picks": true,
+    "pass": true
+   },
+   {
+    "design": "design_fashionable_cool_20261223-011836",
+    "image": "D:\\Sky\\KE engine\\results\\part_ablation\\design_fashionable_cool_20261223-011836\\side\\r_side.png",
+    "p_root": {
+     "classic": 0.103,
+     "fashionable": 0.168,
+     "minimal": 0.038,
+     "sporty": 0.372,
+     "retro": 0.318
+    },
+    "recognised": false
+   }
+  ]
+ },
+ "design_minimal_sleek_20261223-012934": {
+  "root": "minimal",
+  "feature": "sleek",
+  "group": "set2",
+  "picks": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "session": "071ab25a",
+  "attempt": 1,
+  "collar": "low",
+  "checks": [
+   {
+    "design": "design_minimal_sleek_20261223-012934",
+    "image": "D:\\Sky\\KE engine\\KanseiAgents\\data\\generated\\designs\\design_minimal_sleek_20261223-012934.png",
+    "p_root": {
+     "classic": 0.152,
+     "fashionable": 0.058,
+     "minimal": 0.673,
+     "sporty": 0.116,
+     "retro": 0.002
+    },
+    "recognised": true,
+    "cos_picks": 0.891,
+    "cos_unpicked_same_root": 0.6591,
+    "cos_representative": 0.873,
+    "representative": "set2/p2",
+    "like_picks": true,
+    "pass": true
+   },
+   {
+    "design": "design_minimal_sleek_20261223-012934",
+    "image": "D:\\Sky\\KE engine\\results\\part_ablation\\design_minimal_sleek_20261223-012934\\side\\r_side.png",
+    "p_root": {
+     "classic": 0.184,
+     "fashionable": 0.184,
+     "minimal": 0.405,
+     "sporty": 0.225,
+     "retro": 0.002
+    },
+    "recognised": true
+   }
+  ]
+ },
+ "design_minimal_smooth_20261223-014127": {
+  "root": "minimal",
+  "feature": "smooth",
+  "group": "set5",
+  "picks": [
+   "p3"
+  ],
+  "session": "260ff400",
+  "attempt": 1,
+  "collar": "low",
+  "checks": [
+   {
+    "design": "design_minimal_smooth_20261223-014127",
+    "image": "D:\\Sky\\KE engine\\KanseiAgents\\data\\generated\\designs\\design_minimal_smooth_20261223-014127.png",
+    "p_root": {
+     "classic": 0.219,
+     "fashionable": 0.104,
+     "minimal": 0.625,
+     "sporty": 0.052,
+     "retro": 0.001
+    },
+    "recognised": true,
+    "cos_picks": 0.8135,
+    "cos_unpicked_same_root": 0.6534,
+    "cos_representative": 0.8135,
+    "representative": "set5/p3",
+    "like_picks": true,
+    "pass": true
+   },
+   {
+    "design": "design_minimal_smooth_20261223-014127",
+    "image": "D:\\Sky\\KE engine\\results\\part_ablation\\design_minimal_smooth_20261223-014127\\side\\r_side.png",
+    "p_root": {
+     "classic": 0.269,
+     "fashionable": 0.182,
+     "minimal": 0.445,
+     "sporty": 0.099,
+     "retro": 0.005
+    },
+    "recognised": true
+   }
+  ]
+ },
+ "design_sporty_springy_20261223-015154": {
+  "root": "sporty",
+  "feature": "springy",
+  "group": "set1",
+  "picks": [
+   "p1",
+   "p2",
+   "p3"
+  ],
+  "session": "19b7df4a",
+  "attempt": 1,
+  "collar": "low",
+  "checks": [
+   {
+    "design": "design_sporty_springy_20261223-015154",
+    "image": "D:\\Sky\\KE engine\\KanseiAgents\\data\\generated\\designs\\design_sporty_springy_20261223-015154.png",
+    "p_root": {
+     "classic": 0.036,
+     "fashionable": 0.057,
+     "minimal": 0.047,
+     "sporty": 0.848,
+     "retro": 0.013
+    },
+    "recognised": true,
+    "cos_picks": 0.7858,
+    "cos_unpicked_same_root": 0.549,
+    "cos_representative": 0.8027,
+    "representative": "set1/p3",
+    "like_picks": true,
+    "pass": true
+   },
+   {
+    "design": "design_sporty_springy_20261223-015154",
+    "image": "D:\\Sky\\KE engine\\results\\part_ablation\\design_sporty_springy_20261223-015154\\side\\r_side.png",
+    "p_root": {
+     "classic": 0.036,
+     "fashionable": 0.061,
+     "minimal": 0.037,
+     "sporty": 0.854,
+     "retro": 0.013
+    },
+    "recognised": true
+   }
+  ]
+ },
+ "design_sporty_grippy_20261223-020456": {
+  "root": "sporty",
+  "feature": "grippy",
+  "group": "set3",
+  "picks": [
+   "p3",
+   "p4",
+   "p5"
+  ],
+  "session": "92f9792d",
+  "attempt": 1,
+  "collar": "high",
+  "checks": [
+   {
+    "design": "design_sporty_grippy_20261223-020456",
+    "image": "D:\\Sky\\KE engine\\KanseiAgents\\data\\generated\\designs\\design_sporty_grippy_20261223-020456.png",
+    "p_root": {
+     "classic": 0.108,
+     "fashionable": 0.185,
+     "minimal": 0.028,
+     "sporty": 0.653,
+     "retro": 0.026
+    },
+    "recognised": true,
+    "cos_picks": 0.7409,
+    "cos_unpicked_same_root": 0.5846,
+    "cos_representative": 0.868,
+    "representative": "set3/p3",
+    "like_picks": true,
+    "pass": true
+   },
+   {
+    "design": "design_sporty_grippy_20261223-020456",
+    "image": "D:\\Sky\\KE engine\\results\\part_ablation\\design_sporty_grippy_20261223-020456\\side\\r_side.png",
+    "p_root": {
+     "classic": 0.123,
+     "fashionable": 0.212,
+     "minimal": 0.019,
+     "sporty": 0.57,
+     "retro": 0.077
+    },
+    "recognised": true
+   }
+  ]
  }
 }
