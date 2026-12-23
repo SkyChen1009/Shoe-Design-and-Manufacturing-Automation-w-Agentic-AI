@@ -477,3 +477,4 @@ Sky 質疑「幾乎全是不影響」、「拿掉整雙鞋 CLIP 反而更高」�
 - **`REPORT.md` 改寫為第五輪報告**（只看側視、機制 1 為主、text LOO 只在 CLIP 認得的 5 雙當佐證）。核對時發現舊 `summary_rows.json` 的 16 設定 #1 次數和 `ablation.json` 不一致，以 `ablation.json` 為準，對照表在 REPORT §4。
 - **第四輪歸檔到 `round4_3shoes/`**：`REPORT.md` 與 `bench/`（和第三輪 `round3_style/` 的做法相同）。三雙鞋的資料夾（`design_retro_colorful_*`、`design_minimal_streamlined_*`、`design_sporty_modern_*`）留在原位，因為量測程式從 `results/part_ablation/<design>/` 讀取。之後重跑 `bench.py` 會在原處建立新的 `bench/`。
 - 沒有花費。
+- **新增 `round5_xlsx.py`**：產生 `round5/round5_ablation.xlsx`（數字和圖片並排）。工作表：說明、鞋款、圖片總覽（十雙鞋的代表圖、選圖、2D 設計圖、3D 側視並排）、圖01–圖10（每雙鞋：該組 5 張參考圖標出代表圖與選圖；2D 與 3D 側視各一列：原圖、拿掉 6 個部件、全拿掉，圖下是機制 1 R、排名、#1 次數、text LOO、面積）、機制1／textLOO 矩陣、統計、全部數據。顏色沿用 `ablation_report.xlsx`。需要 openpyxl + pillow；設計圖與消融圖（`*.png`）只在桌機，雲端只能試跑版面，要在桌機產生完整版。
